@@ -205,12 +205,14 @@ function NovaCanvasPage() {
         startX: number;
         startY: number;
         initialSelectedNodes: { id: string; x: number; y: number }[];
+        clickPanelNodeId: string | null;
     }>({
         isDraggingNode: false,
         hasMoved: false,
         startX: 0,
         startY: 0,
         initialSelectedNodes: [],
+        clickPanelNodeId: null,
     });
 
     const config = useConfigStore((state) => state.config);
@@ -669,7 +671,7 @@ function NovaCanvasPage() {
     // The toolbar follows a single selected node selected by click, creation, marquee, or keyboard.
     // It stays hidden for multi-selection and while isNodeDragging is true.
     const singleSelectedNodeId = selectedNodeIds.size === 1 ? Array.from(selectedNodeIds)[0] : null;
-    const toolbarNode = (toolbarNodeId ? nodeById.get(toolbarNodeId) || null : null) || (singleSelectedNodeId ? nodeById.get(singleSelectedNodeId) || null : null);
+    const toolbarNode = singleSelectedNodeId && (!toolbarNodeId || toolbarNodeId === singleSelectedNodeId) ? nodeById.get(singleSelectedNodeId) || null : null;
     const infoNode = infoNodeId ? nodeById.get(infoNodeId) || null : null;
     const cropNode = cropNodeId ? nodeById.get(cropNodeId) || null : null;
     const maskEditNode = maskEditNodeId ? nodeById.get(maskEditNodeId) || null : null;
@@ -1206,6 +1208,8 @@ function NovaCanvasPage() {
         setSelectedNodeIds(nextSelected);
         const soloId = nextSelected.size === 1 && nextSelected.has(nodeId) ? nodeId : null;
         setToolbarNodeId(soloId);
+        // 多选、取消到空、或切换后剩余的不是本次按下的节点时，关闭旧节点面板。
+        if (!soloId) setDialogNodeId(null);
         return { nextSelected, soloId };
     }, []);
 
@@ -1246,6 +1250,8 @@ function NovaCanvasPage() {
             startX: event.clientX,
             startY: event.clientY,
             initialSelectedNodes: currentNodes.filter((node) => dragIds.has(node.id)).map((node) => ({ id: node.id, x: node.position.x, y: node.position.y })),
+            // 面板只跟真实按下的节点：修饰键切换后即使只剩一个其他节点，也不得误开它的面板。
+            clickPanelNodeId: nextSelected.size === 1 && nextSelected.has(nodeId) ? nodeId : null,
         };
         historyPausedRef.current = true;
         nodeDraggingRef.current = true;
@@ -1259,8 +1265,8 @@ function NovaCanvasPage() {
         }
         if (!dragRef.current.isDraggingNode) return;
 
-        const wasClick = !dragRef.current.hasMoved && dragRef.current.initialSelectedNodes.length === 1;
-        const clickedNodeId = dragRef.current.initialSelectedNodes[0]?.id;
+        const wasClick = !dragRef.current.hasMoved && Boolean(dragRef.current.clickPanelNodeId);
+        const clickedNodeId = dragRef.current.clickPanelNodeId;
         const currentViewport = viewportRef.current;
         const { x: dx, y: dy } = screenDeltaToWorld(currentViewport, clientX == null ? 0 : clientX - dragRef.current.startX, clientY == null ? 0 : clientY - dragRef.current.startY);
         const initialPositions = dragRef.current.initialSelectedNodes;
@@ -1290,6 +1296,7 @@ function NovaCanvasPage() {
         dragRef.current.isDraggingNode = false;
         dragRef.current.hasMoved = false;
         dragRef.current.initialSelectedNodes = [];
+        dragRef.current.clickPanelNodeId = null;
         if (wasClick && clickedNodeId) {
             const clickedNode = nodesRef.current.find((node) => node.id === clickedNodeId);
             const clickedDefinition = clickedNode ? getNodeDefinition(clickedNode.type) : undefined;
@@ -1555,6 +1562,8 @@ function NovaCanvasPage() {
                 setSelectedConnectionId(null);
                 setContextMenu(null);
                 setSelectionBox(null);
+                setDialogNodeId(null);
+                setToolbarNodeId(null);
                 return;
             }
 
@@ -3249,11 +3258,15 @@ function NovaCanvasPage() {
                                         setSelectedConnectionId(connection.id);
                                         setSelectedNodeIds(new Set());
                                         setContextMenu(null);
+                                        setDialogNodeId(null);
+                                        setToolbarNodeId(null);
                                     }}
                                     onContextMenu={(event) => {
                                         setSelectedConnectionId(connection.id);
                                         setSelectedNodeIds(new Set());
                                         setContextMenu({ type: "connection", x: event.clientX, y: event.clientY, connectionId: connection.id });
+                                        setDialogNodeId(null);
+                                        setToolbarNodeId(null);
                                     }}
                                 />
                             );

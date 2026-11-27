@@ -58,6 +58,11 @@ async function cardBorderColor(node: Locator) {
     return card.evaluate((element) => window.getComputedStyle(element).borderTopColor);
 }
 
+/** 点击节点中心；避免悬浮工具条/面板挡住偏移点。 */
+async function clickNodeCenter(_page: Page, node: Locator, modifiers: ("Shift" | "Control")[] = []) {
+    await node.click({ modifiers });
+}
+
 /** 顶部两个节点 + 一个移到下方的节点，用于验证框选命中与未命中。 */
 async function createSelectionScenario(page: Page, box: { x: number; y: number; width: number; height: number }) {
     // 先创建并移走第三个节点，避免创建菜单在画布底部被视口裁切，也避免顶部双击命中已有节点。
@@ -117,6 +122,105 @@ test("click selects a node, shift/ctrl toggle multi-selection and empty click cl
     await expectSelected(rectangle, false);
     await expectSelected(circle, false);
     expect(await cardBorderColor(circle)).not.toBe(SELECTION_BLUE);
+});
+
+test("multi-selection does not open the panel of an unclicked node", async ({ page }) => {
+    const container = await openNewCanvas(page);
+    const box = await waitForStableBox(page, container);
+    expect(box).not.toBeNull();
+
+    // 图片节点可稳定展示提示词面板；先清掉创建后自动展开的面板，再创建第二个节点。
+    await createNodeAt(page, box!.x + box!.width * 0.24, box!.y + box!.height * 0.18, "image");
+    await page.keyboard.press("Escape");
+    await expect(page.locator('[data-node-id] [contenteditable="true"]')).toHaveCount(0);
+    await createNodeAt(page, box!.x + box!.width * 0.68, box!.y + box!.height * 0.18, "image");
+    await page.keyboard.press("Escape");
+    await expect(page.locator('[data-node-id] [contenteditable="true"]')).toHaveCount(0);
+    await waitForStableBox(page, container);
+
+    const images = page.locator('[data-node-id^="image-"]');
+    const first = images.first();
+    const second = images.last();
+    const nodePanels = page.locator('[data-node-id] [contenteditable="true"]');
+
+    // 单击 A 打开 A 的面板。
+    await clickNodeCenter(page, first);
+    await expect(first.getByRole("textbox").first()).toBeVisible();
+
+    // Shift 加选 B 进入多选：不保留 A 的单节点面板。
+    await clickNodeCenter(page, second, ["Shift"]);
+    await expectSelected(first, true);
+    await expectSelected(second, true);
+    await expect(nodePanels).toHaveCount(0);
+
+    // Shift 取消 A，只剩 B：不得误开未按下的 B 的面板。
+    await clickNodeCenter(page, first, ["Shift"]);
+    await expectSelected(first, false);
+    await expectSelected(second, true);
+    await expect(nodePanels).toHaveCount(0);
+});
+
+test("Ctrl+A hides the single-node hover toolbar and closes panels", async ({ page }) => {
+    const container = await openNewCanvas(page);
+    const box = await waitForStableBox(page, container);
+    expect(box).not.toBeNull();
+
+    await createNodeAt(page, box!.x + box!.width * 0.28, box!.y + box!.height * 0.2, "rectangle");
+    await createNodeAt(page, box!.x + box!.width * 0.68, box!.y + box!.height * 0.2, "circle");
+    await waitForStableBox(page, container);
+
+    const rectangle = page.locator('[data-node-id^="rectangle-"]').first();
+    const circle = page.locator('[data-node-id^="circle-"]').first();
+    const styleToolbar = page.getByRole("button", { name: "配置图元样式" });
+
+    await rectangle.click();
+    await expect(styleToolbar).toBeVisible();
+
+    await page.keyboard.press("Control+A");
+    await expectSelected(rectangle, true);
+    await expectSelected(circle, true);
+    await expect(styleToolbar).toHaveCount(0);
+});
+
+test("selecting a connection closes node selection UI", async ({ page }) => {
+    const container = await openNewCanvas(page);
+    const box = await waitForStableBox(page, container);
+    expect(box).not.toBeNull();
+
+    await createNodeAt(page, box!.x + box!.width * 0.2, box!.y + box!.height * 0.2, "rectangle");
+    await createNodeAt(page, box!.x + box!.width * 0.68, box!.y + box!.height * 0.2, "circle");
+    const circleForLayout = page.locator('[data-node-id^="circle-"]').first();
+    await dragNodeTo(page, circleForLayout, { x: box!.x + box!.width * 0.8, y: box!.y + box!.height * 0.2 });
+    await waitForStableBox(page, container);
+
+    const rectangle = page.locator('[data-node-id^="rectangle-"]').first();
+    const circle = page.locator('[data-node-id^="circle-"]').first();
+    const styleToolbar = page.getByRole("button", { name: "配置图元样式" });
+
+    await rectangle.click();
+    await expect(styleToolbar).toBeVisible();
+
+    // 从矩形右侧连接点拖到圆形左侧连接点。
+    const source = rectangle.locator("div.cursor-crosshair.-right-6");
+    const target = circle.locator("div.cursor-crosshair.-left-6");
+    const sourceBox = await source.boundingBox();
+    const targetBox = await target.boundingBox();
+    expect(sourceBox).not.toBeNull();
+    expect(targetBox).not.toBeNull();
+    await page.mouse.move(sourceBox!.x + sourceBox!.width / 2, sourceBox!.y + sourceBox!.height / 2);
+    await page.mouse.down();
+    await page.mouse.move(targetBox!.x + targetBox!.width / 2, targetBox!.y + targetBox!.height / 2, { steps: 8 });
+    await page.mouse.up();
+
+    const connection = page.locator("path[data-connection-id]").first();
+    await expect(connection).toHaveCount(1);
+    const connectionBox = await connection.boundingBox();
+    expect(connectionBox).not.toBeNull();
+    await page.mouse.click(connectionBox!.x + connectionBox!.width / 2, connectionBox!.y + connectionBox!.height / 2);
+
+    await expectSelected(rectangle, false);
+    await expectSelected(circle, false);
+    await expect(styleToolbar).toHaveCount(0);
 });
 
 test("drag marquee selects intersecting nodes and shows the selection rectangle", async ({ page }) => {

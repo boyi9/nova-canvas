@@ -115,6 +115,30 @@ jobs:
           retention-days: 7
           if-no-files-found: error
 
+  # 只跑当前稳定的画布 E2E 子集；全量 Playwright 仍有历史首页失败，单独修复后再并入。
+  canvas-e2e:
+    name: Canvas E2E
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/setup-web
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          pnpm-version: ${{ env.PNPM_VERSION }}
+      - run: pnpm exec playwright install --with-deps chromium
+        working-directory: web
+      - run: pnpm exec playwright test e2e/canvas-container.spec.ts e2e/canvas-shapes.spec.ts e2e/canvas-selection.spec.ts
+        working-directory: web
+      - name: Upload Playwright results
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: canvas-e2e-results-${{ github.event_name }}-${{ github.sha }}
+          path: web/test-results/
+          retention-days: 7
+          if-no-files-found: ignore
+
   commit-lint:
     name: Commit Messages
     runs-on: ubuntu-latest
@@ -165,7 +189,7 @@ jobs:
   ci-success:
     name: CI success
     if: always()
-    needs: [typecheck, lint, test, backend, build, commit-lint]
+    needs: [typecheck, lint, test, backend, build, canvas-e2e, commit-lint]
     runs-on: ubuntu-latest
     steps:
       - name: Verify all jobs passed
@@ -175,12 +199,14 @@ jobs:
           echo "test:      ${{ needs.test.result }}"
           echo "backend:   ${{ needs.backend.result }}"
           echo "build:     ${{ needs.build.result }}"
+          echo "canvas-e2e: ${{ needs.canvas-e2e.result }}"
           echo "commits:   ${{ needs.commit-lint.result }}"
           if [ "${{ needs.typecheck.result }}" != "success" ] || \
              [ "${{ needs.lint.result }}" != "success" ] || \
              [ "${{ needs.test.result }}" != "success" ] || \
              [ "${{ needs.backend.result }}" != "success" ] || \
              [ "${{ needs.build.result }}" != "success" ] || \
+             [ "${{ needs.canvas-e2e.result }}" != "success" ] || \
              [ "${{ needs.commit-lint.result }}" != "success" ]; then
             echo "::error::CI failed - see the job logs above."
             exit 1
