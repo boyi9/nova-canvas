@@ -19,6 +19,7 @@ import { useThemeStore } from "@/stores/use-theme-store";
 import { cropDataUrl, splitDataUrl, upscaleDataUrl } from "@/lib/canvas/canvas-image-data";
 import { fitNodeSize, nodeSizeFromRatio } from "@/lib/canvas/canvas-node-size";
 import { clientToWorld, createInitialViewport, fitViewportToBounds, getVisibleWorldRect, isUntouchedViewport, resizeViewport, sanitizeViewport, screenDeltaToWorld, setZoomAtScreenPoint } from "@/lib/canvas/viewport";
+import { normalizeWorldRect, selectionAfterClick, selectionAfterMarquee } from "@/lib/canvas/selection";
 import { App, Button, List, Modal, Spin } from "antd";
 import { NODE_DEFAULT_SIZE, getNodeSpec } from "@/constant/canvas";
 import { ActiveConnectionPath, ConnectionPath } from "@/components/canvas/canvas-connections";
@@ -1184,8 +1185,8 @@ function NovaCanvasPage() {
                 startWorldY: world.y,
                 currentWorldX: world.x,
                 currentWorldY: world.y,
-                additive: event.shiftKey,
-                initialSelectedNodeIds: event.shiftKey ? Array.from(selectedNodeIdsRef.current) : [],
+                additive: event.shiftKey || event.metaKey || event.ctrlKey,
+                initialSelectedNodeIds: event.shiftKey || event.metaKey || event.ctrlKey ? Array.from(selectedNodeIdsRef.current) : [],
             };
             selectionBoxRef.current = nextSelectionBox;
             setSelectionBox(nextSelectionBox);
@@ -1201,14 +1202,7 @@ function NovaCanvasPage() {
     // Selection-only logic shared by the bubbling drag entry point and outer capture handler.
     // Returns the single target ID after the click, or null for multi-selection or deselection, to sync the toolbar.
     const selectNodeByEvent = useCallback((event: Pick<ReactMouseEvent, "shiftKey" | "metaKey" | "ctrlKey">, nodeId: string) => {
-        const nextSelected = new Set(selectedNodeIdsRef.current);
-        if (event.shiftKey || event.metaKey || event.ctrlKey) {
-            if (nextSelected.has(nodeId)) nextSelected.delete(nodeId);
-            else nextSelected.add(nodeId);
-        } else if (!nextSelected.has(nodeId)) {
-            nextSelected.clear();
-            nextSelected.add(nodeId);
-        }
+        const nextSelected = selectionAfterClick(selectedNodeIdsRef.current, nodeId, event.shiftKey || event.metaKey || event.ctrlKey);
         setSelectedNodeIds(nextSelected);
         const soloId = nextSelected.size === 1 && nextSelected.has(nodeId) ? nodeId : null;
         setToolbarNodeId(soloId);
@@ -1304,7 +1298,8 @@ function NovaCanvasPage() {
             } else if (clickedDefinition?.hidePanel) {
                 // Clicking a display-only plugin node selects it without opening a lower panel.
                 setDialogNodeId((current) => (current === clickedNodeId ? current : null));
-            } else if (clickedNode?.type !== CanvasNodeType.Group) {
+            } else if (clickedNode?.type !== CanvasNodeType.Group && clickedNode?.type !== CanvasNodeType.Rectangle && clickedNode?.type !== CanvasNodeType.Circle) {
+                // 图元单击只负责选中；样式面板由双击或悬浮工具条打开。
                 setDialogNodeId(clickedNodeId);
             }
         }
@@ -1363,17 +1358,8 @@ function NovaCanvasPage() {
             }
 
             const world = screenToCanvas(event.clientX, event.clientY);
-            const rectX = Math.min(currentSelection.startWorldX, world.x);
-            const rectY = Math.min(currentSelection.startWorldY, world.y);
-            const rectW = Math.abs(world.x - currentSelection.startWorldX);
-            const rectH = Math.abs(world.y - currentSelection.startWorldY);
-            const nextSelected = new Set<string>(currentSelection.additive ? currentSelection.initialSelectedNodeIds : []);
-
-            nodesRef.current.forEach((node) => {
-                const intersects = rectX < node.position.x + node.width && rectX + rectW > node.position.x && rectY < node.position.y + node.height && rectY + rectH > node.position.y;
-
-                if (intersects) nextSelected.add(node.id);
-            });
+            const rect = normalizeWorldRect(currentSelection.startWorldX, currentSelection.startWorldY, world.x, world.y);
+            const nextSelected = selectionAfterMarquee(nodesRef.current, rect, currentSelection.additive, currentSelection.initialSelectedNodeIds);
 
             const nextSelectionBox = { ...currentSelection, currentWorldX: world.x, currentWorldY: world.y };
             selectionBoxRef.current = nextSelectionBox;
@@ -1383,12 +1369,16 @@ function NovaCanvasPage() {
         [screenToCanvas],
     );
 
+    const clearSelectionBox = useCallback(() => {
+        selectionBoxRef.current = null;
+        setSelectionBox(null);
+    }, []);
+
     const handleGlobalMouseUp = useCallback(
         (event: MouseEvent) => {
             finishNodeDrag(event.clientX, event.clientY);
 
-            selectionBoxRef.current = null;
-            setSelectionBox(null);
+            clearSelectionBox();
 
             if (pendingConnectionCreateRef.current) return;
 
@@ -1406,12 +1396,19 @@ function NovaCanvasPage() {
                 }
             }
         },
-        [connectNodes, finishNodeDrag, getConnectionDropTarget, screenToCanvas, setConnecting],
+        [clearSelectionBox, connectNodes, finishNodeDrag, getConnectionDropTarget, screenToCanvas, setConnecting],
     );
 
     useEffect(() => {
-        const handlePointerUp = (event: PointerEvent) => finishNodeDrag(event.clientX, event.clientY);
-        const cancelNodeDrag = () => finishNodeDrag();
+        const handlePointerUp = (event: PointerEvent) => {
+            finishNodeDrag(event.clientX, event.clientY);
+            // 鼠标在画布外释放时 mouseup 可能丢失，pointerup 也负责结束框选。
+            clearSelectionBox();
+        };
+        const cancelNodeDrag = () => {
+            finishNodeDrag();
+            clearSelectionBox();
+        };
         window.addEventListener("mousemove", handleGlobalMouseMove);
         window.addEventListener("mouseup", handleGlobalMouseUp);
         window.addEventListener("pointerup", handlePointerUp);
@@ -1426,7 +1423,7 @@ function NovaCanvasPage() {
             window.removeEventListener("blur", cancelNodeDrag);
             window.removeEventListener("pointermove", handleGlobalPointerMove);
         };
-    }, [finishNodeDrag, handleGlobalMouseMove, handleGlobalMouseUp, handleGlobalPointerMove]);
+    }, [clearSelectionBox, finishNodeDrag, handleGlobalMouseMove, handleGlobalMouseUp, handleGlobalPointerMove]);
 
     const createImageFileNode = useCallback(async (file: File, position: Position) => {
         const image = await uploadImage(file);
@@ -3312,6 +3309,7 @@ function NovaCanvasPage() {
 
                     {selectionBox ? (
                         <svg
+                            data-testid="canvas-selection-box"
                             className="pointer-events-none absolute z-[100] overflow-visible"
                             style={{
                                 left: Math.min(selectionBox.startWorldX, selectionBox.currentWorldX),

@@ -130,7 +130,8 @@ export function NovaCanvas({ containerRef, viewport, tool, backgroundMode = "lin
         const isBackgroundClick = !target?.closest("[data-node-id],[data-connection-id]");
         const temporaryTool = event.ctrlKey || isSpacePressed;
         const activeTool = temporaryTool ? (tool === "select" ? "pan" : "select") : tool;
-        const shouldPan = event.button === 1 || (event.button === 0 && activeTool === "pan");
+        // Ctrl 是临时平移键；按在节点上时让给多选，避免 Ctrl+点击既平移又切选择。
+        const shouldPan = event.button === 1 || (event.button === 0 && activeTool === "pan" && (isBackgroundClick || isSpacePressed || tool === "pan"));
 
         if (shouldPan) {
             event.preventDefault();
