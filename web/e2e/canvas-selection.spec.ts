@@ -44,6 +44,15 @@ async function expectSelected(node: Locator, selected: boolean) {
     await expect(node).toHaveAttribute("data-selected", selected ? "true" : "false");
 }
 
+async function readViewport(page: Page) {
+    const layer = page.locator('[data-testid="canvas-world-layer"]');
+    return {
+        x: Number(await layer.getAttribute("data-viewport-x")),
+        y: Number(await layer.getAttribute("data-viewport-y")),
+        k: Number(await layer.getAttribute("data-viewport-k")),
+    };
+}
+
 async function cardBorderColor(node: Locator) {
     const card = node.locator(":scope > div.rounded-3xl.border-2").first();
     return card.evaluate((element) => window.getComputedStyle(element).borderTopColor);
@@ -181,6 +190,79 @@ test("shift marquee adds intersecting nodes to an existing selection", async ({ 
     await page.mouse.up();
     await page.keyboard.up("Shift");
 
+    await expectSelected(rectangle, true);
+    await expectSelected(circle, true);
+});
+
+test("marquee hit-testing matches world-coordinate math at reduced zoom", async ({ page }) => {
+    const container = await openNewCanvas(page);
+    const box = await waitForStableBox(page, container);
+    expect(box).not.toBeNull();
+
+    await createNodeAt(page, box!.x + box!.width * 0.3, box!.y + box!.height * 0.25, "rectangle");
+    await createNodeAt(page, box!.x + box!.width * 0.7, box!.y + box!.height * 0.25, "circle");
+    await waitForStableBox(page, container);
+
+    // 滚轮缩小到约 60%，让屏幕距离与世界坐标不再 1:1。
+    await page.mouse.move(box!.x + box!.width * 0.5, box!.y + box!.height * 0.5);
+    for (let i = 0; i < 4; i++) await page.mouse.wheel(0, 120);
+    const viewport = await readViewport(page);
+    expect(viewport.k).toBeGreaterThan(0.3);
+    expect(viewport.k).toBeLessThan(0.9);
+
+    const containerBox = await container.boundingBox();
+    expect(containerBox).not.toBeNull();
+    const toWorld = (sx: number, sy: number) => ({ x: (sx - containerBox!.x - viewport.x) / viewport.k, y: (sy - containerBox!.y - viewport.y) / viewport.k });
+    const toWorldBounds = (screenBox: { x: number; y: number; width: number; height: number }) => ({
+        ...toWorld(screenBox.x, screenBox.y),
+        width: screenBox.width / viewport.k,
+        height: screenBox.height / viewport.k,
+    });
+    const overlaps = (a: { x: number; y: number; width: number; height: number }, b: { x: number; y: number; width: number; height: number }) =>
+        Math.max(a.x, b.x) < Math.min(a.x + a.width, b.x + b.width) && Math.max(a.y, b.y) < Math.min(a.y + a.height, b.y + b.height);
+
+    const rectangle = page.locator('[data-node-id^="rectangle-"]').first();
+    const circle = page.locator('[data-node-id^="circle-"]').first();
+    const rectBox = await rectangle.boundingBox();
+    const circleBox = await circle.boundingBox();
+    expect(rectBox).not.toBeNull();
+    expect(circleBox).not.toBeNull();
+
+    // 第一个框选只伸进左侧节点一部分：起手在节点左侧空白，终点落在节点内部。
+    const start = { x: rectBox!.x - 30, y: rectBox!.y + rectBox!.height / 2 };
+    const end = { x: rectBox!.x + rectBox!.width * 0.6, y: rectBox!.y + rectBox!.height + 12 };
+
+    await page.mouse.move(start.x, start.y);
+    await page.mouse.down();
+    await page.mouse.move(end.x, end.y, { steps: 8 });
+
+    // 选框存世界坐标、经视口变换回到屏幕，其屏幕几何应恰好等于起止点围成的矩形。
+    const marquee = page.getByTestId("canvas-selection-box");
+    await expect(marquee).toBeVisible();
+    const marqueeBox = await marquee.boundingBox();
+    expect(marqueeBox).not.toBeNull();
+    expect(Math.abs(marqueeBox!.x - Math.min(start.x, end.x))).toBeLessThan(1.5);
+    expect(Math.abs(marqueeBox!.y - Math.min(start.y, end.y))).toBeLessThan(1.5);
+    expect(Math.abs(marqueeBox!.width - Math.abs(end.x - start.x))).toBeLessThan(1.5);
+    expect(Math.abs(marqueeBox!.height - Math.abs(end.y - start.y))).toBeLessThan(1.5);
+
+    await page.mouse.up();
+    await expect(marquee).toBeHidden();
+
+    // 用世界坐标独立复算命中结果，再与实际选择比对。
+    const marqueeWorld = { ...toWorld(Math.min(start.x, end.x), Math.min(start.y, end.y)), width: Math.abs(end.x - start.x) / viewport.k, height: Math.abs(end.y - start.y) / viewport.k };
+    expect(overlaps(marqueeWorld, toWorldBounds(rectBox!))).toBe(true);
+    expect(overlaps(marqueeWorld, toWorldBounds(circleBox!))).toBe(false);
+    await expectSelected(rectangle, true);
+    await expectSelected(circle, false);
+
+    // 第二个框选完整覆盖两个节点：两个都应命中。
+    const fullStart = { x: rectBox!.x - 40, y: rectBox!.y - 40 };
+    const fullEnd = { x: circleBox!.x + circleBox!.width + 40, y: circleBox!.y + circleBox!.height + 40 };
+    await page.mouse.move(fullStart.x, fullStart.y);
+    await page.mouse.down();
+    await page.mouse.move(fullEnd.x, fullEnd.y, { steps: 8 });
+    await page.mouse.up();
     await expectSelected(rectangle, true);
     await expectSelected(circle, true);
 });
