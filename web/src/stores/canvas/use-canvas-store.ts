@@ -5,6 +5,7 @@ import { nanoid } from "nanoid";
 import i18n from "@/i18n";
 import { localForageStorage } from "@/lib/localforage-storage";
 import type { CanvasBackgroundMode } from "@/lib/canvas-theme";
+import { sanitizeCanvasProject, sanitizeCanvasProjects } from "@/lib/canvas/canvas-state";
 import type { CanvasAssistantSession, CanvasConnection, CanvasNodeData, ViewportTransform } from "@/types/canvas";
 
 export type CanvasProject = {
@@ -44,8 +45,10 @@ const canvasStorage: PersistStorage<CanvasStore> = {
         const value = await localForageStorage.getItem(name);
         if (!value) return null;
         const parsed = JSON.parse(value) as StorageValue<CanvasStore>;
-        queuedPersistState = parsed.state as PersistedCanvasState;
-        return parsed;
+        // 持久化数据先过状态树清洗，旧版本/损坏数据不能直接进入运行时。
+        const state = { ...parsed.state, projects: sanitizeCanvasProjects<CanvasProject>(parsed.state?.projects) } as PersistedCanvasState;
+        queuedPersistState = state;
+        return { ...parsed, state } as StorageValue<CanvasStore>;
     },
     setItem: (name, value) => {
         const nextState = value.state as PersistedCanvasState;
@@ -80,13 +83,13 @@ export const useCanvasStore = create<CanvasStore>()(
                     backgroundMode: "lines",
                     showImageInfo: false,
                     viewport: initialViewport,
-                };
+                } satisfies CanvasProject;
                 set((state) => ({ projects: [project, ...state.projects] }));
                 return id;
             },
             importProject: (source) => {
                 const now = new Date().toISOString();
-                const project: CanvasProject = {
+                const project = sanitizeCanvasProject({
                     id: nanoid(),
                     title: source.title || i18n.t("canvas.project.imported"),
                     createdAt: source.createdAt || now,
@@ -98,7 +101,7 @@ export const useCanvasStore = create<CanvasStore>()(
                     backgroundMode: source.backgroundMode || "lines",
                     showImageInfo: source.showImageInfo || false,
                     viewport: source.viewport || initialViewport,
-                };
+                } satisfies CanvasProject) as CanvasProject;
                 set((state) => ({ projects: [project, ...state.projects] }));
                 return project.id;
             },
@@ -114,10 +117,13 @@ export const useCanvasStore = create<CanvasStore>()(
                     const projects = state.projects.filter((project) => !ids.includes(project.id));
                     return { projects };
                 }),
-            replaceProjects: (projects) => set({ projects }),
+            replaceProjects: (projects) => set({ projects: sanitizeCanvasProjects<CanvasProject>(projects) }),
             updateProject: (id, patch) =>
                 set((state) => ({
-                    projects: state.projects.map((project) => (project.id === id ? { ...project, ...patch, updatedAt: new Date().toISOString() } : project)),
+                    projects: state.projects.map((project) => {
+                        if (project.id !== id) return project;
+                        return sanitizeCanvasProject({ ...project, ...patch, updatedAt: new Date().toISOString() }) as CanvasProject;
+                    }),
                 })),
         }),
         {
