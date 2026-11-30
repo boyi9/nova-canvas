@@ -318,13 +318,16 @@ export const CanvasNode = React.memo(function CanvasNode({
         <div
             data-node-id={data.id}
             data-selected={isSelected ? "true" : "false"}
-            className={`node-element absolute flex select-none flex-col transition-shadow duration-200 ${isGroup ? "z-[5]" : isSelected ? "z-50" : "z-10"}`}
+            data-z-index={data.zIndex ?? (isGroup ? 5 : 10)}
+            data-group-id={data.metadata?.groupId}
+            className="node-element absolute flex select-none flex-col transition-shadow duration-200"
             style={{
                 transform: `translate(${data.position.x}px, ${data.position.y}px)`,
                 width: data.width,
                 height: data.height,
                 transition: "box-shadow 200ms ease",
                 contain: "layout style",
+                zIndex: isSelected ? Math.max(data.zIndex ?? (isGroup ? 5 : 10), 50) : (data.zIndex ?? (isGroup ? 5 : 10)),
             }}
             onMouseEnter={() => {
                 setHovered(true);

@@ -1,6 +1,6 @@
 import { useEffect } from "react";
 import type { ReactNode } from "react";
-import { Film, Plus, Trash2, Wand2 } from "lucide-react";
+import { ArrowDownToLine, ArrowUpToLine, ChevronDown, ChevronUp, Film, Plus, Trash2, Wand2 } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
 import { canvasThemes } from "@/lib/canvas-theme";
@@ -12,12 +12,20 @@ export function CanvasNodeContextMenu({
     onClose,
     onDuplicate,
     onDelete,
+    onBringToFront,
+    onBringForward,
+    onSendBackward,
+    onSendToBack,
     onEditVideo,
 }: {
     menu: ContextMenuState;
     onClose: () => void;
     onDuplicate: () => void;
     onDelete: () => void;
+    onBringToFront?: () => void;
+    onBringForward?: () => void;
+    onSendBackward?: () => void;
+    onSendToBack?: () => void;
     onEditVideo?: () => void;
 }) {
     const { t } = useTranslation();
@@ -44,14 +52,26 @@ export function CanvasNodeContextMenu({
             {menu.type === "node" ? (
                 <>
                     <MenuButton icon={<Plus className="size-4" />} label={t("canvas.controls.duplicate")} onClick={onDuplicate} />
-                    {isVideoNode && onEditVideo && (
-                        <MenuButton icon={<Wand2 className="size-4" />} label={t("canvas.controls.editVideo")} onClick={onEditVideo} />
-                    )}
+                    {isVideoNode && onEditVideo && <MenuButton icon={<Wand2 className="size-4" />} label={t("canvas.controls.editVideo")} onClick={onEditVideo} />}
+                    {onBringToFront || onBringForward || onSendBackward || onSendToBack ? (
+                        <>
+                            <MenuDivider />
+                            {onBringToFront && <MenuButton icon={<ArrowUpToLine className="size-4" />} label={t("canvas.layers.front")} onClick={onBringToFront} />}
+                            {onBringForward && <MenuButton icon={<ChevronUp className="size-4" />} label={t("canvas.layers.forward")} onClick={onBringForward} />}
+                            {onSendBackward && <MenuButton icon={<ChevronDown className="size-4" />} label={t("canvas.layers.backward")} onClick={onSendBackward} />}
+                            {onSendToBack && <MenuButton icon={<ArrowDownToLine className="size-4" />} label={t("canvas.layers.back")} onClick={onSendToBack} />}
+                        </>
+                    ) : null}
                 </>
             ) : null}
             <MenuButton icon={<Trash2 className="size-4" />} label={t("canvas.controls.delete")} onClick={onDelete} danger />
         </div>
     );
+}
+
+function MenuDivider() {
+    const theme = canvasThemes[useThemeStore((state) => state.theme)];
+    return <div className="mx-2 my-1 border-t" style={{ borderColor: theme.toolbar.border }} />;
 }
 
 function MenuButton({ icon, label, onClick, danger = false }: { icon: ReactNode; label: string; onClick?: () => void; danger?: boolean }) {

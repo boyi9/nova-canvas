@@ -246,10 +246,13 @@ test("dragging a node moves it by the same screen delta at any zoom", async ({ p
     expect(before).not.toBeNull();
     const start = { x: before!.x + before!.width / 2, y: before!.y + before!.height / 2 };
 
+    // Alt 关闭吸附，确保本用例验证的是纯粹的屏幕位移→世界位移换算。
+    await page.keyboard.down("Alt");
     await page.mouse.move(start.x, start.y);
     await page.mouse.down();
     await page.mouse.move(start.x + 60, start.y + 40, { steps: 8 });
     await page.mouse.up();
+    await page.keyboard.up("Alt");
 
     await expect
         .poll(async () => {

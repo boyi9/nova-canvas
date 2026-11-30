@@ -123,6 +123,8 @@ export type CanvasNodeData = {
     position: Position;
     width: number;
     height: number;
+    /** 图层顺序；未设置时按节点类型使用默认层。 */
+    zIndex?: number;
     metadata?: CanvasNodeMetadata;
 };
 

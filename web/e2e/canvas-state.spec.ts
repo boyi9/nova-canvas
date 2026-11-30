@@ -126,6 +126,8 @@ test("undo and redo restore document edits without reverting the viewport", asyn
     await page.mouse.down();
     await page.mouse.move(rectangleBefore!.x + rectangleBefore!.width / 2 + 70, rectangleBefore!.y + rectangleBefore!.height / 2 + 35, { steps: 8 });
     await page.mouse.up();
+    const rectangleMoved = await rectangle.boundingBox();
+    expect(rectangleMoved).not.toBeNull();
     await page.waitForTimeout(300);
 
     await page.keyboard.press("Control+Z");
@@ -148,7 +150,7 @@ test("undo and redo restore document edits without reverting the viewport", asyn
             const moved = await rectangle.boundingBox();
             const untouched = await circle.boundingBox();
             if (!moved || !untouched) return Number.POSITIVE_INFINITY;
-            return Math.max(Math.abs(moved.x - rectangleBefore!.x - 70), Math.abs(moved.y - rectangleBefore!.y - 35), Math.abs(untouched.x - circleBefore!.x), Math.abs(untouched.y - circleBefore!.y));
+            return Math.max(Math.abs(moved.x - rectangleMoved!.x), Math.abs(moved.y - rectangleMoved!.y), Math.abs(untouched.x - circleBefore!.x), Math.abs(untouched.y - circleBefore!.y));
         })
         .toBeLessThan(1);
 

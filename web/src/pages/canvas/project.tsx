@@ -76,7 +76,10 @@ import { exportCanvasSvg } from "@/lib/canvas/canvas-svg-export";
 import { exportCanvasPptx } from "@/lib/canvas/canvas-pptx-export";
 import { applyNodeConfigPatch, audioMetadata, buildAudioGenerationMetadata, buildImageGenerationMetadata, createCanvasNode, imageMetadata, videoMetadata } from "@/lib/canvas/canvas-node-factory";
 import { buildFissionNodes } from "@/lib/canvas/fission-nodes";
-import { findContainingGroupId, findGroupDropTarget, getConnectionTargetAnchor, normalizeConnection, snapNodesIntoGroup } from "@/lib/canvas/canvas-node-geometry";
+import { findContainingGroupId, findGroupDropTarget, getConnectionTargetAnchor, nodeBounds, normalizeConnection, snapNodesIntoGroup } from "@/lib/canvas/canvas-node-geometry";
+import { groupCanvasNodes, ungroupCanvasNodes } from "@/lib/canvas/canvas-grouping";
+import { reorderCanvasNodes, type CanvasLayerOrder } from "@/lib/canvas/canvas-layer-order";
+import { CANVAS_GRID_SIZE, CANVAS_SNAP_SCREEN_THRESHOLD, snapNodeMovement, type CanvasSnapGuides } from "@/lib/canvas/canvas-snap";
 import {
     audioExtension,
     buildAngleLabel,
@@ -199,6 +202,8 @@ function NovaCanvasPage() {
         startY: number;
         initialSelectedNodes: { id: string; x: number; y: number }[];
         clickPanelNodeId: string | null;
+        snappedDx: number;
+        snappedDy: number;
     }>({
         isDraggingNode: false,
         hasMoved: false,
@@ -206,6 +211,8 @@ function NovaCanvasPage() {
         startY: 0,
         initialSelectedNodes: [],
         clickPanelNodeId: null,
+        snappedDx: 0,
+        snappedDy: 0,
     });
 
     const config = useConfigStore((state) => state.config);
@@ -237,6 +244,7 @@ function NovaCanvasPage() {
     const [pendingConnectionCreate, setPendingConnectionCreate] = useState<PendingConnectionCreate | null>(null);
     const [mouseWorld, setMouseWorld] = useState<Position>({ x: 0, y: 0 });
     const [selectionBox, setSelectionBox] = useState<SelectionBox | null>(null);
+    const [snapGuides, setSnapGuides] = useState<CanvasSnapGuides | null>(null);
     const [contextMenu, setContextMenu] = useState<ContextMenuState | null>(null);
     const [nodeCreatePosition, setNodeCreatePosition] = useState<Position | null>(null);
     const [runningNodeId, setRunningNodeId] = useState<string | null>(null);
@@ -613,6 +621,45 @@ function NovaCanvasPage() {
         setPendingConnectionCreate(null);
         setConnecting(null);
     }, [setConnecting]);
+
+    const groupSelectedNodes = useCallback(() => {
+        const selected = selectedNodeIdsRef.current;
+        if (selected.size < 2) {
+            message.info(t("canvas.controls.groupEmpty"));
+            return;
+        }
+        const groupId = `${CanvasNodeType.Group}-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
+        const result = groupCanvasNodes(nodesRef.current, selected, groupId, t("canvas.node.group"));
+        if (!result) {
+            message.info(t("canvas.controls.groupEmpty"));
+            return;
+        }
+        setNodes(result.nodes);
+        setSelectedNodeIds(new Set([result.groupId]));
+        setSelectedConnectionId(null);
+        setDialogNodeId(null);
+        setToolbarNodeId(null);
+        message.success(t("canvas.controls.grouped", { count: result.groupedIds.length }));
+    }, [message, t]);
+
+    const ungroupSelectedNodes = useCallback(() => {
+        const result = ungroupCanvasNodes(nodesRef.current, selectedNodeIdsRef.current);
+        if (!result) {
+            message.info(t("canvas.controls.ungroupEmpty"));
+            return;
+        }
+        setNodes(result.nodes);
+        setSelectedNodeIds(result.selectedIds);
+        setSelectedConnectionId(null);
+        setDialogNodeId(null);
+        setToolbarNodeId(null);
+        message.success(t("canvas.controls.ungrouped"));
+    }, [message, t]);
+
+    const reorderNodes = useCallback((nodeId: string, order: CanvasLayerOrder) => {
+        const selected = selectedNodeIdsRef.current.has(nodeId) ? selectedNodeIdsRef.current : new Set([nodeId]);
+        setNodes((prev) => reorderCanvasNodes(prev, selected, order));
+    }, []);
 
     const getConnectionDropTarget = useCallback(
         (clientX: number, clientY: number, current: ConnectionHandle): ConnectionDropTarget => {
@@ -1204,10 +1251,13 @@ function NovaCanvasPage() {
             initialSelectedNodes: currentNodes.filter((node) => dragIds.has(node.id)).map((node) => ({ id: node.id, x: node.position.x, y: node.position.y })),
             // 面板只跟真实按下的节点：修饰键切换后即使只剩一个其他节点，也不得误开它的面板。
             clickPanelNodeId: nextSelected.size === 1 && nextSelected.has(nodeId) ? nodeId : null,
+            snappedDx: 0,
+            snappedDy: 0,
         };
         historyPausedRef.current = true;
         nodeDraggingRef.current = true;
         setIsNodeDragging(true);
+        setSnapGuides(null);
     }, []);
 
     const finishNodeDrag = useCallback((clientX?: number, clientY?: number) => {
@@ -1219,14 +1269,14 @@ function NovaCanvasPage() {
 
         const wasClick = !dragRef.current.hasMoved && Boolean(dragRef.current.clickPanelNodeId);
         const clickedNodeId = dragRef.current.clickPanelNodeId;
-        const currentViewport = viewportRef.current;
-        const { x: dx, y: dy } = screenDeltaToWorld(currentViewport, clientX == null ? 0 : clientX - dragRef.current.startX, clientY == null ? 0 : clientY - dragRef.current.startY);
+        const { x: dx, y: dy } = { x: dragRef.current.snappedDx, y: dragRef.current.snappedDy };
         const initialPositions = dragRef.current.initialSelectedNodes;
 
         historyPausedRef.current = false;
         nodeDraggingRef.current = false;
         setIsNodeDragging(false);
         setDropTargetGroupId(null);
+        setSnapGuides(null);
         if (dragRef.current.hasMoved && clientX != null && clientY != null) {
             const movedIds = new Set(initialPositions.map((item) => item.id));
             setNodes((prev) => {
@@ -1269,16 +1319,37 @@ function NovaCanvasPage() {
             const currentViewport = viewportRef.current;
 
             if (dragRef.current.isDraggingNode) {
-                const { x: dx, y: dy } = screenDeltaToWorld(currentViewport, event.clientX - dragRef.current.startX, event.clientY - dragRef.current.startY);
+                const rawDx = screenDeltaToWorld(currentViewport, event.clientX - dragRef.current.startX, event.clientY - dragRef.current.startY).x;
+                const rawDy = screenDeltaToWorld(currentViewport, event.clientX - dragRef.current.startX, event.clientY - dragRef.current.startY).y;
                 const initialPositions = dragRef.current.initialSelectedNodes;
                 if (Math.abs(event.clientX - dragRef.current.startX) > 3 || Math.abs(event.clientY - dragRef.current.startY) > 3) {
                     dragRef.current.hasMoved = true;
                 }
 
+                const movingNodes = initialPositions
+                    .map(({ id, x, y }) => {
+                        const node = nodesRef.current.find((item) => item.id === id);
+                        return node ? { position: { x, y }, width: node.width, height: node.height } : null;
+                    })
+                    .filter((node): node is { position: Position; width: number; height: number } => Boolean(node));
                 const movedIds = new Set(initialPositions.map((item) => item.id));
+                const snapped = snapNodeMovement({
+                    moving: movingNodes,
+                    staticNodes: nodesRef.current.filter((node) => !movedIds.has(node.id)),
+                    dx: rawDx,
+                    dy: rawDy,
+                    // 阈值以屏幕像素定义，缩放后换算成世界单位。
+                    threshold: CANVAS_SNAP_SCREEN_THRESHOLD / Math.max(currentViewport.k, 0.05),
+                    enableGrid: !event.altKey,
+                    enableGuides: !event.altKey,
+                });
+                dragRef.current.snappedDx = snapped.dx;
+                dragRef.current.snappedDy = snapped.dy;
+                setSnapGuides(dragRef.current.hasMoved ? snapped.guides : null);
+
                 const previewNodes = nodesRef.current.map((node) => {
                     const initial = initialPositions.find((item) => item.id === node.id);
-                    return initial ? { ...node, position: { x: initial.x + dx, y: initial.y + dy } } : node;
+                    return initial ? { ...node, position: { x: initial.x + snapped.dx, y: initial.y + snapped.dy } } : node;
                 });
                 setDropTargetGroupId(findGroupDropTarget(movedIds, previewNodes)?.id || null);
 
@@ -1287,7 +1358,7 @@ function NovaCanvasPage() {
                     setNodes((prev) =>
                         prev.map((node) => {
                             const initial = initialPositions.find((item) => item.id === node.id);
-                            return initial ? { ...node, position: { x: initial.x + dx, y: initial.y + dy } } : node;
+                            return initial ? { ...node, position: { x: initial.x + snapped.dx, y: initial.y + snapped.dy } } : node;
                         }),
                     );
                     rafRef.current = null;
@@ -1531,6 +1602,22 @@ function NovaCanvasPage() {
                 return;
             }
 
+            if (isModifierShortcut && !event.altKey && key === "g") {
+                event.preventDefault();
+                if (event.shiftKey) ungroupSelectedNodes();
+                else groupSelectedNodes();
+                return;
+            }
+
+            if (isModifierShortcut && !event.altKey && (key === "]" || key === "[")) {
+                event.preventDefault();
+                const selected = selectedNodeIdsRef.current;
+                if (!selected.size) return;
+                // reorderNodes 内部会作用于整个选择集合，保持多选的相对顺序。
+                reorderNodes([...selected][0], key === "]" ? (event.shiftKey ? "front" : "forward") : event.shiftKey ? "back" : "backward");
+                return;
+            }
+
             if (event.key === "Delete" || event.key === "Backspace") {
                 if (selectedNodeIdsRef.current.size) {
                     deleteNodes(new Set(selectedNodeIdsRef.current));
@@ -1559,7 +1646,7 @@ function NovaCanvasPage() {
 
         window.addEventListener("keydown", handleKeyDown);
         return () => window.removeEventListener("keydown", handleKeyDown);
-    }, [copySelectedNodes, deleteConnection, deleteNodes, pasteCopiedNodes, pasteSystemClipboard, redoCanvas, selectedConnectionId, setConnecting, undoCanvas]);
+    }, [copySelectedNodes, deleteConnection, deleteNodes, groupSelectedNodes, pasteCopiedNodes, pasteSystemClipboard, redoCanvas, reorderNodes, selectedConnectionId, setConnecting, undoCanvas, ungroupSelectedNodes]);
 
     const handleConnectStart = useCallback(
         (event: ReactMouseEvent, nodeId: string, handleType: "source" | "target") => {
@@ -3272,6 +3359,12 @@ function NovaCanvasPage() {
                         />
                     ))}
 
+                    {snapGuides?.vertical.map((x) => (
+                        <div key={`snap-v-${x}`} data-snap-axis="vertical" data-snap-value={x} className="pointer-events-none absolute z-[90] h-[20000px] w-0 border-l border-dashed" style={{ left: x, top: -10000, borderColor: "#f97316" }} />
+                    ))}
+                    {snapGuides?.horizontal.map((y) => (
+                        <div key={`snap-h-${y}`} data-snap-axis="horizontal" data-snap-value={y} className="pointer-events-none absolute z-[90] h-0 w-[20000px] border-t border-dashed" style={{ top: y, left: -10000, borderColor: "#f97316" }} />
+                    ))}
                     {selectionBox ? (
                         <svg
                             data-testid="canvas-selection-box"
@@ -3340,6 +3433,10 @@ function NovaCanvasPage() {
                     onAddText={() => createNode(CanvasNodeType.Text)}
                     onAddConfig={() => createNode(CanvasNodeType.Config)}
                     onAddGroup={() => createNode(CanvasNodeType.Group)}
+                    canGroupSelection={selectedNodeIds.size > 1}
+                    canUngroupSelection={nodes.some((node) => selectedNodeIds.has(node.id) && (node.type === CanvasNodeType.Group || node.metadata?.groupId))}
+                    onGroupSelection={groupSelectedNodes}
+                    onUngroupSelection={ungroupSelectedNodes}
                     onAddExtensionNode={(type) => createNode(type)}
                     onUndo={undoCanvas}
                     onRedo={redoCanvas}
@@ -3380,6 +3477,38 @@ function NovaCanvasPage() {
                                       if (contextMenu.nodeId) {
                                           openVideoEditorForNode(contextMenu.nodeId);
                                       }
+                                  }
+                                : undefined
+                        }
+                        onBringToFront={
+                            contextMenu.type === "node"
+                                ? () => {
+                                      reorderNodes(contextMenu.nodeId, "front");
+                                      setContextMenu(null);
+                                  }
+                                : undefined
+                        }
+                        onBringForward={
+                            contextMenu.type === "node"
+                                ? () => {
+                                      reorderNodes(contextMenu.nodeId, "forward");
+                                      setContextMenu(null);
+                                  }
+                                : undefined
+                        }
+                        onSendBackward={
+                            contextMenu.type === "node"
+                                ? () => {
+                                      reorderNodes(contextMenu.nodeId, "backward");
+                                      setContextMenu(null);
+                                  }
+                                : undefined
+                        }
+                        onSendToBack={
+                            contextMenu.type === "node"
+                                ? () => {
+                                      reorderNodes(contextMenu.nodeId, "back");
+                                      setContextMenu(null);
                                   }
                                 : undefined
                         }
