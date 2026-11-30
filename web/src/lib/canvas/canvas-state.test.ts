@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { canvasDocumentSnapshotEquals, createCanvasDocumentSnapshot, sanitizeCanvasProject, type CanvasDocumentLike } from "./canvas-state";
+import { canvasDocumentSnapshotEquals, createCanvasDocumentSnapshot, sanitizeCanvasProject, sanitizeViewportSize, type CanvasDocumentLike } from "./canvas-state";
 import type { CanvasNodeData } from "@/types/canvas";
 
 describe("createCanvasDocumentSnapshot", () => {
@@ -50,6 +50,15 @@ describe("canvasDocumentSnapshotEquals", () => {
     });
 });
 
+describe("sanitizeViewportSize", () => {
+    it("accepts a saved canvas size and rejects old or malformed sizes", () => {
+        expect(sanitizeViewportSize({ width: 558, height: 800 })).toEqual({ width: 558, height: 800 });
+        expect(sanitizeViewportSize(undefined)).toBeNull();
+        expect(sanitizeViewportSize({ width: 0, height: 800 })).toBeNull();
+        expect(sanitizeViewportSize({ width: Number.NaN, height: 800 })).toBeNull();
+    });
+});
+
 describe("sanitizeCanvasProject", () => {
     it("repairs persisted project fields while preserving project metadata", () => {
         const project = {
@@ -76,5 +85,10 @@ describe("sanitizeCanvasProject", () => {
             showImageInfo: true,
             viewport: { x: 4, y: 8, k: 5 },
         });
+    });
+
+    it("preserves the saved viewport size for import/export round trips", () => {
+        const project = sanitizeCanvasProject({ viewportSize: { width: 558, height: 800 } });
+        expect(project.viewportSize).toEqual({ width: 558, height: 800 });
     });
 });

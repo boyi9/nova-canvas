@@ -69,7 +69,7 @@ import { useAgentBridge } from "@/pages/canvas/hooks/use-agent-bridge";
 import { useCanvasHistory } from "@/pages/canvas/hooks/use-canvas-history";
 import { usePluginHost } from "@/pages/canvas/hooks/use-plugin-host";
 import { buildNodeMentionReferences, type CanvasResourceReference } from "@/lib/canvas/canvas-resource-references";
-import { canvasHistorySnapshotEquals, createCanvasHistorySnapshot, type CanvasHistorySnapshot } from "@/lib/canvas/canvas-state";
+import { canvasHistorySnapshotEquals, createCanvasHistorySnapshot, sanitizeViewportSize, type CanvasHistorySnapshot } from "@/lib/canvas/canvas-state";
 import { CANVAS_HISTORY_COMMIT_DELAY, CANVAS_HISTORY_LIMIT } from "@/lib/canvas/canvas-history";
 import { exportCanvasProjects } from "@/lib/canvas/canvas-export";
 import { exportCanvasSvg } from "@/lib/canvas/canvas-svg-export";
@@ -184,6 +184,7 @@ function NovaCanvasPage() {
     const viewportSaveTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
     const didInitialCenterRef = useRef(false);
     const restoredViewportRef = useRef<ViewportTransform | null>(null);
+    const restoredViewportSizeRef = useRef<{ width: number; height: number } | null>(null);
     const lastViewportSizeRef = useRef<{ width: number; height: number } | null>(null);
     const rafRef = useRef<number | null>(null);
     const nodeDraggingRef = useRef(false);
@@ -412,6 +413,7 @@ function NovaCanvasPage() {
             return;
         }
         restoredViewportRef.current = null;
+        restoredViewportSizeRef.current = null;
 
         const restore = async () => {
             const restoredNodes = await hydrateCanvasImages(resetInterruptedGeneration(project.nodes));
@@ -428,9 +430,11 @@ function NovaCanvasPage() {
             const restoredViewport = sanitizeViewport(project.viewport);
             if (isUntouchedViewport(restoredViewport)) {
                 restoredViewportRef.current = null;
+                restoredViewportSizeRef.current = null;
                 didInitialCenterRef.current = false;
             } else {
                 restoredViewportRef.current = restoredViewport;
+                restoredViewportSizeRef.current = sanitizeViewportSize(project.viewportSize);
                 didInitialCenterRef.current = true;
                 setViewport(restoredViewport);
             }
@@ -469,13 +473,14 @@ function NovaCanvasPage() {
         if (!projectLoaded) return;
         if (viewportSaveTimerRef.current) clearTimeout(viewportSaveTimerRef.current);
         viewportSaveTimerRef.current = setTimeout(() => {
-            updateProject(projectId, { viewport: viewportRef.current });
+            // 视口平移量依赖容器尺寸；保存两者，刷新后才能换算到当前布局。
+            updateProject(projectId, { viewport: viewportRef.current, viewportSize: { width: size.width, height: size.height } });
             viewportSaveTimerRef.current = null;
         }, 500);
         return () => {
             if (viewportSaveTimerRef.current) clearTimeout(viewportSaveTimerRef.current);
         };
-    }, [projectId, projectLoaded, updateProject, viewport]);
+    }, [projectId, projectLoaded, size.height, size.width, updateProject, viewport]);
 
     useLayoutEffect(() => {
         nodesRef.current = nodes;
@@ -509,6 +514,16 @@ function NovaCanvasPage() {
                 // 只有项目没有保存过视口时才自动居中；已保存的视口不能被首次测量覆盖。
                 if (!restoredViewportRef.current) setViewport(createInitialViewport(nextSize.width, nextSize.height));
                 return;
+            }
+
+            // 面板宽度是异步过渡的：先把“保存时的视口 + 保存时容器尺寸”
+            // 换算到当前容器，再让后续 ResizeObserver 做常规中心补偿。
+            const restoredViewport = restoredViewportRef.current;
+            if (restoredViewport) {
+                const restoredSize = restoredViewportSizeRef.current;
+                setViewport(restoredSize ? resizeViewport(restoredViewport, restoredSize, nextSize) : restoredViewport);
+                restoredViewportRef.current = null;
+                restoredViewportSizeRef.current = null;
             }
 
             if (previousSize && previousSize.width === nextSize.width && previousSize.height === nextSize.height) return;

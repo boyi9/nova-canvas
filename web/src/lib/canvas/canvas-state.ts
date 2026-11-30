@@ -6,7 +6,7 @@
  */
 
 import type { CanvasBackgroundMode } from "@/lib/canvas-theme";
-import type { CanvasAssistantSession, CanvasConnection, CanvasNodeData, ViewportTransform } from "@/types/canvas";
+import type { CanvasAssistantSession, CanvasConnection, CanvasNodeData, ViewportSize, ViewportTransform } from "@/types/canvas";
 import { sanitizeViewport } from "./viewport";
 
 export type CanvasDocumentSnapshot = {
@@ -39,6 +39,13 @@ function asStringOrNull(value: unknown): string | null {
 
 export function isCanvasBackgroundMode(value: unknown): value is CanvasBackgroundMode {
     return BACKGROUND_MODES.includes(value as CanvasBackgroundMode);
+}
+
+/** 校验保存视口时的容器尺寸；旧项目没有该字段时返回 null，走原有恢复路径。 */
+export function sanitizeViewportSize(value: Partial<ViewportSize> | null | undefined): ViewportSize | null {
+    if (typeof value?.width !== "number" || typeof value?.height !== "number" || !Number.isFinite(value.width) || !Number.isFinite(value.height)) return null;
+    if (value.width <= 0 || value.height <= 0) return null;
+    return { width: value.width, height: value.height };
 }
 
 /** 从项目数据/导入数据构造可安全使用的文档快照。 */
@@ -82,7 +89,7 @@ export function createCanvasHistorySnapshot(document: CanvasDocumentLike = {}): 
 }
 
 /** 校验并修复持久化/导入的项目数据，不让坏数据直接进入状态树。 */
-export function sanitizeCanvasProject<T extends { nodes?: unknown; connections?: unknown; chatSessions?: unknown; activeChatId?: unknown; backgroundMode?: unknown; showImageInfo?: unknown; viewport?: unknown }>(project: T) {
+export function sanitizeCanvasProject<T extends { nodes?: unknown; connections?: unknown; chatSessions?: unknown; activeChatId?: unknown; backgroundMode?: unknown; showImageInfo?: unknown; viewport?: unknown; viewportSize?: unknown }>(project: T) {
     const document = createCanvasDocumentSnapshot(project as CanvasDocumentLike);
     return {
         ...project,

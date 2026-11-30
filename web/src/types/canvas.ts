@@ -9,6 +9,12 @@ export type ViewportTransform = {
     k: number;
 };
 
+/** 保存视口时的画布容器尺寸；恢复时用它把视口换算到当前容器。 */
+export type ViewportSize = {
+    width: number;
+    height: number;
+};
+
 export enum CanvasNodeType {
     Image = "image",
     Text = "text",

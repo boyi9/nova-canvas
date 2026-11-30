@@ -5,8 +5,8 @@ import { nanoid } from "nanoid";
 import i18n from "@/i18n";
 import { localForageStorage } from "@/lib/localforage-storage";
 import type { CanvasBackgroundMode } from "@/lib/canvas-theme";
-import { sanitizeCanvasProject, sanitizeCanvasProjects } from "@/lib/canvas/canvas-state";
-import type { CanvasAssistantSession, CanvasConnection, CanvasNodeData, ViewportTransform } from "@/types/canvas";
+import { sanitizeCanvasProject, sanitizeCanvasProjects, sanitizeViewportSize } from "@/lib/canvas/canvas-state";
+import type { CanvasAssistantSession, CanvasConnection, CanvasNodeData, ViewportSize, ViewportTransform } from "@/types/canvas";
 
 export type CanvasProject = {
     id: string;
@@ -20,6 +20,7 @@ export type CanvasProject = {
     backgroundMode: CanvasBackgroundMode;
     showImageInfo: boolean;
     viewport: ViewportTransform;
+    viewportSize?: ViewportSize;
 };
 
 type CanvasStore = {
@@ -31,7 +32,7 @@ type CanvasStore = {
     renameProject: (id: string, title: string) => void;
     deleteProjects: (ids: string[]) => void;
     replaceProjects: (projects: CanvasProject[]) => void;
-    updateProject: (id: string, patch: Partial<Pick<CanvasProject, "nodes" | "connections" | "chatSessions" | "activeChatId" | "backgroundMode" | "showImageInfo" | "viewport">>) => void;
+    updateProject: (id: string, patch: Partial<Pick<CanvasProject, "nodes" | "connections" | "chatSessions" | "activeChatId" | "backgroundMode" | "showImageInfo" | "viewport" | "viewportSize">>) => void;
 };
 
 const initialViewport: ViewportTransform = { x: 0, y: 0, k: 1 };
@@ -101,6 +102,7 @@ export const useCanvasStore = create<CanvasStore>()(
                     backgroundMode: source.backgroundMode || "lines",
                     showImageInfo: source.showImageInfo || false,
                     viewport: source.viewport || initialViewport,
+                    viewportSize: sanitizeViewportSize(source.viewportSize) || undefined,
                 } satisfies CanvasProject) as CanvasProject;
                 set((state) => ({ projects: [project, ...state.projects] }));
                 return project.id;

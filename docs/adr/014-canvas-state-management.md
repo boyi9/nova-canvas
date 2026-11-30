@@ -19,12 +19,13 @@
 
 `CanvasDocumentSnapshot` 统一描述可持久化画布内容：
 
-| 字段                               | 说明                 |
-| ---------------------------------- | -------------------- |
-| `nodes` / `connections`            | 画布节点与连线       |
-| `chatSessions` / `activeChatId`    | 画布助手会话         |
-| `backgroundMode` / `showImageInfo` | 画布外观设置         |
-| `viewport`                         | 视口，单独防抖持久化 |
+| 字段                               | 说明                                 |
+| ---------------------------------- | ------------------------------------ |
+| `nodes` / `connections`            | 画布节点与连线                       |
+| `chatSessions` / `activeChatId`    | 画布助手会话                         |
+| `backgroundMode` / `showImageInfo` | 画布外观设置                         |
+| `viewport`                         | 视口，单独防抖持久化                 |
+| `viewportSize`                     | 保存视口时的容器尺寸，用于刷新后换算 |
 
 `createCanvasDocumentSnapshot` 负责补齐数组、枚举、布尔和视口的默认值；`sanitizeCanvasProject` 修复持久化/导入项目中的旧数据或坏数据。
 
@@ -56,14 +57,15 @@
 ### 4. 本地持久化仍以项目为单位
 
 - `useCanvasStore` 使用 Zustand persist + localforage；
-- 文档字段变化立即写入内存项目，viewport 变化单独 500ms 防抖；
+- 文档字段变化立即写入内存项目，viewport 与保存时的容器尺寸一起 500ms 防抖持久化；
+- 刷新恢复时先按 `viewportSize -> 当前容器尺寸` 换算视口，再交给 ResizeObserver 做常规中心补偿；旧项目没有 `viewportSize` 时保持原恢复路径；
 - localforage 写入 400ms 防抖；
 - persisted/imported 数据在 `getItem`、`importProject`、`replaceProjects`、`updateProject` 均经过 `sanitizeCanvasProject(s)`；
 - 写入失败时 `localForageStorage` 回退到 localStorage。
 
 ## 影响
 
-- 新增 `canvas-state.test.ts` 与 `canvas-history.test.ts`，覆盖坏数据修复、快照比较、undo/redo 和历史上限；
-- 新增 `web/e2e/canvas-state.spec.ts`：撤销清空新节点、重做恢复、刷新后从本地持久化恢复；
+- 新增 `canvas-state.test.ts` 与 `canvas-history.test.ts`，覆盖坏数据修复、快照比较、undo/redo、历史上限和 110 次编辑的撤销/重做压力路径；
+- 新增 `web/e2e/canvas-state.spec.ts`：撤销清空新节点、重做恢复、撤销后新编辑清空 redo、文档编辑不回滚 viewport、刷新后恢复节点/样式/连线/视口；
 - 撤销/重做文档同步更正：viewport 持久化但不进入撤销栈；
 - 后续新增画布文档字段时，必须同步 `CanvasDocumentSnapshot`、`createCanvasDocumentSnapshot`、历史快照与项目清洗逻辑。

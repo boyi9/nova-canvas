@@ -34,6 +34,36 @@ describe("pushCanvasHistory", () => {
         expect(stack.past[0]?.value).toBe(10);
         expect(stack.last?.value).toBe(CANVAS_HISTORY_LIMIT + 10);
     });
+
+    it("handles 110 edits with 100 undo and 100 redo without leaking stale entries", () => {
+        let stack = createCanvasHistoryStack<Snapshot>(snapshot(0));
+        for (let value = 1; value <= CANVAS_HISTORY_LIMIT + 10; value += 1) {
+            stack = pushCanvasHistory(stack, snapshot(value), stack.last, CANVAS_HISTORY_LIMIT);
+        }
+        expect(stack.past).toHaveLength(CANVAS_HISTORY_LIMIT);
+        expect(stack.future).toHaveLength(0);
+
+        for (let i = 0; i < CANVAS_HISTORY_LIMIT; i += 1) {
+            const undone = undoCanvasHistory(stack);
+            stack = undone.stack;
+            expect(undone.entry).not.toBeNull();
+        }
+        expect(stack.past).toHaveLength(0);
+        expect(stack.future).toHaveLength(CANVAS_HISTORY_LIMIT);
+        expect(stack.last?.value).toBe(10);
+
+        for (let i = 0; i < CANVAS_HISTORY_LIMIT; i += 1) {
+            const redone = redoCanvasHistory(stack);
+            stack = redone.stack;
+            expect(redone.entry).not.toBeNull();
+        }
+        expect(stack.past).toHaveLength(CANVAS_HISTORY_LIMIT);
+        expect(stack.future).toHaveLength(0);
+        expect(stack.past[0]?.value).toBe(10);
+        expect(stack.last?.value).toBe(CANVAS_HISTORY_LIMIT + 10);
+        // 被上限淘汰的最旧编辑不能从任何分支复活。
+        expect([...stack.past, stack.last].map((item) => item?.value)).not.toContain(9);
+    });
 });
 
 describe("undo/redo", () => {
