@@ -84,6 +84,33 @@ test("dragging a shape snaps its edge to the grid and shows a guide", async ({ p
     await expect(page.locator("[data-snap-axis]")).toHaveCount(0);
 });
 
+test("resizing a rectangle updates its width and height from the bottom-right handle", async ({ page }) => {
+    const container = await openNewCanvas(page);
+    const box = await waitForStableBox(page, container);
+    expect(box).not.toBeNull();
+
+    await createNodeAt(page, box!.x + box!.width * 0.42, box!.y + box!.height * 0.24, "rectangle");
+    const rectangle = page.locator('[data-node-id^="rectangle-"]').first();
+    const before = await rectangle.boundingBox();
+    expect(before).not.toBeNull();
+
+    const handle = rectangle.locator('[data-resize-handle="bottom-right"]');
+    const handleBox = await handle.boundingBox();
+    expect(handleBox).not.toBeNull();
+    await page.mouse.move(handleBox!.x + handleBox!.width / 2, handleBox!.y + handleBox!.height / 2);
+    await page.mouse.down();
+    await page.mouse.move(handleBox!.x + handleBox!.width / 2 + 80, handleBox!.y + handleBox!.height / 2 + 50, { steps: 10 });
+    await page.mouse.up();
+
+    await expect
+        .poll(async () => {
+            const resized = await rectangle.boundingBox();
+            if (!resized) return Number.POSITIVE_INFINITY;
+            return Math.max(Math.abs(resized.width - before!.width - 80), Math.abs(resized.height - before!.height - 50));
+        })
+        .toBeLessThan(1);
+});
+
 test("selected shapes can be grouped and ungrouped", async ({ page }) => {
     const container = await openNewCanvas(page);
     const box = await waitForStableBox(page, container);
@@ -141,6 +168,13 @@ test("context menu can reorder overlapping shapes by z-index", async ({ page }) 
     await second.click({ button: "right" });
     await page.getByRole("button", { name: "下移一层" }).click();
 
+    await expect(second).toHaveAttribute("data-z-index", "1");
+    await expect(first).toHaveAttribute("data-z-index", "2");
+
+    // 图层顺序随项目持久化，刷新后仍按调整后的 zIndex 渲染。
+    await page.waitForTimeout(700);
+    await page.reload();
+    await expect(page.getByTestId("canvas-container")).toBeVisible();
     await expect(second).toHaveAttribute("data-z-index", "1");
     await expect(first).toHaveAttribute("data-z-index", "2");
 });

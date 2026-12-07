@@ -64,6 +64,6 @@
 ## 影响
 
 - 新增 snap/grouping/layer-order 纯函数测试，覆盖边界、吸附优先级、分组包围盒、子节点保留和连续操作；
-- 新增 `web/e2e/canvas-advanced.spec.ts`：网格吸附与参考线、分组/解组、重叠图元 zIndex 调整；
+- 新增 `web/e2e/canvas-advanced.spec.ts`：网格吸附与参考线、矩形尺寸调整、分组/解组、重叠图元 zIndex 调整与图层持久化；
 - `CanvasNodeData.zIndex` 是可选字段；旧数据无值时按 Group=5、普通节点=10 渲染；
 - 调整图层顺序会重建全量连续 zIndex，但只应通过 `reorderCanvasNodes` 修改，避免数组顺序和 zIndex 脱节。

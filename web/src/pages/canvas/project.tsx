@@ -1319,8 +1319,7 @@ function NovaCanvasPage() {
             const currentViewport = viewportRef.current;
 
             if (dragRef.current.isDraggingNode) {
-                const rawDx = screenDeltaToWorld(currentViewport, event.clientX - dragRef.current.startX, event.clientY - dragRef.current.startY).x;
-                const rawDy = screenDeltaToWorld(currentViewport, event.clientX - dragRef.current.startX, event.clientY - dragRef.current.startY).y;
+                const { x: rawDx, y: rawDy } = screenDeltaToWorld(currentViewport, event.clientX - dragRef.current.startX, event.clientY - dragRef.current.startY);
                 const initialPositions = dragRef.current.initialSelectedNodes;
                 if (Math.abs(event.clientX - dragRef.current.startX) > 3 || Math.abs(event.clientY - dragRef.current.startY) > 3) {
                     dragRef.current.hasMoved = true;
