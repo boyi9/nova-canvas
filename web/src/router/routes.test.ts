@@ -29,6 +29,10 @@ describe("route table", () => {
         expect(ROUTES.canvasProject).toBe("/canvas/:id");
     });
 
+    it("exposes the component library showcase route", () => {
+        expect(ROUTES.components).toBe("/components");
+    });
+
     it("exposes shell-free entry and status routes", () => {
         expect(ROUTES.login).toBe("/login");
         expect(ROUTES.onboarding).toBe("/onboarding");

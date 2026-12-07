@@ -10,6 +10,7 @@ import {
     CanvasPage,
     CanvasProjectPage,
     CmdHubPage,
+    ComponentsPage,
     ConfigPage,
     ControlPage,
     HomePage,
@@ -139,6 +140,14 @@ export const router = createBrowserRouter([
                         <CanvasErrorBoundary>
                             <CanvasProjectPage />
                         </CanvasErrorBoundary>
+                    </LazyPage>
+                ),
+            },
+            {
+                path: ROUTES.components,
+                element: (
+                    <LazyPage>
+                        <ComponentsPage />
                     </LazyPage>
                 ),
             },

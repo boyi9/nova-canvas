@@ -128,7 +128,7 @@ jobs:
           pnpm-version: ${{ env.PNPM_VERSION }}
       - run: pnpm exec playwright install --with-deps chromium
         working-directory: web
-      - run: pnpm exec playwright test e2e/canvas-container.spec.ts e2e/canvas-shapes.spec.ts e2e/canvas-selection.spec.ts e2e/canvas-state.spec.ts e2e/canvas-advanced.spec.ts
+      - run: pnpm exec playwright test e2e/canvas-container.spec.ts e2e/canvas-shapes.spec.ts e2e/canvas-selection.spec.ts e2e/canvas-state.spec.ts e2e/canvas-advanced.spec.ts e2e/component-library.spec.ts
         working-directory: web
       - name: Upload Playwright results
         if: failure()
