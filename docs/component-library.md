@@ -81,19 +81,20 @@
 - 判定：解析每个文件的 import 来源——组件从 `@/components/ui` 引入计为「复用」，从 `antd` 引入或裸标签计为「未复用」。
 - 整体复用率 = 5 个可量化分类的 `shared / (shared + legacy)`。
 
-### 3.1 当前基线（2026-12-08 批次 1 迁移后实测）
+### 3.1 当前基线（2026-12-08 批次 2 迁移后实测）
 
 | 分类 | 复用 | 未复用(antd/原生) | 总数 | 复用率 |
 | --- | --- | --- | --- | --- |
-| buttons | 8 | 465 | 473 | 1.7% |
-| forms | 20 | 191 | 211 | 9.5% |
-| modals | 8 | 41 | 49 | 16.3% |
+| buttons | 18 | 455 | 473 | 3.8% |
+| forms | 71 | 172 | 243 | 29.2% |
+| modals | 14 | 35 | 49 | 28.6% |
 | dropdowns | 0 | 4 | 4 | 0% |
 | colors | 0 | 4 | 4 | 0% |
 | property-panel（新增采纳） | 0 | — | — | 采纳计数 0 |
-| **整体** | **36** | **705** | **741** | **4.9%** |
+| **整体** | **103** | **670** | **773** | **13.3%** |
 
-批次 1（已完成）：`canvas-compliance-modal`、`prompt-library`、`prompt-detail-dialog`、`prompt-select-dialog`、`version-release-modal`、`membership-onboarding`（2 处）、`ai-provider-chat` —— 8 处 `Modal→Dialog`，并顺带迁移同文件的 Button/Input/Select/TextArea/Tag。
+- 批次 1：`canvas-compliance-modal`、`prompt-library`、`prompt-detail-dialog`、`prompt-select-dialog`、`version-release-modal`、`membership-onboarding`（2 处）、`ai-provider-chat` —— 8 处 `Modal→Dialog`，并顺带迁移同文件的 Button/Input/Select/TextArea/Tag。
+- 批次 2：`hit-fission`、`video-generator`、`batch-hero-image`、`ecommerce-full-flow`、`script-runner`、`scenario-studio` —— 6 处 `Modal→Dialog` + antd `Select/Input/TextArea/Button/Tag` 全量转库组件（Radix Select 为子树结构，一个下拉 = `Select/SelectTrigger/SelectContent/SelectItem×N` 多个标签实例，切换后实例计数被天然放大、总数分母也随之增长；口径偏乐观但均为真实采纳，后续批次可考虑按控件实例归一化）。
 
 **结论：应用侧组件复用率当前为 1.8%，未达到 ≥80% 的目标。** 原因是既有应用早于本组件库、以 AntD 为主，库目前仅被展示页和少量既有 `Select` 使用。该指标不是“组件不存在”，而是“存量页面尚未迁移”。
 

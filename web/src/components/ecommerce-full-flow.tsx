@@ -1,8 +1,8 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { CheckCircle2, Circle, Loader2, ShoppingBag } from "lucide-react";
-import { Button, Modal, Select } from "antd";
 
+import { Dialog, DialogContent, DialogHeader, DialogTitle, Select, SelectContent, SelectItem, SelectTrigger, SelectValue, UIButton } from "@/components/ui";
 import { batchGenerateImages, type BatchImageResult } from "@/services/nova/api";
 import type { ProductOption } from "@/components/batch-hero-image";
 
@@ -29,13 +29,9 @@ export function EcommerceFullFlow({ open, onClose, productNodes, onArrangeDetail
     const [running, setRunning] = useState(false);
     const [images, setImages] = useState<BatchImageResult[]>([]);
 
-    const prompt =
-        source === "custom"
-            ? productNodes[0]?.prompt || ""
-            : productNodes.find((node) => node.id === source)?.prompt || "";
+    const prompt = source === "custom" ? productNodes[0]?.prompt || "" : productNodes.find((node) => node.id === source)?.prompt || "";
 
-    const update = (key: string, status: StepStatus) =>
-        setSteps((prev) => prev.map((step) => (step.key === key ? { ...step, status } : step)));
+    const update = (key: string, status: StepStatus) => setSteps((prev) => prev.map((step) => (step.key === key ? { ...step, status } : step)));
 
     const run = async () => {
         const base = (prompt || "").trim();
@@ -70,50 +66,62 @@ export function EcommerceFullFlow({ open, onClose, productNodes, onArrangeDetail
     };
 
     return (
-        <Modal open={open} onCancel={onClose} footer={null} title={t("flow.title")} width={720}>
-            <div className="flex flex-col gap-3">
-                <div className="flex flex-wrap items-center gap-2">
-                    <Select
-                        value={source}
-                        onChange={setSource}
-                        className="w-56"
-                        options={[{ value: "custom", label: t("flow.useCanvasProduct") }, ...productNodes.map((n) => ({ value: n.id, label: n.title || n.id }))]}
-                    />
-                    <Button type="primary" icon={running ? <Loader2 className="size-4 animate-spin" /> : <ShoppingBag className="size-4" />} loading={running} onClick={() => void run()}>
-                        {t("flow.run")}
-                    </Button>
-                </div>
-
-                <ul className="space-y-2">
-                    {steps.map((step) => (
-                        <li key={step.key} className="flex items-center gap-2 text-sm">
-                            {step.status === "running" ? (
-                                <Loader2 className="size-4 animate-spin" />
-                            ) : step.status === "done" ? (
-                                <CheckCircle2 className="size-4 text-green-500" />
-                            ) : step.status === "error" ? (
-                                <Circle className="size-4 text-red-500" />
-                            ) : (
-                                <Circle className="size-4 text-black/30 dark:text-white/30" />
-                            )}
-                            <span>{step.label}</span>
-                            {step.key === "images" && step.status === "done" && (
-                                <span className="text-xs text-black/50 dark:text-white/50">
-                                    · {images.length} {t("flow.imagesDone")}
-                                </span>
-                            )}
-                        </li>
-                    ))}
-                </ul>
-
-                {images.length > 0 && (
-                    <div className="grid grid-cols-4 gap-2">
-                        {images.map((img) => (
-                            <img key={img.id} src={img.url} alt={img.prompt} className="aspect-square w-full rounded-lg object-cover" />
-                        ))}
+        <Dialog open={open} onOpenChange={(next) => !next && onClose()}>
+            <DialogContent className="max-w-[720px]" aria-describedby={undefined}>
+                <DialogHeader>
+                    <DialogTitle>{t("flow.title")}</DialogTitle>
+                </DialogHeader>
+                <div className="flex flex-col gap-3">
+                    <div className="flex flex-wrap items-center gap-2">
+                        <Select value={source} onValueChange={setSource}>
+                            <SelectTrigger className="w-56" aria-label={t("flow.useCanvasProduct")}>
+                                <SelectValue />
+                            </SelectTrigger>
+                            <SelectContent>
+                                <SelectItem value="custom">{t("flow.useCanvasProduct")}</SelectItem>
+                                {productNodes.map((n) => (
+                                    <SelectItem key={n.id} value={n.id}>
+                                        {n.title || n.id}
+                                    </SelectItem>
+                                ))}
+                            </SelectContent>
+                        </Select>
+                        <UIButton loading={running} leadingIcon={<ShoppingBag className="size-4" />} onClick={() => void run()}>
+                            {t("flow.run")}
+                        </UIButton>
                     </div>
-                )}
-            </div>
-        </Modal>
+
+                    <ul className="space-y-2">
+                        {steps.map((step) => (
+                            <li key={step.key} className="flex items-center gap-2 text-sm">
+                                {step.status === "running" ? (
+                                    <Loader2 className="size-4 animate-spin" />
+                                ) : step.status === "done" ? (
+                                    <CheckCircle2 className="size-4 text-[var(--nova-ok)]" />
+                                ) : step.status === "error" ? (
+                                    <Circle className="size-4 text-destructive" />
+                                ) : (
+                                    <Circle className="size-4 text-muted-foreground/50" />
+                                )}
+                                <span>{step.label}</span>
+                                {step.key === "images" && step.status === "done" && (
+                                    <span className="text-xs text-muted-foreground">
+                                        · {images.length} {t("flow.imagesDone")}
+                                    </span>
+                                )}
+                            </li>
+                        ))}
+                    </ul>
+
+                    {images.length > 0 && (
+                        <div className="grid grid-cols-4 gap-2">
+                            {images.map((img) => (
+                                <img key={img.id} src={img.url} alt={img.prompt} className="aspect-square w-full rounded-lg object-cover" />
+                            ))}
+                        </div>
+                    )}
+                </div>
+            </DialogContent>
+        </Dialog>
     );
 }

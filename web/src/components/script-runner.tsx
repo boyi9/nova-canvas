@@ -1,8 +1,8 @@
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Loader2, Play, Save, Terminal } from "lucide-react";
-import { Button, Modal, Select, Tag } from "antd";
+import { Play, Save, Terminal } from "lucide-react";
 
+import { Dialog, DialogContent, DialogHeader, DialogTitle, Select, SelectContent, SelectItem, SelectTrigger, SelectValue, UIButton, UIInput, UITextarea, UITag } from "@/components/ui";
 import { listScripts, runScript, runScriptInline, saveScript, type ScriptDef } from "@/services/nova/api";
 
 interface Props {
@@ -77,71 +77,71 @@ export function ScriptRunner({ open, onClose }: Props) {
     };
 
     return (
-        <Modal open={open} onCancel={onClose} footer={null} title={t("scripts.title")} width={760}>
-            <div className="flex flex-col gap-3">
-                <div className="flex flex-wrap items-center gap-2">
-                    <input
-                        value={name}
-                        onChange={(e) => setName(e.target.value)}
-                        placeholder={t("scripts.namePlaceholder")}
-                        className="w-44 rounded-xl border border-black/10 bg-transparent px-3 py-2 text-sm outline-none focus:border-black/30 dark:border-white/10 dark:focus:border-white/30"
-                    />
-                    <Select
-                        value={language}
-                        onChange={onLanguageChange}
-                        className="w-36"
-                        options={[
-                            { value: "javascript", label: "JavaScript" },
-                            { value: "python", label: "Python" },
-                            { value: "bash", label: "Bash" },
-                        ]}
-                    />
-                    <Button icon={<Save className="size-4" />} onClick={() => void save()}>
-                        {t("scripts.save")}
-                    </Button>
-                    <Button type="primary" icon={running ? <Loader2 className="size-4 animate-spin" /> : <Play className="size-4" />} loading={running} onClick={() => void runInline()}>
-                        {t("scripts.run")}
-                    </Button>
+        <Dialog open={open} onOpenChange={(next) => !next && onClose()}>
+            <DialogContent className="max-w-[760px]" aria-describedby={undefined}>
+                <DialogHeader>
+                    <DialogTitle>{t("scripts.title")}</DialogTitle>
+                </DialogHeader>
+                <div className="flex flex-col gap-3">
+                    <div className="flex flex-wrap items-center gap-2">
+                        <UIInput className="w-44" value={name} onChange={(e) => setName(e.target.value)} placeholder={t("scripts.namePlaceholder")} />
+                        <Select value={language} onValueChange={onLanguageChange}>
+                            <SelectTrigger className="w-36" aria-label={t("scripts.language")}>
+                                <SelectValue />
+                            </SelectTrigger>
+                            <SelectContent>
+                                {[
+                                    { value: "javascript", label: "JavaScript" },
+                                    { value: "python", label: "Python" },
+                                    { value: "bash", label: "Bash" },
+                                ].map((opt) => (
+                                    <SelectItem key={opt.value} value={opt.value}>
+                                        {opt.label}
+                                    </SelectItem>
+                                ))}
+                            </SelectContent>
+                        </Select>
+                        <UIButton variant="soft" leadingIcon={<Save className="size-4" />} onClick={() => void save()}>
+                            {t("scripts.save")}
+                        </UIButton>
+                        <UIButton loading={running} leadingIcon={running ? undefined : <Play className="size-4" />} onClick={() => void runInline()}>
+                            {t("scripts.run")}
+                        </UIButton>
+                    </div>
+
+                    <UITextarea value={source} onChange={(e) => setSource(e.target.value)} rows={10} spellCheck={false} className="resize-y bg-muted/30 font-mono text-xs" />
+
+                    {result && (
+                        <div className="rounded-xl border border-border p-3 text-sm">
+                            <div className="mb-1 flex items-center gap-2">
+                                <UITag tone={result.status === "success" ? "ok" : "danger"}>{result.status}</UITag>
+                                <span className="text-muted-foreground">{result.duration_ms} ms</span>
+                            </div>
+                            {result.output && <pre className="max-h-40 overflow-auto whitespace-pre-wrap text-xs">{result.output}</pre>}
+                            {result.error && <pre className="mt-1 max-h-40 overflow-auto whitespace-pre-wrap text-xs text-destructive">{result.error}</pre>}
+                        </div>
+                    )}
+
+                    {scripts.length > 0 && (
+                        <div>
+                            <p className="mb-1 text-xs text-muted-foreground">{t("scripts.saved")}</p>
+                            <div className="flex flex-wrap gap-2">
+                                {scripts.map((def) => (
+                                    <div key={def.id} className="flex items-center gap-1 rounded-xl border border-border px-2 py-1 text-xs">
+                                        <Terminal className="size-3.5" />
+                                        <button type="button" className="underline" onClick={() => loadSaved(def)}>
+                                            {def.name}
+                                        </button>
+                                        <UIButton size="xs" variant="ghost" className="text-primary underline-offset-2 hover:underline" onClick={() => void runSaved(def.id)}>
+                                            {t("scripts.run")}
+                                        </UIButton>
+                                    </div>
+                                ))}
+                            </div>
+                        </div>
+                    )}
                 </div>
-
-                <textarea
-                    value={source}
-                    onChange={(e) => setSource(e.target.value)}
-                    rows={10}
-                    spellCheck={false}
-                    className="w-full resize-y rounded-xl border border-black/10 bg-black/[0.03] p-3 font-mono text-xs outline-none focus:border-black/30 dark:border-white/10 dark:bg-white/[0.03] dark:focus:border-white/30"
-                />
-
-                {result && (
-                    <div className="rounded-xl border border-black/10 p-3 text-sm dark:border-white/10">
-                        <div className="mb-1 flex items-center gap-2">
-                            <Tag color={result.status === "success" ? "green" : "red"}>{result.status}</Tag>
-                            <span className="text-black/50 dark:text-white/50">{result.duration_ms} ms</span>
-                        </div>
-                        {result.output && <pre className="max-h-40 overflow-auto whitespace-pre-wrap text-xs">{result.output}</pre>}
-                        {result.error && <pre className="mt-1 max-h-40 overflow-auto whitespace-pre-wrap text-xs text-red-500">{result.error}</pre>}
-                    </div>
-                )}
-
-                {scripts.length > 0 && (
-                    <div>
-                        <p className="mb-1 text-xs text-black/50 dark:text-white/50">{t("scripts.saved")}</p>
-                        <div className="flex flex-wrap gap-2">
-                            {scripts.map((def) => (
-                                <div key={def.id} className="flex items-center gap-1 rounded-xl border border-black/10 px-2 py-1 text-xs dark:border-white/10">
-                                    <Terminal className="size-3.5" />
-                                    <button type="button" className="underline" onClick={() => loadSaved(def)}>
-                                        {def.name}
-                                    </button>
-                                    <Button size="small" type="link" onClick={() => void runSaved(def.id)}>
-                                        {t("scripts.run")}
-                                    </Button>
-                                </div>
-                            ))}
-                        </div>
-                    </div>
-                )}
-            </div>
-        </Modal>
+            </DialogContent>
+        </Dialog>
     );
 }
