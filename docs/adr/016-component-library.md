@@ -6,7 +6,7 @@
 
 ## 背景
 
-仓库中没有随附 `components.html` 原型文件，但产品要求明确列出六类通用控件：按钮、表单、弹窗、下拉菜单、颜色选择器、属性面板。此前项目内已有零散的 AntD/Radix/shadcn 用法：
+仓库最初没有随附 `components.html` 原型文件，但产品要求明确列出六类通用控件：按钮、表单、弹窗、下拉菜单、颜色选择器、属性面板。（2026-12-08 补充：原型 v11.1.0 已在共享目录定位，并把 `components.html` 原件与设计令牌摘录归档到 `docs/prototype/` 作为验收参照；见该目录 README。）此前项目内已有零散的 AntD/Radix/shadcn 用法：
 
 - 按钮多为页面局部 class 或 AntD Button；
 - 表单控件样式分散；
@@ -54,3 +54,4 @@
 - 新增 `ui-components.test.tsx`：按钮、表单关联与错误、弹窗、下拉菜单、颜色选择器、属性面板；
 - 新增 `e2e/component-library.spec.ts`：展示页六类控件实际交互，并纳入 CI `Canvas E2E` 稳定子集；
 - 后续业务组件优先使用该 UI 库；确需 AntD 的复杂组件（Table、Drawer 等）再局部引入，避免混用两套基础控件。
+- 原型 v11.1.0 归档于 `docs/prototype/`，**仅作文档级参照**：其 `assets/design-system.css`（约 464 KB，dark-first 蓝/紫独立设计系统）不接入 app 运行时，以免回归已按 light/AntD 主题验收的页面；“视觉 1:1”若要求全局采用原型令牌，须作为单独决策分阶段落地（差异与门禁见 `docs/component-library.md` §3/§4 与 `docs/prototype/README.md`）。

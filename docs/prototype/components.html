@@ -1,0 +1,624 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+
+
+
+
+<meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-eval' 'sha256-fhPsuxLWerifU7pVB8w6FLVqizdbmksr57M38sdUZPk=' 'sha256-R434B3fTFdN5HE7EbiLpRnCQ4kZL2wAR/z/5gSZ+iSg='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self' data:; connect-src 'self' ws: wss: https:; media-src 'self' blob:; worker-src 'self'; frame-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<script>(function(){try{var t=localStorage.getItem("nova-theme");if(t!=="light"&&t!=="pro")t="dark";document.documentElement.setAttribute("data-theme",t);}catch(e){document.documentElement.setAttribute("data-theme","dark");}})();</script>
+<meta name="theme-color" content="#0A0C11">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>组件库 · Nova v11.1.0 - Nova Canvas</title>
+    <meta name="description" content="Nova Canvas · AI时代全媒体数字营销中台——实拍原生素材为基底，AI智能粗剪自动完成87%重复劳动，让科技服务真实创作。">
+    <meta property="og:title" content="组件库 · Nova Canvas v10.9.0">
+    <meta property="og:type" content="website">
+    <link rel="dns-prefetch" href="//cdn.jsdelivr.net">
+    <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+    <meta name="theme-color" content="#0A0C11">
+    <meta name="format-detection" content="telephone=no">
+    <link rel="preload" href="assets/v9.61-styles.min.css?v=11.1.0-fix10" as="style">
+        <link rel="stylesheet" href="assets/v9.61-styles.min.css?v=11.1.0-fix10">
+<style>
+  body{overflow:auto}
+  .page{max-width:1280px;margin:0 auto;padding:40px 32px 80px}
+  .demo-row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:12px 0}
+  .demo-block{background:var(--bg-panel-2);border:1px solid var(--line);border-radius:var(--r3);padding:20px;margin-bottom:16px}
+  .demo-title{font-size:var(--f4);font-weight:650;margin-bottom:12px;display:flex;align-items:center;gap:8px}
+  .demo-title .spec{font-size:11px;color:var(--text-3);font-weight:400;font-family:ui-monospace,monospace}
+  .state-label{font-size:11px;color:var(--text-3);margin-right:6px;min-width:60px;display:inline-block}
+  .sec-h2{font-size:var(--f7);font-weight:700;margin:40px 0 8px;letter-spacing:-.3px}
+  .sec-h2:first-child{margin-top:0}
+  .sec-desc{color:var(--text-2);font-size:var(--f3);margin-bottom:20px;max-width:780px;line-height:1.7}
+</style>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="assets/icons.svg" type="image/svg+xml">
+<style>.v948-flow-bar,.v949-goto-compliance,.qv-quicknav,#novaLegacyBar{display:none!important;pointer-events:none!important;visibility:hidden!important;}</style>
+<link rel="stylesheet" href="assets/global-purge.css?v=11.1.0-fix10">
+<script src="assets/nova-sw-guard.js" defer></script>
+<script async src="assets/nova-lazy-loader.js?v=11.1.0-fix10" defer></script>
+    <script>window.__NOVA_DEFERRED__=['assets/nova-inline-fallback.js',"assets/v9.75-p2-fixes.js", "assets/v9.76-p3-fixes.js", "assets/nova-iframe-bridge.js", "assets/v9.78-p2-fixes.js", "assets/v9.81-fixes.js", "assets/v10.0-ai-disclosure.js", "assets/v10.0-p1-fixes.js", "assets/v10.0-p2-p3-fixes.js", "assets/v10.3-ai-disclosure.js", "assets/v10.3-p1-fixes.js", "assets/v10.3-p2-p3-fixes.js", "assets/v10.6.1-ai-disclosure.js", "assets/v10.6.1-p1-fixes.js", "assets/v10.6.1-p2-p3-fixes.js", "assets/nova-feedback.js", "assets/nova-hub-fix.js", "assets/v10.0-adapter.js", "assets/workspace.js", "assets/plugin-sdk.js"];</script>
+<style id="v111-comp-a11y">
+.btn-primary{background:#1F5FBF!important;color:#FFFFFF!important}
+</style>
+<style id="v111-light-components">
+html[data-theme="light"] .field-error{color:#B42318!important}
+</style>
+<style id="v111-light-auto">
+html[data-theme="light"] #main > div.demo-block:nth-of-type(3) > div.demo-row:nth-of-type(6) > button.btn.btn-warn:nth-of-type(2){color:#7D8390!important;opacity:1!important}
+html[data-theme="light"] #main > div.demo-block:nth-of-type(3) > div.demo-row:nth-of-type(6) > button.btn.btn-ok:nth-of-type(3){color:#7D8390!important;opacity:1!important}
+html[data-theme="light"] #main > div.demo-block:nth-of-type(4) > div.grid.g2:nth-of-type(2) > div.field:nth-of-type(2) > input.input{color:#7D8390!important;opacity:1!important}
+html[data-theme="light"] #main > div.demo-block:nth-of-type(4) > div.grid.g2:nth-of-type(2) > div.field:nth-of-type(3) > input.input{color:#7D8390!important;opacity:1!important}
+html[data-theme="light"] #main > div.demo-block:nth-of-type(4) > div.grid.g2:nth-of-type(2) > div.field:nth-of-type(5) > input.input.error{color:#7D8390!important;opacity:1!important}
+html[data-theme="light"] #main > div.demo-block:nth-of-type(4) > div.grid.g2:nth-of-type(2) > div.field:nth-of-type(6) > input.input.success{color:#7D8390!important;opacity:1!important}
+html[data-theme="light"] #ok-h{color:#6D7588!important;opacity:1!important}
+html[data-theme="light"] #main > div.demo-block:nth-of-type(5) > div.demo-row:nth-of-type(2) > span.tag.tag-video:nth-of-type(8){color:#2C69CB!important;opacity:1!important}
+html[data-theme="light"] #main > div.demo-block:nth-of-type(5) > div.demo-row:nth-of-type(2) > span.tag.tag-audio:nth-of-type(9){color:#09804E!important;opacity:1!important}
+html[data-theme="light"] #main > div.demo-block:nth-of-type(6) > div.flex-col:nth-of-type(2) > div.callout.callout-warn:nth-of-type(2) > div{color:#7A725A!important;opacity:1!important}
+html[data-theme="light"] #main > div.demo-block:nth-of-type(6) > div.flex-col:nth-of-type(2) > div.callout.callout-warn:nth-of-type(2) > div > b{color:#7A725A!important;opacity:1!important}
+html[data-theme="light"] #main > div.demo-block:nth-of-type(6) > div.flex-col:nth-of-type(2) > div.callout.callout-danger:nth-of-type(3) > div{color:#8A676F!important;opacity:1!important}
+html[data-theme="light"] #main > div.demo-block:nth-of-type(6) > div.flex-col:nth-of-type(2) > div.callout.callout-danger:nth-of-type(3) > div > b{color:#8A676F!important;opacity:1!important}
+html[data-theme="light"] #main > div.demo-block:nth-of-type(6) > div.flex-col:nth-of-type(2) > div.callout.callout-ok:nth-of-type(4) > div{color:#557970!important;opacity:1!important}
+html[data-theme="light"] #main > div.demo-block:nth-of-type(6) > div.flex-col:nth-of-type(2) > div.callout.callout-ok:nth-of-type(4) > div > b{color:#557970!important;opacity:1!important}
+</style>
+</head>
+<body>
+<div id="nova-icon-sprite-host" style="display:none" aria-hidden="true"><!-- SVG 图标 sprite：统一 24x24 viewBox，stroke 1.75；使用 <svg class="i"><use href="#i-xxx"/> 引用 -->
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true">
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></symbol>
+  <symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 7 3 9H3c0-2 3-2 3-9z"/><path d="M10 21a2 2 0 0 0 4 0"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6l-12 12"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12l5 5L20 7"/></symbol>
+  <symbol id="i-chevron-l" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></symbol>
+  <symbol id="i-chevron-r" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></symbol>
+  <symbol id="i-chevron-d" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M6 4.5v15l13-7.5L6 4.5z" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" fill="none"/></symbol>
+  <symbol id="i-pause" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" fill="none"/></symbol>
+  <symbol id="i-skip-l" viewBox="0 0 24 24"><path d="M18 5v14L8 12l10-7zM6 5v14" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" fill="none"/></symbol>
+  <symbol id="i-skip-r" viewBox="0 0 24 24"><path d="M6 5v14l10-7L6 5zM18 5v14" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" fill="none"/></symbol>
+  <symbol id="i-volume" viewBox="0 0 24 24"><path d="M4 10v4h4l5 4V6l-5 4H4zM16 8c1.5 1.5 1.5 6.5 0 8M18.5 5.5c3 3 3 10 0 13" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" fill="none"/></symbol>
+  <symbol id="i-folder" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7z"/></symbol>
+  <symbol id="i-image" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m3 18 5-5 4 4 3-3 6 6"/></symbol>
+  <symbol id="i-video" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2"/></symbol>
+  <symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></symbol>
+  <symbol id="i-edit" viewBox="0 0 24 24"><path d="M4 20h4l10-10-4-4L4 16v4zM14 6l4 4"/></symbol>
+  <symbol id="i-save" viewBox="0 0 24 24"><path d="M5 3h11l3 3v13a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><path d="M7 3v6h8V3M7 21v-7h8v7"/></symbol>
+  <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 16V5m0 0-4 4m4-4 4 4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></symbol>
+  <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v12m0 0 4-4m-4 4-4-4M4 20h16"/></symbol>
+  <symbol id="i-link" viewBox="0 0 24 24"><path d="M10 14a5 5 0 0 0 7 0l3-3a5 5 0 1 0-7-7l-1 1"/><path d="M14 10a5 5 0 0 0-7 0l-3 3a5 5 0 1 0 7 7l1-1"/></symbol>
+  <symbol id="i-zap" viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7l1-8z" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" fill="none"/></symbol>
+  <symbol id="i-sparkles" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M12 3v4m0 10v4M3 12h4m10 0h4M6 6l2.8 2.8m6.4 6.4L18 18M6 18l2.8-2.8m6.4-6.4L18 6"/></symbol>
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="m3 11 9-8 9 8v9a2 2 0 0 1-2 2h-4v-7h-6v7H5a2 2 0 0 1-2-2v-9z"/></symbol>
+  <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></symbol>
+  <symbol id="i-settings" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></symbol>
+  <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></symbol>
+  <symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><circle cx="17" cy="9" r="3"/><path d="M14 20a5 5 0 0 1 7.5-4.3"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-13M9 7V4h6v3"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></symbol>
+  <symbol id="i-undo" viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/></symbol>
+  <symbol id="i-redo" viewBox="0 0 24 24"><path d="M15 14l5-5-5-5"/><path d="M20 9H9a5 5 0 0 0 0 10h3"/></symbol>
+  <symbol id="i-scissors" viewBox="0 0 24 24"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="m20 4-9 8M8.5 11.5 20 20"/></symbol>
+  <symbol id="i-music" viewBox="0 0 24 24"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+  <symbol id="i-trending" viewBox="0 0 24 24"><path d="m3 17 6-6 4 4 8-8"/><path d="M14 7h7v7"/></symbol>
+  <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 3 2 20h20L12 3z"/><path d="M12 10v4M12 17v.01"/></symbol>
+  <symbol id="i-alert-oct" viewBox="0 0 24 24"><path d="M12 2 3 7v10l9 5 9-5V7l-9-5z"/><path d="M12 8v5M12 16v.01"/></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8v.01"/></symbol>
+  <symbol id="i-check-circle" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></symbol>
+  <symbol id="i-x-circle" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m9 9 6 6M15 9l-6 6"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 1 1 8 0v4"/></symbol>
+  <symbol id="i-wifi" viewBox="0 0 24 24"><path d="M5 12.5a10 10 0 0 1 14 0M8.5 16a5 5 0 0 1 7 0M12 19.5h.01" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" fill="none"/></symbol>
+  <symbol id="i-wifi-off" viewBox="0 0 24 24"><path d="M5 12.5a10 10 0 0 1 6-2.9M14 10.2a10 10 0 0 1 5 2.3M8.5 16a5 5 0 0 1 7 0M12 19.5h.01M3 3l18 18" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" fill="none"/></symbol>
+  <symbol id="i-server" viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="8" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><rect x="2" y="14" width="20" height="8" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path fill="none" stroke="currentColor" stroke-linecap="round" d="M6 6h.01M6 18h.01"/></symbol>
+  <symbol id="i-database" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v6c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 11v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6"/></symbol>
+  <symbol id="i-code" viewBox="0 0 24 24"><path d="m8 8-5 4 5 4M16 8l5 4-5 4M14 4l-4 16"/></symbol>
+  <symbol id="i-api" viewBox="0 0 24 24"><path d="M4 7h16M4 12h10M4 17h16"/><circle cx="18" cy="12" r="2"/></symbol>
+  <symbol id="i-terminal" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="m7 9 3 3-3 3M12 15h5"/></symbol>
+  <symbol id="i-chart" viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></symbol>
+  <symbol id="i-target" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></symbol>
+  <symbol id="i-flame" viewBox="0 0 24 24"><path d="M12 3c2 3 4 5 4 8.5a4 4 0 1 1-8 0c0-1 .3-1.8.8-2.5" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" fill="none"/></symbol>
+  <symbol id="i-cart" viewBox="0 0 24 24"><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M3 3h2l2 13h12l2-8H6"/></symbol>
+  <symbol id="i-tag" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.59 13.41 13.42 20.58a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></symbol>
+  <symbol id="i-palette" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18c1 0 1.6-.7 1.6-1.5 0-.4-.2-.7-.4-1-.2-.2-.3-.5-.3-.8 0-.8.6-1.4 1.4-1.4H16a5 5 0 0 0 5-5c0-4.4-4-8-9-8zM7.5 10.5h.01M10.5 7.5h.01M14.5 8.5h.01" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" fill="none"/></symbol>
+  <symbol id="i-magic" viewBox="0 0 24 24"><path d="M15 4V2M15 10V8M10 7h2M18 7h2M16.5 5.5l1.5-1.5M16.5 8.5l1.5 1.5M4 20l10-10"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 2 4 5v7c0 5 3.5 9 8 10 4.5-1 8-5 8-10V5l-8-3z"/></symbol>
+  <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s3.5-8 10-8 10 8 10 8-3.5 8-10 8S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></symbol>
+  <symbol id="i-eye-off" viewBox="0 0 24 24"><path d="m3 3 18 18M10.6 6.1C11 6 11.5 6 12 6c6.5 0 10 6 10 6a17 17 0 0 1-3.2 4M6.2 7.2C3.5 9 2 12 2 12s3.5 8 10 8c2 0 3.7-.6 5.1-1.5"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/></symbol>
+  <symbol id="i-send" viewBox="0 0 24 24"><path d="m3 11 18-8-8 18-2-8z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
+  <symbol id="i-coins" viewBox="0 0 24 24"><circle cx="9" cy="9" r="6"/><path d="M15 15a6 6 0 1 0-6-6"/><path d="M9 6v6l2 1"/></symbol>
+  <symbol id="i-cloud" viewBox="0 0 24 24"><path d="M7 18a5 5 0 1 1 1-9.9A6 6 0 0 1 19 10a4 4 0 0 1 0 8H7z"/></symbol>
+  <symbol id="i-cpu" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="2"/><rect x="9" y="9" width="6" height="6"/><path d="M9 2v2M15 2v2M9 20v2M15 20v2M2 9h2M2 15h2M20 9h2M20 15h2"/></symbol>
+  <symbol id="i-layers" viewBox="0 0 24 24"><path d="m12 2 10 6-10 6L2 8l10-6z"/><path d="m2 14 10 6 10-6M2 11l10 6 10-6"/></symbol>
+  <symbol id="i-brush" viewBox="0 0 24 24"><path d="M9.5 14.5 3 21l6.5-6.5M14 3l7 7-9 9-7-7z"/><path d="M14 3c2 0 3 1 3 3"/></symbol>
+  <symbol id="i-crop" viewBox="0 0 24 24"><path d="M6 2v14a2 2 0 0 0 2 2h14M2 6h14a2 2 0 0 1 2 2v14"/></symbol>
+  <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+  <symbol id="i-filter" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></symbol>
+  <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/></symbol>
+  <symbol id="i-smile" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 14s1.5 2 4 2 4-2 4-2M9 9h.01M15 9h.01"/></symbol>
+  <symbol id="i-frown" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 16s1.5-2 4-2 4 2 4 2M9 9h.01M15 9h.01"/></symbol>
+  <symbol id="i-external" viewBox="0 0 24 24"><path d="M14 4h6v6M10 14 20 4M20 14v6H4V4h6"/></symbol>
+  <symbol id="i-command" viewBox="0 0 24 24"><path d="M9 9V6a3 3 0 1 0-3 3h3zm0 0v6m0-6h6m-6 6H6a3 3 0 1 0 3 3v-3zm0 0h6m0 0v3a3 3 0 1 0 3-3h-3zm0 0V9m0 0h3a3 3 0 1 0-3-3v3z"/></symbol>
+
+  <symbol id="i-bulk" viewBox="0 0 24 24"><rect x="3" y="3" width="8" height="8" rx="1.5"/><rect x="13" y="3" width="8" height="8" rx="1.5"/><rect x="3" y="13" width="8" height="8" rx="1.5"/><rect x="13" y="13" width="8" height="8" rx="1.5"/><path d="M17 7v.01M7 17v.01M17 17v.01" stroke-width="2"/></symbol>
+  <symbol id="i-model" viewBox="0 0 24 24"><circle cx="12" cy="6" r="3"/><path d="M6 21c0-3.3 2.7-6 6-6s6 2.7 6 6"/><path d="M12 9v2M8 13l4-1 4 1"/></symbol>
+  <symbol id="i-clone" viewBox="0 0 24 24"><rect x="5" y="5" width="12" height="12" rx="2"/><rect x="8" y="8" width="12" height="12" rx="2" stroke-dasharray="3 2"/></symbol>
+  <symbol id="i-cube" viewBox="0 0 24 24"><path d="m12 2 9 5v10l-9 5-9-5V7z"/><path d="m12 12 9-5M12 12 3 7M12 12v10"/></symbol>
+  <symbol id="i-cart" viewBox="0 0 24 24"><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M3 3h2l2 13h12l2-8H6"/></symbol>
+  <symbol id="i-rocket" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09z"/><path d="M12 15l-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2z"/><path d="M9 12H4s.55-3.03 2-4c1.62-1.08 5 0 5 0"/></symbol>
+  <symbol id="i-wand" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m15 4-1.5 3L10.5 8.5l3 1.5L15 13l1.5-3 3-1.5-3-1.5z"/><path d="M4 20 14 10"/></symbol>
+  <symbol id="i-grid-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></symbol>
+  <symbol id="i-filter" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></symbol>
+  <symbol id="i-tag" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.59 13.41 13.42 20.58a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></symbol>
+  <symbol id="i-layers" viewBox="0 0 24 24"><path d="m12 2 10 6-10 6L2 8l10-6z"/><path d="m2 14 10 6 10-6M2 11l10 6 10-6"/></symbol>
+  <symbol id="i-refresh" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M1 4v6h6M23 20v-6h-6"/><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M20.49 9A9 9 0 005.64 5.64L1 10m22 4l-4.64 4.36A9 9 0 013.51 15"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 2 4 5v7c0 5 3.5 9 8 10 4.5-1 8-5 8-10V5l-8-3z"/></symbol>
+  <symbol id="i-dash" viewBox="0 0 24 24"><path d="M3 3h7v8H3zM14 3h7v5h-7zM14 12h7v9h-7zM3 15h7v6H3z" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" fill="none"/></symbol>
+  <symbol id="i-canvas" viewBox="0 0 24 24"><path d="M3 6.5 9 4l6 2.5L21 5v12.5L15 20l-6-2.5L3 19V6.5zM9 4v13.5M15 6.5V20" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" fill="none"/></symbol>
+  <symbol id="i-film" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="2" width="20" height="20" rx="2"/><line x1="7" y1="2" x2="7" y2="22"/><line x1="17" y1="2" x2="17" y2="22"/><line x1="2" y1="12" x2="22" y2="12"/><line x1="2" y1="7" x2="7" y2="7"/><line x1="2" y1="17" x2="7" y2="17"/><line x1="17" y1="17" x2="22" y2="17"/><line x1="17" y1="7" x2="22" y2="7"/></symbol>
+  <symbol id="i-bullhorn" viewBox="0 0 24 24"><path d="M4 9v6h3l5 4V5L7 9H4zM15 8a4 4 0 0 1 0 8" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" fill="none"/></symbol>
+  <symbol id="i-game" viewBox="0 0 24 24"><path d="M7 8h10a5 5 0 0 1 5 5v1a3 3 0 0 1-5.5 1.7L15 14H9l-1.5 1.7A3 3 0 0 1 2 14v-1a5 5 0 0 1 5-5zM7 11v3M5.5 12.5h3M15.5 11.5h.01M17.5 13.5h.01" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" fill="none"/></symbol>
+  <symbol id="i-asset" viewBox="0 0 24 24"><path d="M3 3h7v8H3zM14 3h7v5h-7zM14 12h7v9h-7zM3 15h7v6H3z" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" fill="none"/></symbol>
+  <symbol id="i-team" viewBox="0 0 24 24"><path d="M9 8a3.5 3.5 0 1 0 0 .01zM2.5 20a6.5 6.5 0 0 1 13 0M17 9a3 3 0 1 0 0 .01M14 20a5 5 0 0 1 7.5-4.3" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" fill="none"/></symbol>
+  <symbol id="i-setting" viewBox="0 0 24 24"><path d="M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" fill="none"/></symbol>
+  <symbol id="i-help" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 015.83 1c0 2-3 3-3 3M12 17h.01"/></symbol>
+  <symbol id="i-sparkle" viewBox="0 0 24 24"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8L12 3zM19 3v3M20.5 4.5h-3M5 17v3M6.5 18.5h-3" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" fill="none"/></symbol>
+  <symbol id="i-cmd" viewBox="0 0 24 24"><path d="M9 6a2 2 0 1 0-2 2h10a2 2 0 1 0-2-2v10a2 2 0 1 0 2-2H7a2 2 0 1 0 2 2z" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" fill="none"/></symbol>
+  <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 17v5M8 3h8l-1.5 6 2.5 2.5V13H7v-1.5L9.5 9 8 3z" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" fill="none"/></symbol>
+  <symbol id="i-chat" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></symbol>
+  <symbol id="i-skill" viewBox="0 0 24 24"><path d="M4 7h16v13H4zM8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M4 12h16M12 12v3" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" fill="none"/></symbol>
+  <symbol id="i-tool" viewBox="0 0 24 24"><path d="M14.7 6.3a4 4 0 0 0-5.3 5.3L4 17v3h3l5.4-5.4a4 4 0 0 0 5.3-5.3l-2.6 2.6-2-2 2.6-2.6z" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" fill="none"/></symbol>
+  <symbol id="i-trend" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M23 6l-9.5 9.5-5-5L1 18"/><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M17 6h6v6"/></symbol>
+  <symbol id="i-layout" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M3 3h18v18H3zM3 9h18M9 21V9"/></symbol>
+  <symbol id="i-task" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M9 11l3 3L22 4"/><path fill="none" stroke="currentColor" stroke-width="2" d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></symbol>
+  <symbol id="i-law" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M12 2v20M5 7h14M5 7l-3 7a4 4 0 008 0l-3-7M19 7l-3 7a4 4 0 008 0l-3-7"/></symbol>
+  <symbol id="i-document" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M14 2v6h6M16 13H8M16 17H8M10 9H8"/></symbol>
+  <symbol id="i-trophy" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M6 9H4.5a2.5 2.5 0 010-5H6m12 5h1.5a2.5 2.5 0 000-5H18M6 2h12v6a6 6 0 01-12 0V2zm12 14v-2m0 0h-3.38a3 3 0 00-5.24 0H6v2a6 6 0 0012 0z"/></symbol>
+  <symbol id="i-heart" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></symbol>
+  <symbol id="i-bookmark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></symbol>
+  <symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7l1-8z" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" fill="none"/></symbol>
+  <symbol id="i-shopping" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></symbol>
+  <symbol id="i-share" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></symbol>
+  <symbol id="i-type" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="4 7 4 4 20 4 20 7"/><line x1="9" y1="20" x2="15" y2="20"/><line x1="12" y1="4" x2="12" y2="20"/></symbol>
+  <symbol id="i-box" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></symbol>
+  <symbol id="i-warn" viewBox="0 0 24 24"><path d="M12 3l10 18H2L12 3z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M12 10v4M12 17v.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+  <symbol id="i-globe" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15 15 0 010 20M12 2a15 15 0 000 20"/></symbol>
+  <symbol id="i-cn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 5h18v14H3z"/><circle cx="7" cy="9" r="1.5" fill="#FFDE00" stroke="#FFDE00"/><circle cx="10" cy="7" r=".6" fill="#FFDE00" stroke="#FFDE00"/><circle cx="11" cy="9" r=".6" fill="#FFDE00" stroke="#FFDE00"/><circle cx="10" cy="11" r=".6" fill="#FFDE00" stroke="#FFDE00"/><circle cx="9" cy="8" r=".6" fill="#FFDE00" stroke="#FFDE00"/></symbol>
+  <symbol id="i-arrow-r" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></symbol>
+  <symbol id="i-plug" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 2v6M15 2v6M6 8h12v4a6 6 0 01-12 0z"/><path d="M12 18v4"/></symbol>
+  <symbol id="i-sync" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0114.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0020.49 15"/></symbol>
+  <symbol id="i-db" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14a9 3 0 0018 0V5M3 12a9 3 0 0018 0"/></symbol>
+  <symbol id="i-wrench" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M14.7 6.3a1 1 0 000 1.4l1.6 1.6a1 1 0 001.4 0l3.77-3.77a6 6 0 01-7.94 7.94l-6.91 6.91a2.12 2.12 0 01-3-3l6.91-6.91a6 6 0 017.94-7.94l-3.76 3.76z"/></symbol>
+  <symbol id="i-brain" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9.5 2a2.5 2.5 0 0 1 2.5 2.5V17a2.5 2.5 0 0 1-5 0A2.5 2.5 0 0 1 4 14.5v-3A2.5 2.5 0 0 1 6.5 9 2.5 2.5 0 0 1 9.5 2z"/><path d="M14.5 2a2.5 2.5 0 0 0-2.5 2.5V17a2.5 2.5 0 0 0 5 0 2.5 2.5 0 0 0 2.5-2.5v-3A2.5 2.5 0 0 0 17.5 9 2.5 2.5 0 0 0 14.5 2z"/></symbol>
+  <symbol id="i-cycle" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 2v6h-6M3 12a9 9 0 0 1 15-6.7L21 8M3 22v-6h6M21 12a9 9 0 0 1-15 6.7L3 16"/></symbol>
+  <symbol id="i-warning" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.3 3.86L1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.86a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/></symbol>
+  <symbol id="i-radar" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 9 9M12 12l6-6M8 12a4 4 0 1 0 8 0 4 4 0 0 0-8 0z" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" fill="none"/></symbol>
+  <symbol id="i-fe" viewBox="0 0 24 24"><path d="M2 4h20v13H2zM8 21h8M12 17v4" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" fill="none"/></symbol>
+  <symbol id="i-be" viewBox="0 0 24 24"><path d="M4 6h12a4 4 0 0 1 0 8H4zM4 14h13a4 4 0 0 1 0 8H4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
+  <symbol id="i-book" viewBox="0 0 24 24"><path d="M4 4h9a4 4 0 0 1 4 4v12H8a4 4 0 0 1-4-4V4Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M17 20a4 4 0 0 1 0-8V4" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
+  <symbol id="i-file" viewBox="0 0 24 24"><path d="M6 3h9l5 5v13H6z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M15 3v5h5" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
+  <symbol id="i-lightbulb" viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10c1 1 1 2 1 3h6c0-1 0-2 1-3a6 6 0 0 0-4-10z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-arrow-right" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" fill="none"/></symbol>
+  <symbol id="i-logo" viewBox="0 0 24 24"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5" stroke="currentColor" fill="none" stroke-width="1.6" stroke-linejoin="round"/></symbol>
+  <symbol id="i-back" viewBox="0 0 24 24"><path d="M19 12H5M12 19l-7-7 7-7" stroke="currentColor" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-index" viewBox="0 0 24 24"><path d="M3 12h18M3 6h18M3 18h18" stroke="currentColor" fill="none" stroke-width="1.6" stroke-linecap="round"/></symbol>
+  <symbol id="i-bot" viewBox="0 0 24 24"><rect x="3" y="8" width="18" height="12" rx="2"/><path d="M12 8V4M8 4h8M9 13h.01M15 13h.01"/></symbol>
+  <symbol id="i-desk" viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="2" stroke="currentColor" fill="none" stroke-width="1.6"/><path d="M8 10h.01M12 10h.01M16 10h.01M7 15h10" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></symbol>
+  <symbol id="i-docs" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z" stroke="currentColor" fill="none" stroke-width="1.6"/><path d="M14 2v6h6M8 13h8M8 17h8M8 9h2" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></symbol>
+  <symbol id="i-tune" viewBox="0 0 24 24"><path d="M4 6h16M7 12h10M10 18h4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></symbol>
+  <symbol id="i-layer" viewBox="0 0 24 24"><path d="M12 3 3 8l9 5 9-5-9-5zM3 13l9 5 9-5" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" fill="none"/></symbol>
+  <symbol id="i-interact" viewBox="0 0 24 24"><path d="M12 3v18M3 12h18M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8z" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" fill="none"/></symbol>
+  <symbol id="i-fix" viewBox="0 0 24 24"><path d="M14.7 6.3a4 4 0 0 0-5.3 5.3L4 17v3h3l5.4-5.4a4 4 0 0 0 5.3-5.3l-2.6 2.6-2-2 2.6-2.6z" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" fill="none"/></symbol>
+  <symbol id="i-key" viewBox="0 0 24 24"><path d="M8 12a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM11 15l9-9M18 6l2 2M16 8l2 2" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" fill="none"/></symbol>
+  <symbol id="i-reflect" viewBox="0 0 24 24"><path d="M12 3v18M8 7H5.5a1.5 1.5 0 0 0-1.5 1.5v7A1.5 1.5 0 0 0 5.5 17H8M16 7h2.5a1.5 1.5 0 0 1 1.5 1.5v7a1.5 1.5 0 0 1-1.5 1.5H16" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" fill="none"/></symbol>
+  <symbol id="i-device" viewBox="0 0 24 24"><path d="M6 2h12a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V3a1 1 0 0 1 1-1zM11 18h2" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" fill="none"/></symbol>
+  <symbol id="i-memory" viewBox="0 0 24 24"><path d="M6 6h12v12H6zM9 9h6v6H9zM9 2v3M15 2v3M9 19v3M15 19v3M2 9h3M2 15h3M19 9h3M19 15h3" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" fill="none"/></symbol>
+  <symbol id="i-gauge" viewBox="0 0 24 24"><path d="M12 14l4-4M4 16a8 8 0 1 1 16 0"/></symbol>
+  <symbol id="i-ruler" viewBox="0 0 24 24"><path d="M3 17 17 3l4 4L7 21z"/><path d="M7 11l2 2M11 7l2 2M15 11l2 2M11 15l2 2"/></symbol>
+  <symbol id="i-activity" viewBox="0 0 24 24"><path d="M3 12h4l3-8 4 16 3-8h4"/></symbol>
+  <symbol id="i-align" viewBox="0 0 24 24"><path d="M3 6h18M3 12h12M3 18h15"/></symbol>
+  <symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 9h18M8 3v4M16 3v4"/></symbol>
+  <symbol id="i-camera" viewBox="0 0 24 24"><path d="M4 8h3l2-2h6l2 2h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="3.5"/></symbol>
+  <symbol id="i-file-text" viewBox="0 0 24 24"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9l-6-6z"/><path d="M14 3v6h6M9 13h6M9 17h6"/></symbol>
+  <symbol id="i-git-compare" viewBox="0 0 24 24"><circle cx="6" cy="6" r="2.5"/><circle cx="18" cy="18" r="2.5"/><path d="M6 8.5v5a3 3 0 0 0 3 3h6"/><path d="M15 6h3v6"/></symbol>
+  <symbol id="i-hand" viewBox="0 0 24 24"><path d="M8 11V5.5a1.5 1.5 0 0 1 3 0V11m0-1V4.5a1.5 1.5 0 0 1 3 0V11m0-.5V6a1.5 1.5 0 0 1 3 0v8a6 6 0 0 1-6 6h-1a6 6 0 0 1-5-3l-2-3.2a1.5 1.5 0 0 1 2.4-1.8L8 13"/></symbol>
+  <symbol id="i-map" viewBox="0 0 24 24"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2z"/><path d="M9 4v14M15 6v14"/></symbol>
+  <symbol id="i-message" viewBox="0 0 24 24"><path d="M4 4h16a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H9l-5 4V5a1 1 0 0 1 1-1z"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></symbol>
+  <symbol id="i-paperclip" viewBox="0 0 24 24"><path d="M21 11l-8.5 8.5a5 5 0 0 1-7-7L14 4a3.5 3.5 0 0 1 5 5l-9 9a2 2 0 0 1-3-3l8-8"/></symbol>
+  <symbol id="i-repeat" viewBox="0 0 24 24"><path d="M17 2l4 4-4 4"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></symbol>
+  <symbol id="i-square" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/></symbol>
+  <symbol id="i-trending-down" viewBox="0 0 24 24"><path d="m3 7 6 6 4-4 8 8"/><path d="M21 11v6h-6"/></symbol>
+  <symbol id="i-volume-x" viewBox="0 0 24 24"><path d="M4 10v4h4l5 4V6l-5 4H4zM17 9l4 6M21 9l-4 6" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" fill="none"/></symbol>
+</svg>
+</div>
+<main class="v961-main" style="display:none" aria-hidden="true" role="main"></main>>
+<a class="skip-link" href="#main">跳到主内容</a>
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true">
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></symbol>
+  <symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 7 3 9H3c0-2 3-2 3-9z"/><path d="M10 21a2 2 0 0 0 4 0"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6l-12 12"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12l5 5L20 7"/></symbol>
+  <symbol id="i-chevron-l" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></symbol>
+  <symbol id="i-chevron-r" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></symbol>
+  <symbol id="i-chevron-d" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M6 4.5v15l13-7.5L6 4.5z" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" fill="none"/></symbol>
+  <symbol id="i-pause" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" fill="none"/></symbol>
+  <symbol id="i-skip-l" viewBox="0 0 24 24"><path d="M18 5v14L8 12l10-7zM6 5v14" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" fill="none"/></symbol>
+  <symbol id="i-skip-r" viewBox="0 0 24 24"><path d="M6 5v14l10-7L6 5zM18 5v14" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" fill="none"/></symbol>
+  <symbol id="i-volume" viewBox="0 0 24 24"><path d="M4 10v4h4l5 4V6l-5 4H4zM16 8c1.5 1.5 1.5 6.5 0 8M18.5 5.5c3 3 3 10 0 13" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" fill="none"/></symbol>
+  <symbol id="i-folder" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7z"/></symbol>
+  <symbol id="i-image" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m3 18 5-5 4 4 3-3 6 6"/></symbol>
+  <symbol id="i-video" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2"/></symbol>
+  <symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></symbol>
+  <symbol id="i-edit" viewBox="0 0 24 24"><path d="M4 20h4l10-10-4-4L4 16v4zM14 6l4 4"/></symbol>
+  <symbol id="i-save" viewBox="0 0 24 24"><path d="M5 3h11l3 3v13a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><path d="M7 3v6h8V3M7 21v-7h8v7"/></symbol>
+  <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 16V5m0 0-4 4m4-4 4 4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></symbol>
+  <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v12m0 0 4-4m-4 4-4-4M4 20h16"/></symbol>
+  <symbol id="i-link" viewBox="0 0 24 24"><path d="M10 14a5 5 0 0 0 7 0l3-3a5 5 0 1 0-7-7l-1 1"/><path d="M14 10a5 5 0 0 0-7 0l-3 3a5 5 0 1 0 7 7l1-1"/></symbol>
+  <symbol id="i-zap" viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7l1-8z" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" fill="none"/></symbol>
+  <symbol id="i-sparkles" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M12 3v4m0 10v4M3 12h4m10 0h4M6 6l2.8 2.8m6.4 6.4L18 18M6 18l2.8-2.8m6.4-6.4L18 6"/></symbol>
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="m3 11 9-8 9 8v9a2 2 0 0 1-2 2h-4v-7h-6v7H5a2 2 0 0 1-2-2v-9z"/></symbol>
+  <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></symbol>
+  <symbol id="i-settings" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></symbol>
+  <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></symbol>
+  <symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><circle cx="17" cy="9" r="3"/><path d="M14 20a5 5 0 0 1 7.5-4.3"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-13M9 7V4h6v3"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></symbol>
+  <symbol id="i-undo" viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/></symbol>
+  <symbol id="i-redo" viewBox="0 0 24 24"><path d="M15 14l5-5-5-5"/><path d="M20 9H9a5 5 0 0 0 0 10h3"/></symbol>
+  <symbol id="i-scissors" viewBox="0 0 24 24"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="m20 4-9 8M8.5 11.5 20 20"/></symbol>
+  <symbol id="i-music" viewBox="0 0 24 24"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+  <symbol id="i-trending" viewBox="0 0 24 24"><path d="m3 17 6-6 4 4 8-8"/><path d="M14 7h7v7"/></symbol>
+  <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 3 2 20h20L12 3z"/><path d="M12 10v4M12 17v.01"/></symbol>
+  <symbol id="i-alert-oct" viewBox="0 0 24 24"><path d="M12 2 3 7v10l9 5 9-5V7l-9-5z"/><path d="M12 8v5M12 16v.01"/></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8v.01"/></symbol>
+  <symbol id="i-check-circle" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></symbol>
+  <symbol id="i-x-circle" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m9 9 6 6M15 9l-6 6"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 1 1 8 0v4"/></symbol>
+  <symbol id="i-wifi" viewBox="0 0 24 24"><path d="M5 12.5a10 10 0 0 1 14 0M8.5 16a5 5 0 0 1 7 0M12 19.5h.01" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" fill="none"/></symbol>
+  <symbol id="i-wifi-off" viewBox="0 0 24 24"><path d="M5 12.5a10 10 0 0 1 6-2.9M14 10.2a10 10 0 0 1 5 2.3M8.5 16a5 5 0 0 1 7 0M12 19.5h.01M3 3l18 18" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" fill="none"/></symbol>
+  <symbol id="i-server" viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="8" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><rect x="2" y="14" width="20" height="8" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path fill="none" stroke="currentColor" stroke-linecap="round" d="M6 6h.01M6 18h.01"/></symbol>
+  <symbol id="i-database" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v6c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 11v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6"/></symbol>
+  <symbol id="i-code" viewBox="0 0 24 24"><path d="m8 8-5 4 5 4M16 8l5 4-5 4M14 4l-4 16"/></symbol>
+  <symbol id="i-api" viewBox="0 0 24 24"><path d="M4 7h16M4 12h10M4 17h16"/><circle cx="18" cy="12" r="2"/></symbol>
+  <symbol id="i-terminal" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="m7 9 3 3-3 3M12 15h5"/></symbol>
+  <symbol id="i-chart" viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></symbol>
+  <symbol id="i-target" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></symbol>
+  <symbol id="i-flame" viewBox="0 0 24 24"><path d="M12 3c2 3 4 5 4 8.5a4 4 0 1 1-8 0c0-1 .3-1.8.8-2.5" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" fill="none"/></symbol>
+  <symbol id="i-cart" viewBox="0 0 24 24"><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M3 3h2l2 13h12l2-8H6"/></symbol>
+  <symbol id="i-tag" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.59 13.41 13.42 20.58a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></symbol>
+  <symbol id="i-palette" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18c1 0 1.6-.7 1.6-1.5 0-.4-.2-.7-.4-1-.2-.2-.3-.5-.3-.8 0-.8.6-1.4 1.4-1.4H16a5 5 0 0 0 5-5c0-4.4-4-8-9-8zM7.5 10.5h.01M10.5 7.5h.01M14.5 8.5h.01" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" fill="none"/></symbol>
+  <symbol id="i-magic" viewBox="0 0 24 24"><path d="M15 4V2M15 10V8M10 7h2M18 7h2M16.5 5.5l1.5-1.5M16.5 8.5l1.5 1.5M4 20l10-10"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 2 4 5v7c0 5 3.5 9 8 10 4.5-1 8-5 8-10V5l-8-3z"/></symbol>
+  <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s3.5-8 10-8 10 8 10 8-3.5 8-10 8S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></symbol>
+  <symbol id="i-eye-off" viewBox="0 0 24 24"><path d="m3 3 18 18M10.6 6.1C11 6 11.5 6 12 6c6.5 0 10 6 10 6a17 17 0 0 1-3.2 4M6.2 7.2C3.5 9 2 12 2 12s3.5 8 10 8c2 0 3.7-.6 5.1-1.5"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/></symbol>
+  <symbol id="i-send" viewBox="0 0 24 24"><path d="m3 11 18-8-8 18-2-8z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
+  <symbol id="i-coins" viewBox="0 0 24 24"><circle cx="9" cy="9" r="6"/><path d="M15 15a6 6 0 1 0-6-6"/><path d="M9 6v6l2 1"/></symbol>
+  <symbol id="i-cloud" viewBox="0 0 24 24"><path d="M7 18a5 5 0 1 1 1-9.9A6 6 0 0 1 19 10a4 4 0 0 1 0 8H7z"/></symbol>
+  <symbol id="i-cpu" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="2"/><rect x="9" y="9" width="6" height="6"/><path d="M9 2v2M15 2v2M9 20v2M15 20v2M2 9h2M2 15h2M20 9h2M20 15h2"/></symbol>
+  <symbol id="i-layers" viewBox="0 0 24 24"><path d="m12 2 10 6-10 6L2 8l10-6z"/><path d="m2 14 10 6 10-6M2 11l10 6 10-6"/></symbol>
+  <symbol id="i-brush" viewBox="0 0 24 24"><path d="M9.5 14.5 3 21l6.5-6.5M14 3l7 7-9 9-7-7z"/><path d="M14 3c2 0 3 1 3 3"/></symbol>
+  <symbol id="i-crop" viewBox="0 0 24 24"><path d="M6 2v14a2 2 0 0 0 2 2h14M2 6h14a2 2 0 0 1 2 2v14"/></symbol>
+  <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+  <symbol id="i-filter" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></symbol>
+  <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/></symbol>
+  <symbol id="i-smile" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 14s1.5 2 4 2 4-2 4-2M9 9h.01M15 9h.01"/></symbol>
+  <symbol id="i-frown" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 16s1.5-2 4-2 4 2 4 2M9 9h.01M15 9h.01"/></symbol>
+  <symbol id="i-external" viewBox="0 0 24 24"><path d="M14 4h6v6M10 14 20 4M20 14v6H4V4h6"/></symbol>
+  <symbol id="i-command" viewBox="0 0 24 24"><path d="M9 9V6a3 3 0 1 0-3 3h3zm0 0v6m0-6h6m-6 6H6a3 3 0 1 0 3 3v-3zm0 0h6m0 0v3a3 3 0 1 0 3-3h-3zm0 0V9m0 0h3a3 3 0 1 0-3-3v3z"/></symbol>
+</svg>
+
+<div class="page" id="main">
+  <div style="margin-bottom:40px">
+    <h1 style="font-size:var(--f8);font-weight:700;letter-spacing:-.5px">Nova Canvas 组件库（v2.0）</h1>
+    <p class="sec-desc">本页集中展示所有组件的完整状态（default / hover / active(pressed) / focus / disabled / loading / error）、
+      间距与色值，作为前端开发的<strong>验收基准</strong>。要求：每个组件在任何状态下对比度都达到 WCAG 2.1 AA，键盘可聚焦可见。
+      页内可按 <kbd class="kbd">Tab</kbd> 切换焦点查看焦点环。</p>
+    <div class="flex wrap" style="gap:6px">
+      <span class="tag tag-ok">WCAG 2.1 AA 对比度</span>
+      <span class="tag tag-accent">键盘可达 + 焦点可见</span>
+      <span class="tag">8pt 栅格</span>
+      <span class="tag">响应式 1600/1280/1024/768</span>
+      <span class="tag tag-warn">reduced-motion 自动降级</span>
+    </div>
+  </div>
+
+  <h2 class="sec-h2">1. 颜色令牌（色板）</h2>
+  <p class="sec-desc">主色、语义色、垂直领域色、轨道色。所有颜色都可以通过 CSS 变量引用，禁止写硬编码值。</p>
+  <div class="demo-block">
+    <div class="grid g6" style="gap:8px">
+      <div><div style="height:60px;background:var(--accent);border-radius:var(--r2);margin-bottom:6px"></div><div class="num" style="font-size:11px">--accent #5B9BFF</div></div>
+      <div><div style="height:60px;background:var(--ok);border-radius:var(--r2);margin-bottom:6px"></div><div class="num" style="font-size:11px">--ok #4ADE80</div></div>
+      <div><div style="height:60px;background:var(--warn);border-radius:var(--r2);margin-bottom:6px"></div><div class="num" style="font-size:11px">--warn #FBBF24</div></div>
+      <div><div style="height:60px;background:var(--danger);border-radius:var(--r2);margin-bottom:6px"></div><div class="num" style="font-size:11px">--danger #FF6B6B</div></div>
+      <div><div style="height:60px;background:var(--info);border-radius:var(--r2);margin-bottom:6px"></div><div class="num" style="font-size:11px">--info #5CC9E6</div></div>
+      <div><div style="height:60px;background:var(--purple);border-radius:var(--r2);margin-bottom:6px"></div><div class="num" style="font-size:11px">--purple #B084FF</div></div>
+    </div>
+    <div class="divider"></div>
+    <div class="grid g6" style="gap:8px">
+      <div><div style="height:60px;background:var(--bg-base);border:1px solid var(--line);border-radius:var(--r2);margin-bottom:6px"></div><div class="num" style="font-size:11px">--bg-base #0A0C11</div></div>
+      <div><div style="height:60px;background:var(--bg-panel);border:1px solid var(--line);border-radius:var(--r2);margin-bottom:6px"></div><div class="num" style="font-size:11px">--bg-panel #121620</div></div>
+      <div><div style="height:60px;background:var(--bg-panel-2);border:1px solid var(--line);border-radius:var(--r2);margin-bottom:6px"></div><div class="num" style="font-size:11px">--bg-panel-2 #171C27</div></div>
+      <div><div style="height:60px;background:var(--bg-panel-3);border:1px solid var(--line);border-radius:var(--r2);margin-bottom:6px"></div><div class="num" style="font-size:11px">--bg-panel-3 #1E2533</div></div>
+      <div><div style="height:60px;background:var(--bg-hover);border:1px solid var(--line);border-radius:var(--r2);margin-bottom:6px"></div><div class="num" style="font-size:11px">--bg-hover #262F40</div></div>
+      <div><div style="height:60px;background:var(--bg-active);border:1px solid var(--line);border-radius:var(--r2);margin-bottom:6px"></div><div class="num" style="font-size:11px">--bg-active #2D374C</div></div>
+    </div>
+  </div>
+
+  <h2 class="sec-h2">2. 按钮（七态）</h2>
+  <p class="sec-desc">所有按钮必须完整支持以下 7 种状态。主按钮用于最高优先级动作，ghost 用于次级，soft 用于中性，danger/warn/ok 用于语义场景。</p>
+  <div class="demo-block">
+    <div class="demo-title">主按钮 btn-primary <span class="spec">height 32/26/44/52 · radius 6/10</span></div>
+    <div class="demo-row">
+      <span class="state-label">Default</span><button class="btn btn-primary">开始执行</button>
+      <span class="state-label">Hover</span><button class="btn btn-primary" style="background:var(--accent-hi)">开始执行</button>
+      <span class="state-label">Active</span><button class="btn btn-primary" style="background:var(--accent-lo);transform:translateY(1px)">开始执行</button>
+      <span class="state-label">Focus</span><button class="btn btn-primary" style="box-shadow:var(--sh-focus)">开始执行</button>
+      <span class="state-label">Disabled</span><button class="btn btn-primary" disabled>开始执行</button>
+      <span class="state-label">Loading</span><button class="btn btn-primary is-loading">开始执行</button>
+    </div>
+    <div class="demo-title" style="margin-top:16px">次按钮 btn-ghost / btn-soft</div>
+    <div class="demo-row">
+      <button class="btn btn-ghost">改用专家模式</button>
+      <button class="btn btn-ghost" style="background:var(--bg-hover)">改用专家模式</button>
+      <button class="btn btn-ghost" disabled>改用专家模式</button>
+      <button class="btn btn-soft">预览</button>
+      <button class="btn btn-soft" style="background:var(--bg-hover)">预览</button>
+    </div>
+    <div class="demo-title" style="margin-top:16px">语义按钮 btn-danger / btn-warn / btn-ok</div>
+    <div class="demo-row">
+      <button data-perm="project.delete" class="btn btn-danger">删除项目</button>
+      <button class="btn btn-warn" data-spend="true" data-spend-risk="medium" data-amount="500.0">追加 ¥500 投流</button>
+      <button class="btn btn-ok">通过并交付</button>
+    </div>
+    <div class="demo-title" style="margin-top:16px">尺寸 btn-xs / btn-sm / (默认) / btn-lg / btn-xl</div>
+    <div class="demo-row" style="align-items:center">
+      <button class="btn btn-primary btn-xs">最小</button>
+      <button class="btn btn-primary btn-sm">小号</button>
+      <button class="btn btn-primary">默认</button>
+      <button class="btn btn-primary btn-lg">大号</button>
+      <button class="btn btn-primary btn-xl">特大号 CTA</button>
+      <button class="btn btn-primary btn-block" style="max-width:240px">占满宽度</button>
+    </div>
+  </div>
+
+  <h2 class="sec-h2">3. 表单控件</h2>
+  <p class="sec-desc">输入框支持 default / hover / focus / disabled / error / success 六态；复选框、单选、开关、slider 完整覆盖。</p>
+  <div class="demo-block">
+    <div class="demo-title">输入框 <span class="spec">height 34 · padding 8/12 · radius 6</span></div>
+    <div class="grid g2" style="gap:12px">
+      <div class="field">
+        <label class="label">默认</label>
+        <input class="input" type="text" placeholder="输入商品链接或关键词" aria-label="输入商品链接或关键词">
+      </div>
+      <div class="field">
+        <label class="label">Hover</label>
+        <input class="input" type="text" value="悬停态" style="border-color:var(--line-strong)">
+      </div>
+      <div class="field">
+        <label class="label">Focus（有 3px 光晕）</label>
+        <input class="input" type="text" value="聚焦态" autofocus>
+      </div>
+      <div class="field">
+        <label class="label">Disabled</label>
+        <input class="input" type="text" value="不可编辑" disabled>
+      </div>
+      <div class="field">
+        <label class="label">Error <span class="req">*</span></label>
+        <input class="input error" type="text" value="htt://错误链接" aria-invalid="true">
+        <div class="field-error"><svg class="i i-sm"><use href="#i-alert"/></svg>链接格式不正确，请以 http:// 或 https:// 开头</div>
+      </div>
+      <div class="field">
+        <label class="label">Success</label>
+        <input class="input success" type="text" value="https://v.douyin.com/xxxxx" aria-describedby="ok-h">
+        <div class="field-help" id="ok-h" style="color:var(--ok)">链接格式正确，可解析</div>
+      </div>
+    </div>
+    <div class="divider"></div>
+    <div class="demo-title">复选 / 单选 / 开关</div>
+    <div class="demo-row">
+      <label class="checkbox"><input type="checkbox" checked><span class="box"></span>已选中</label>
+      <label class="checkbox"><input type="checkbox"><span class="box"></span>未选中</label>
+      <label class="checkbox"><input type="checkbox" disabled><span class="box"></span>禁用</label>
+      <span class="divider-v" style="height:20px"></span>
+      <label class="radio"><input type="radio" name="rd" checked><span class="box"></span>性价比档</label>
+      <label class="radio"><input type="radio" name="rd"><span class="box"></span>质量档</label>
+      <label class="radio"><input type="radio" name="rd" disabled><span class="box"></span>私有部署（未配置）</label>
+      <span class="divider-v" style="height:20px"></span>
+      <span class="switch on" role="switch" aria-checked="true" tabindex="0"></span>
+      <span style="font-size:var(--f2)">主轨磁吸</span>
+      <span class="switch" role="switch" aria-checked="false" tabindex="0"></span>
+      <span style="font-size:var(--f2)">自动吸附</span>
+    </div>
+    <div class="divider"></div>
+    <div class="demo-title">Slider</div>
+    <div class="demo-row" style="width:360px">
+      <span class="num" style="font-size:var(--f2);color:var(--text-2)">0</span>
+      <div class="slider" style="flex:1"><div class="slider-fill" style="width:60%"></div><div class="slider-knob" style="left:60%"></div></div>
+      <span class="num" style="font-size:var(--f2);color:var(--text-1)">60</span>
+      <span class="hint">瘦脸强度 (%)</span>
+    </div>
+  </div>
+
+  <h2 class="sec-h2">4. 标签 / 徽章 / KBD</h2>
+  <div class="demo-block">
+    <div class="demo-title">标签 tag（默认/语义/轨道色/可关闭）</div>
+    <div class="demo-row">
+      <span class="tag">默认</span>
+      <span class="tag tag-accent">强调</span>
+      <span class="tag tag-ok">通过</span>
+      <span class="tag tag-warn">警告</span>
+      <span class="tag tag-danger">阻断</span>
+      <span class="tag tag-info">信息</span>
+      <span class="tag tag-purple">紫色</span>
+      <span class="tag tag-video">视频轨</span>
+      <span class="tag tag-audio">音频轨</span>
+      <span class="tag tag-sub">字幕轨</span>
+      <span class="tag tag-fx">特效轨</span>
+      <span class="tag tag-removable">可关闭<span class="x"><svg class="i" style="width:10px;height:10px"><use href="#i-x"/></svg></span></span>
+    </div>
+    <div class="demo-title" style="margin-top:16px">KBD（键盘快捷键）</div>
+    <div class="demo-row">
+      <kbd class="kbd">Ctrl</kbd>+<kbd class="kbd">B</kbd>
+      <kbd class="kbd">Space</kbd>
+      <kbd class="kbd">J</kbd><kbd class="kbd">K</kbd><kbd class="kbd">L</kbd>
+      <kbd class="kbd">I</kbd> / <kbd class="kbd">O</kbd>
+      <kbd class="kbd">⌘</kbd><kbd class="kbd">Z</kbd>
+    </div>
+    <div class="demo-title" style="margin-top:16px">操控模式 M0–M4</div>
+    <div class="demo-row">
+      <span class="mode-pill mode-M0"><span class="mode-dot"></span>M0 · 手动</span>
+      <span class="mode-pill mode-M1"><span class="mode-dot"></span>M1 · 辅助</span>
+      <span class="mode-pill mode-M2"><span class="mode-dot"></span>M2 · 半自动（默认）</span>
+      <span class="mode-pill mode-M3"><span class="mode-dot"></span>M3 · 规则自动</span>
+      <span class="mode-pill mode-M4"><span class="mode-dot"></span>M4 · 目标驱动</span>
+    </div>
+  </div>
+
+  <h2 class="sec-h2">5. 反馈组件（Toast / Modal / Callout / 进度 / 骨架）</h2>
+  <div class="demo-block">
+    <div class="demo-title">Callout（信息/警告/危险/成功）</div>
+    <div class="flex-col" style="gap:8px">
+      <div class="callout callout-info"><span class="callout-icon"><svg class="i i-sm"><use href="#i-info"/></svg></span><div><b>提示：</b>这是一条普通信息提示。</div></div>
+      <div class="callout callout-warn"><span class="callout-icon"><svg class="i i-sm"><use href="#i-alert"/></svg></span><div><b>注意：</b>裁剪建议与静音清理默认不自动应用，避免误裁悬念停顿。</div></div>
+      <div class="callout callout-danger"><span class="callout-icon"><svg class="i i-sm"><use href="#i-shield"/></svg></span><div><b>红线：</b>发布 / 花钱 / 账号安全三类动作永远需要人工确认。</div></div>
+      <div class="callout callout-ok"><span class="callout-icon"><svg class="i i-sm"><use href="#i-check-circle"/></svg></span><div><b>通过：</b>七层授权自检 7/7 项通过，可交付。</div></div>
+    </div>
+    <div class="divider"></div>
+    <div class="demo-title">进度条 / 骨架屏</div>
+    <div class="demo-row" style="flex-direction:column;align-items:stretch;gap:10px;max-width:480px">
+      <div><div class="hint" style="margin-bottom:4px">正常进度 64%</div><div class="bar"><i style="width:64%"></i></div></div>
+      <div><div class="hint" style="margin-bottom:4px">成功</div><div class="bar ok"><i style="width:100%"></i></div></div>
+      <div><div class="hint" style="margin-bottom:4px">警告 38%</div><div class="bar warn"><i style="width:38%"></i></div></div>
+      <div><div class="hint" style="margin-bottom:4px">不确定（indeterminate）</div><div class="bar indeterminate"><i></i></div></div>
+    </div>
+    <div class="divider"></div>
+    <div class="grid g3" style="gap:12px;margin-top:12px">
+      <div><div class="skel" style="height:120px"></div><div class="skel" style="height:14px;margin-top:8px;width:80%"></div><div class="skel" style="height:12px;margin-top:6px;width:60%"></div></div>
+      <div><div class="skel" style="height:120px"></div><div class="skel" style="height:14px;margin-top:8px;width:70%"></div><div class="skel" style="height:12px;margin-top:6px;width:50%"></div></div>
+      <div><div class="skel" style="height:120px"></div><div class="skel" style="height:14px;margin-top:8px;width:85%"></div><div class="skel" style="height:12px;margin-top:6px;width:55%"></div></div>
+    </div>
+    <div class="divider"></div>
+    <div class="demo-title">Toast（内嵌示例）</div>
+    <div class="toast ok" style="position:relative;right:auto;bottom:auto;display:inline-flex">
+      <span class="toast-icon"><svg class="i"><use href="#i-check-circle"/></svg></span>
+      <div class="toast-body"><div class="toast-title">分镜拆解完成</div><div class="toast-desc">共 6 个镜头，预计时长 27.4s</div></div>
+      <button class="icon-btn toast-close" aria-label="关闭"><svg class="i i-sm"><use href="#i-x"/></svg></button>
+    </div>
+    <div class="toast warn" style="position:relative;right:auto;bottom:auto;display:inline-flex;margin-left:8px">
+      <span class="toast-icon"><svg class="i"><use href="#i-alert"/></svg></span>
+      <div class="toast-body"><div class="toast-title">建议确认</div><div class="toast-desc">机型能力不足，已下调规格</div></div>
+    </div>
+    <div class="toast danger" style="position:relative;right:auto;bottom:auto;display:inline-flex;margin-left:8px">
+      <span class="toast-icon"><svg class="i"><use href="#i-alert-oct"/></svg></span>
+      <div class="toast-body"><div class="toast-title">授权过期</div><div class="toast-desc">抖音 OAuth 2 天后续期</div></div>
+    </div>
+  </div>
+
+  <h2 class="sec-h2">6. 动效参数</h2>
+  <div class="demo-block">
+    <div class="demo-title">时长 / 缓动 / 阴影层级</div>
+    <table class="tbl">
+      <tr><th>令牌</th><th>值</th><th>用途</th></tr>
+      <tr><td class="num">--dur-fast</td><td class="num">0.12s</td><td>hover / focus 即时反馈</td></tr>
+      <tr><td class="num">--dur-base</td><td class="num">0.20s</td><td>Tab / 开关 / 抽屉等常规过渡</td></tr>
+      <tr><td class="num">--dur-slow</td><td class="num">0.32s</td><td>模态 / 大面板</td></tr>
+      <tr><td class="num">--ease-spring</td><td class="num">cubic-bezier(.34,1.56,.64,1)</td><td>开关 knob 等弹性反馈</td></tr>
+      <tr><td class="num">--sh-card</td><td class="num">0 1px 2px</td><td>卡片</td></tr>
+      <tr><td class="num">--sh-pop</td><td class="num">0 6px 16px</td><td>Popover / Tooltip</td></tr>
+      <tr><td class="num">--sh-drawer</td><td class="num">0 -8px 32px</td><td>抽屉</td></tr>
+      <tr><td class="num">--sh-modal</td><td class="num">0 24px 60px</td><td>模态</td></tr>
+      <tr><td class="num">--sh-focus</td><td class="num">0 0 0 4px accent</td><td>键盘焦点环（WCAG 要求可见）</td></tr>
+    </table>
+  </div>
+
+  <h2 class="sec-h2">7. 间距 / 圆角 / 字号（8pt 栅格）</h2>
+  <div class="demo-block">
+    <div class="demo-title">间距（4/8/12/16/20/24/32/40 px）</div>
+    <div class="demo-row" style="align-items:flex-end">
+      <div style="width:4px;height:24px;background:var(--accent)"></div><span class="num" style="font-size:11px">4</span>
+      <div style="width:8px;height:24px;background:var(--accent)"></div><span class="num" style="font-size:11px">8</span>
+      <div style="width:12px;height:24px;background:var(--accent)"></div><span class="num" style="font-size:11px">12</span>
+      <div style="width:16px;height:24px;background:var(--accent)"></div><span class="num" style="font-size:11px">16</span>
+      <div style="width:20px;height:24px;background:var(--accent)"></div><span class="num" style="font-size:11px">20</span>
+      <div style="width:24px;height:24px;background:var(--accent)"></div><span class="num" style="font-size:11px">24</span>
+      <div style="width:32px;height:24px;background:var(--accent)"></div><span class="num" style="font-size:11px">32</span>
+      <div style="width:40px;height:24px;background:var(--accent)"></div><span class="num" style="font-size:11px">40</span>
+    </div>
+    <div class="divider"></div>
+    <div class="demo-title">字号（px，rem 跟随系统缩放）</div>
+    <div class="demo-row" style="align-items:baseline;gap:16px">
+      <span style="font-size:var(--f1);color:var(--text-2)">11 极小</span>
+      <span style="font-size:var(--f2);color:var(--text-2)">12 小</span>
+      <span style="font-size:var(--f3);color:var(--text-2)">13 次小</span>
+      <span style="font-size:var(--f4)">14 正文</span>
+      <span style="font-size:var(--f5)">16 主</span>
+      <span style="font-size:var(--f6)">20 标题</span>
+      <span style="font-size:var(--f7)">24 大标题</span>
+      <span style="font-size:var(--f8)">30 H1</span>
+    </div>
+    <div class="divider"></div>
+    <div class="demo-title">响应式断点</div>
+    <table class="tbl">
+      <tr><th>断点</th><th>宽度</th><th>侧栏策略</th></tr>
+      <tr><td class="num">XL</td><td class="num">> 1600px</td><td>双侧栏全展开</td></tr>
+      <tr><td class="num">L</td><td class="num">1280–1600px</td><td>侧栏 240→208，右栏 336→288</td></tr>
+      <tr><td class="num">M</td><td class="num">1024–1280px</td><td>右栏隐藏，左栏折叠为图标</td></tr>
+      <tr><td class="num">S</td><td class="num">768–1024px</td><td>左栏也隐藏（移动端可通过汉堡展开）</td></tr>
+    </table>
+  </div>
+
+  <h2 class="sec-h2">8. 可访问性（Accessibility）验收清单</h2>
+  <div class="demo-block">
+    <ul class="flex-col" style="gap:8px;font-size:var(--f3);color:var(--text-2);line-height:1.7">
+      <li>✅ 所有正文文字与背景对比度 ≥ 4.5:1（text-1 on bg-base = 14.1:1；text-2 = 8.2:1；text-3 仅用于 12px 以下辅助 = 4.7:1 达标）</li>
+      <li>✅ 所有交互元素有可见焦点环（<code>box-shadow: var(--sh-focus)</code> = 2px bg-panel + 4px accent 外光）</li>
+      <li>✅ 页面首部提供 <code>.skip-link</code>，屏幕阅读器/键盘用户可一键跳到主内容</li>
+      <li>✅ 所有图标按钮含 <code>aria-label</code>；纯装饰图标带 <code>aria-hidden="true"</code></li>
+      <li>✅ 表单字段使用 label 关联（for/id 一致），错误消息用 <code>aria-invalid="true"</code></li>
+      <li>✅ 模态使用 <code>role="dialog"</code>，Toast 使用 <code>role="status" aria-live="polite"</code></li>
+      <li>✅ 支持系统 <code>prefers-reduced-motion</code>：自动把所有动画时长压缩到 <1ms</li>
+      <li>✅ 支持系统 <code>prefers-contrast: more</code>：边框/文字自动提亮一档</li>
+      <li>✅ 字号使用 rem，跟随系统字体缩放设置</li>
+      <li><svg class="i i-sm" style="color:var(--ok)"><use href="#i-check"/></svg> 危险/警告状态不仅用颜色区分，还搭配图标（<svg class="i i-sm"><use href="#i-alert"/></svg>/<svg class="i i-sm"><use href="#i-x"/></svg>/<svg class="i i-sm"><use href="#i-shield"/></svg>）避免色盲无法识别</li>
+    </ul>
+  </div>
+</div>
+<footer class="statusbar" role="contentinfo" aria-label="状态栏">
+  <span class="item"><span class="status-dot"></span>所有系统正常</span>
+  <span class="item">模型档位：<b style="color:var(--ok)">性价比档</b></span>
+  <span class="item">预估成本 <b class="num">¥ 2.30</b></span>
+  <span class="spacer"></span>
+  <span class="item">SLA ≥99.5%</span>
+  <span class="item"><kbd class="kbd">?</kbd> 快捷键</span>
+</footer>
+    <script defer src="assets/v9.61-app.min.js?v=11.1.0-fix10"></script>
+<!-- lazy(defer): assets/v9.75-p2-fixes.js -->
+<!-- lazy(defer): assets/v9.76-p3-fixes.js -->
+<!-- lazy(defer): assets/nova-iframe-bridge.js -->
+<!-- lazy(defer): assets/v9.78-p2-fixes.js -->
+<!-- lazy(defer): assets/v9.81-fixes.js -->
+<!-- lazy(defer): assets/v10.0-ai-disclosure.js -->
+<!-- lazy(defer): assets/v10.0-p1-fixes.js -->
+  <!-- lazy(defer): assets/v10.0-p2-p3-fixes.js -->
+<div class="statusbar" role="contentinfo" aria-label="状态栏">
+  <div class="statusbar-left">
+    <span class="ver-pill" aria-label="版本号">v11.1.0</span>
+    <span class="status-item"><span class="status-dot" aria-hidden="true"></span>就绪</span>
+    <span class="status-item" id="statusbar-context">创作工作台</span>
+  </div>
+  <div class="statusbar-center">
+    <span class="status-hint">按 <kbd>?</kbd> 查看快捷键 · <kbd>⌘K</kbd> 命令中心 · <kbd>⌘S</kbd> 保存</span>
+  </div>
+  <div class="statusbar-right">
+    <span class="compliance-tag" aria-label="AI内容合规标识">AI内容已标识</span>
+    <span class="env-tag" aria-label="环境">DEV</span>
+  </div>
+</div>
+<!-- lazy(defer): assets/nova-feedback.js -->
+</body>
+</html>
