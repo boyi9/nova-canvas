@@ -1,9 +1,10 @@
 import { useEffect, useRef } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
-import { App, Button } from "antd";
+import { App } from "antd";
 import { Download, FileUp, Plus } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
+import { UIButton } from "@/components/ui";
 import { readZip } from "@/lib/zip";
 import { setMediaBlob } from "@/services/file-storage";
 import { setImageBlob } from "@/services/image-storage";
@@ -80,25 +81,35 @@ export default function CanvasPage() {
                     <div className="flex items-center gap-2">
                         {selectedIds.length ? (
                             <>
-                                <Button disabled={!hydrated} icon={<Download className="size-4" />} onClick={() => void exportCanvasProjects(projects.filter((project) => selectedIds.includes(project.id)), `${t("canvas.title")}-${selectedIds.length}`)}>
+                                <UIButton
+                                    variant="soft"
+                                    disabled={!hydrated}
+                                    leadingIcon={<Download className="size-4" />}
+                                    onClick={() =>
+                                        void exportCanvasProjects(
+                                            projects.filter((project) => selectedIds.includes(project.id)),
+                                            `${t("canvas.title")}-${selectedIds.length}`,
+                                        )
+                                    }
+                                >
                                     {t("canvas.exportSelected")}
-                                </Button>
-                                <Button disabled={!hydrated} onClick={() => setDeleteIds(selectedIds)}>
+                                </UIButton>
+                                <UIButton variant="soft" disabled={!hydrated} onClick={() => setDeleteIds(selectedIds)}>
                                     {t("canvas.deleteSelected")}
-                                </Button>
+                                </UIButton>
                             </>
                         ) : null}
                         {projects.length ? (
-                            <Button disabled={!hydrated} onClick={() => setDeleteIds(projects.map((project) => project.id))}>
+                            <UIButton variant="soft" disabled={!hydrated} onClick={() => setDeleteIds(projects.map((project) => project.id))}>
                                 {t("canvas.deleteAll")}
-                            </Button>
+                            </UIButton>
                         ) : null}
-                        <Button disabled={!hydrated} icon={<FileUp className="size-4" />} onClick={() => inputRef.current?.click()}>
+                        <UIButton variant="soft" disabled={!hydrated} leadingIcon={<FileUp className="size-4" />} onClick={() => inputRef.current?.click()}>
                             {t("canvas.import")}
-                        </Button>
-                        <Button disabled={!hydrated} type="primary" icon={<Plus className="size-4" />} onClick={createAndEnter}>
+                        </UIButton>
+                        <UIButton disabled={!hydrated} leadingIcon={<Plus className="size-4" />} onClick={createAndEnter}>
                             {t("canvas.create")}
-                        </Button>
+                        </UIButton>
                     </div>
                 </header>
 
@@ -114,9 +125,9 @@ export default function CanvasPage() {
                     <section className="flex min-h-[360px] flex-col items-center justify-center border-y border-border text-center dark:border-border">
                         <h2 className="text-xl font-medium">{t("canvas.empty")}</h2>
                         <p className="mt-3 text-sm text-muted-foreground">{t("canvas.emptyDescription")}</p>
-                        <Button type="primary" className="mt-6" icon={<Plus className="size-4" />} onClick={createAndEnter}>
+                        <UIButton className="mt-6" leadingIcon={<Plus className="size-4" />} onClick={createAndEnter}>
                             {t("canvas.create")}
-                        </Button>
+                        </UIButton>
                     </section>
                 )}
             </div>

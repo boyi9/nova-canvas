@@ -153,7 +153,7 @@ jobs:
           pnpm-version: ${{ env.PNPM_VERSION }}
       - name: Measure & enforce reuse floor
         working-directory: web
-        run: node scripts/measure-ui-reuse.mjs --min=30 --json=ui-reuse-report.json
+        run: node scripts/measure-ui-reuse.mjs --min=33 --json=ui-reuse-report.json
       - name: Upload reuse report
         if: always()
         uses: actions/upload-artifact@v4

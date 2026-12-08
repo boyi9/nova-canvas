@@ -82,17 +82,17 @@
 - 判定：解析每个文件的 import 来源——组件从 `@/components/ui` 引入计为「复用」，从 `antd` 引入或裸标签计为「未复用」。
 - 整体复用率 = 5 个可量化分类的 `shared / (shared + legacy)`。
 
-### 3.1 当前基线（2026-12-08 批次 8A 迁移后实测）
+### 3.1 当前基线（2026-12-08 批次 8B 迁移后实测）
 
 | 分类 | 复用 | 未复用(antd/原生) | 总数 | 复用率 |
 | --- | --- | --- | --- | --- |
-| buttons | 115 | 370 | 485 | 23.7% |
+| buttons | 128 | 357 | 485 | 26.4% |
 | forms | 89 | 154 | 243 | 36.6% |
 | modals | 50 | 0 | 50 | **100%** |
 | dropdowns | 0 | 4 | 4 | 0% |
 | colors | 0 | 4 | 4 | 0% |
 | property-panel（新增采纳） | 0 | — | — | 采纳计数 0 |
-| **整体** | **254** | **532** | **786** | **32.3%** |
+| **整体** | **267** | **519** | **786** | **34%** |
 
 - 批次 1：`canvas-compliance-modal`、`prompt-library`、`prompt-detail-dialog`、`prompt-select-dialog`、`version-release-modal`、`membership-onboarding`（2 处）、`ai-provider-chat` —— 8 处 `Modal→Dialog`，并顺带迁移同文件的 Button/Input/Select/TextArea/Tag。
 - 批次 2：`hit-fission`、`video-generator`、`batch-hero-image`、`ecommerce-full-flow`、`script-runner`、`scenario-studio` —— 6 处 `Modal→Dialog` + antd `Select/Input/TextArea/Button/Tag` 全量转库组件（Radix Select 为子树结构，一个下拉 = `Select/SelectTrigger/SelectContent/SelectItem×N` 多个标签实例，切换后实例计数被天然放大、总数分母也随之增长；口径偏乐观但均为真实采纳，后续批次可考虑按控件实例归一化）。
@@ -107,11 +107,13 @@
 
 - 批次 8A（Button 清扫第一轮：image/video 工作台）：`pages/image/index.tsx` 14 处、`pages/video/index.tsx` 19 处 `Button→UIButton`（default→soft、text→ghost、danger→destructive、size/block/loading 按原型矩阵映射；轮播导航圆钮用 `size="icon"+className` 覆盖）；image 页 3 处 Tooltip 包裹的结果按钮按既定口径保留 antd。按钮 16.9%→23.7%，整体 28.1%→32.3%。验证：typecheck/301单测/lint 0err/build/E2E 37/37。
 
-**结论：应用侧组件复用率当前为 32.3%（批次 8A 后）。剩余集中地：** antd Button 370 个（占总数 47%，散布 prompts/assets/project 页面与 VideoEditor/CollabPanel/app-config/canvas-top-bar 等组件——到 80% 的决定性工程）；forms 154（画布组件手写原生 input 为主，部分为合理保留如 file input/range）；dropdowns 4 与 colors 4 为小尾巴；命令式 `Modal.confirm`（3 处）待改状态驱动。该指标不是“组件不存在”，而是“存量页面尚未迁移”——按批次推进中。
+- 批次 8B（Button 清扫第二轮）：`pages/canvas/index`（6 处，含空态 CTA）、`components/video/TimeSegmentPromptEditor`（7 处：模板 chips primary/soft、删除分段 ghost+text-destructive、reference 快捷插入 ghost、copy/download soft）。按钮 23.7%→26.4%，整体 32.3%→34%。验证：typecheck/301单测/lint/build/E2E 37/37。
+
+**结论：应用侧组件复用率当前为 34%（批次 8B 后）。剩余集中地：** antd Button 357 个（散布 prompts/assets 页与 VideoEditor/CollabPanel/app-config/canvas-top-bar/agent 系组件/config-prompt-sources/project.tsx 等——到 80% 的决定性工程）；forms 154（画布组件手写原生 input 为主，部分为合理保留如 file input/range）；dropdowns 4 与 colors 4 为小尾巴；命令式 `Modal.confirm`（3 处）待改状态驱动。该指标不是“组件不存在”，而是“存量页面尚未迁移”——按批次推进中。
 
 ### 3.2 迁移到 ≥80% 的计划
 
-1. 已在 CI 加入 `UI Reuse Report` job（`node scripts/measure-ui-reuse.mjs --min=30`，随批次推进上调），作为**只增不减的棘轮**：任何删除/绕开复用导致低于地板的 PR 会被拦下。
+1. 已在 CI 加入 `UI Reuse Report` job（`node scripts/measure-ui-reuse.mjs --min=33`，随批次推进上调），作为**只增不减的棘轮**：任何删除/绕开复用导致低于地板的 PR 会被拦下。
 2. 按风险从低到高迁移：① 错误/空状态等无像素验收的独立页；② 弹窗 `Modal→Dialog`；③ 表单 `Input/Switch/Checkbox→UI*`；④ 高频 `Button→UIButton`（保留 loading/danger/size 映射）；⑤ 属性/样式面板（`ShapeStylePanel` 等重复色板逻辑收敛到 `UIColorPicker`）。
 3. 每迁完一批，上调 `--min` 与本文基线，直到整体 ≥80%，再把 `UI Reuse Report` 的 `--min` 设为 80 作为硬门禁。
 
@@ -130,5 +132,5 @@
 | 六大类 + 反馈组件存在且可用（含按钮矩阵/soft·ok·warn·block/input success/tag/callout/progress/skeleton/UISlider） | 单测 `ui-components.test.tsx` | 13/13 |
 | 展示页真实交互（含表单校验/弹窗计数/下拉选择/颜色/属性面板/反馈区可见） | `e2e/component-library.spec.ts` | 1/1 |
 | 令牌采纳与弹窗迁移未破坏已验收行为（画布/选择/状态/高级交互 + 画布内 Dialog 冒烟） | 稳定 E2E 子集 | 34/34 |
-| 复用率可度量、可回归拦截 | `measure-ui-reuse.mjs` + CI 棘轮 | 生效（32.3%，地板 30；声明式 Modal 100%） |
+| 复用率可度量、可回归拦截 | `measure-ui-reuse.mjs` + CI 棘轮 | 生效（34%，地板 33；声明式 Modal 100%） |
 | 类型 / 静态检查 / 构建 | `typecheck` / `lint:ci` / `build` | 通过 |
