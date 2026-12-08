@@ -1,10 +1,10 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { App, Button, Collapse, Dropdown, Form, Input, Select, Switch, Tooltip } from "antd";
+import { App, Button, Collapse, Dropdown, Form, Input, Select, Tooltip } from "antd";
 import type { MenuProps } from "antd";
 import { Check, ChevronDown, CircleAlert, FilePenLine, LoaderCircle, LockKeyhole, MessageSquareText, Plus, RefreshCw, Search, Sparkles, Trash2, Workflow } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
-import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle, UIButton } from "@/components/ui";
+import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle, UIButton, UISwitch } from "@/components/ui";
 import { canvasThemes } from "@/lib/canvas-theme";
 import {
     createCodexSkill,
@@ -340,9 +340,9 @@ export function AgentSkillsView({ clientId }: { clientId: string }) {
                     />
                 </div>
                 {errors.length ? (
-                    <Button danger type="text" size="small" className="!mt-1 !h-7 !px-1 text-xs" icon={<CircleAlert className="size-3.5" />} onClick={() => setErrorsOpen(true)}>
+                    <UIButton size="sm" variant="ghost" className="mt-1 text-xs text-destructive" leadingIcon={<CircleAlert className="size-3.5" />} onClick={() => setErrorsOpen(true)}>
                         {t("agent.skillManager.loadErrors", { count: errors.length })}
-                    </Button>
+                    </UIButton>
                 ) : null}
             </div>
             <div className="thin-scrollbar min-h-0 flex-1 overflow-y-auto px-4">
@@ -381,19 +381,19 @@ export function AgentSkillsView({ clientId }: { clientId: string }) {
                                     </div>
                                     <div className="mt-2 flex items-center justify-between gap-2 pl-7">
                                         <label className="inline-flex items-center gap-2 text-xs" style={{ color: theme.node.muted }}>
-                                            <Switch size="small" checked={skill.enabled} loading={busy} disabled={!connected || Boolean(busySkill) || Boolean(generatingSource)} onChange={(enabled) => void toggleEnabled(skill, enabled)} />
+                                            <UISwitch checked={skill.enabled} disabled={!connected || Boolean(busySkill) || Boolean(generatingSource) || busy} onCheckedChange={(enabled) => void toggleEnabled(skill, enabled)} />
                                             {t(skill.enabled ? "agent.skillManager.enabled" : "agent.skillManager.disabled")}
                                         </label>
                                         <div className="flex items-center gap-0.5">
-                                            <Button
-                                                type="text"
-                                                size="small"
+                                            <UIButton
+                                                size="sm"
+                                                variant="ghost"
                                                 disabled={!connected || !skill.enabled || Boolean(busySkill)}
-                                                icon={selected ? <Check className="size-3.5" /> : <Sparkles className="size-3.5" />}
+                                                leadingIcon={selected ? <Check className="size-3.5" /> : <Sparkles className="size-3.5" />}
                                                 onClick={() => selectAndOpenSkill(skill)}
                                             >
                                                 {t(selected ? "agent.skillManager.selected" : "agent.skillManager.use")}
-                                            </Button>
+                                            </UIButton>
                                             {skill.managed ? (
                                                 <>
                                                     <Tooltip title={t("common.edit")}>
