@@ -37,3 +37,12 @@
 | 圆角/字号 | 8pt 栅格 + rem | Tailwind `--radius` |
 
 对齐方案与状态见 `docs/component-library.md` 的“视觉 1:1”与“复用率”两节。
+
+## 使用注意（基线渲染）
+
+`components.html` 引用的是原型目录下的 `assets/v9.61-styles.min.css` 等资源，本仓库只归档了 HTML 与令牌摘录、**未**归档这些运行时资源。因此直接以 `file://` 打开本目录 HTML 会得到**无样式**页面，不能拿它截图充当 1:1 基线。正确做法二选一：
+
+1. 在完整原型目录（来源路径见上）渲染 `components.html` 后，把成品截图作为基线放入 `web/e2e/visual/__screenshots__/`；
+2. 或把所需 `assets/*.css`（约 448 KB 的 `design-system.css` 等）一并归档后再本地渲染。
+
+在未统一主题令牌之前，1:1 对齐应在**令牌层**核对（`design-tokens.css` 对照 `web/src/index.css` 的 `:root`），像素 diff 只用于防止自身回退。

@@ -89,7 +89,7 @@
 
 - 参照物：高保真原型 v11.1.0 已归档入仓库 `docs/prototype/`（`components.html` 原件 + `design-tokens.css` 权威令牌摘录 + `README.md` 说明），来源见该目录 README。
 - 机制：`pnpm test:visual`（`playwright.visual.config.ts`，用例 `e2e/visual/component-library.spec.ts`）；默认功能 E2E 通过 `testIgnore: ['**/visual/**']` 排除，互不影响。
-- 步骤：① `pnpm test:visual:update` 生成当前实现基线；② 用同一 1280×900 视口渲染原型 `docs/prototype/components.html` 并作为基线放入 `__screenshots__`；③ `pnpm test:visual`（严格 1:1 时 `maxDiffPixelRatio:0`）得到像素 diff。
+- 步骤：① `pnpm test:visual:update` 生成当前实现基线；② 渲染原型基线——注意 `docs/prototype/components.html` 未随附其 CSS 资源，需按 `docs/prototype/README.md`“使用注意”在完整原型目录渲染（或补齐资源后渲染），成品截图放入 `__screenshots__`；③ `pnpm test:visual`（严格 1:1 时 `maxDiffPixelRatio:0`）得到像素 diff。
 - **当前状态：参照物已具备，但尚不能签署 1:1 通过。** 原因不是缺文件，而是两套设计系统的系统性偏差：原型是 dark-first（`--bg-base #0A0C11`、accent `#5B9BFF`、primary `#6C5CE7`），现有 app 是 light + AntD + Tailwind(oklch)（`--primary oklch(0.205)` 近黑中性）。逐像素 diff 在“是否全局采用原型令牌”这一产品/设计决策落定前必然发散——把 app 整体改色会回归此前已按当前主题验收的画布/状态/选择页面，故未盲改。
 - 差距明细（按钮 7 态/5 尺寸/soft·ok·warn、输入 success 态、tag/callout/progress/skeleton 等）见 `docs/prototype/README.md` 与 `design-tokens.css`。功能与结构层面的验证见下。
 

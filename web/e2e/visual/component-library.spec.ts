@@ -5,9 +5,10 @@ import { expect, test } from "@playwright/test";
  *
  * 这是“机制”，不是“结论”：
  * - 首轮用 `pnpm test:visual -- --update-snapshots` 生成当前实现基线（防后续视觉回退）。
- * - 真·1:1：把高保真原型 `components.html` 用同一视口渲染后，替换 __screenshots__ 下对应基线，
- *   再跑 `pnpm test:visual`（严格模式建议把 maxDiffPixelRatio 设为 0）。
- * 仓库内当前没有 components.html 原型资源，因此 1:1 只能待原型补齐后校验。
+ * - 真·1:1：原型 v11.1.0 已归档 `docs/prototype/`，但其 HTML 未随附运行时 CSS 资源，
+ *   需在完整原型目录渲染（见 docs/prototype/README.md“使用注意”），把成品截图替换
+ *   __screenshots__ 下对应基线，再跑 `pnpm test:visual`（严格模式建议 maxDiffPixelRatio 设 0）。
+ *   在统一主题令牌之前，像素 diff 用于防自身回退；与原型的对齐在令牌层核对。
  */
 const SECTION_IDS = ["components-buttons", "components-forms", "components-dialog", "components-dropdown", "components-color-picker", "components-property-panel"];
 
