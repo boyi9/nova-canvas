@@ -1,6 +1,6 @@
 import type { InputHTMLAttributes, LabelHTMLAttributes, ReactElement, ReactNode, TextareaHTMLAttributes } from "react";
 import { cloneElement, useId, isValidElement } from "react";
-import { Label as LabelPrimitive, Switch as SwitchPrimitive } from "radix-ui";
+import { Label as LabelPrimitive, Slider as SliderPrimitive, Switch as SwitchPrimitive } from "radix-ui";
 
 import { cn } from "@/lib/utils";
 
@@ -79,7 +79,6 @@ export function UISwitch({ className, ...props }: UISwitchProps) {
 }
 
 export type UICheckboxProps = InputHTMLAttributes<HTMLInputElement>;
-
 export function UICheckbox({ className, ...props }: UICheckboxProps) {
     return (
         <input
@@ -88,6 +87,18 @@ export function UICheckbox({ className, ...props }: UICheckboxProps) {
             className={cn("size-4 cursor-pointer rounded border border-input bg-background text-primary accent-primary outline-none transition focus-visible:ring-3 focus-visible:ring-ring/30 disabled:cursor-not-allowed disabled:opacity-50", className)}
             {...props}
         />
+    );
+}
+
+/** 滑杆（原型 .slider：accent 填充 + r2 轨道 + 圆形滑块）。Radix Slider API：value/onValueChange 为数组。 */
+export function UISlider({ className, ...props }: React.ComponentProps<typeof SliderPrimitive.Root>) {
+    return (
+        <SliderPrimitive.Root data-slot="ui-slider" className={cn("relative flex w-full touch-none select-none items-center py-1", className)} {...props}>
+            <SliderPrimitive.Track className="relative h-1.5 w-full grow overflow-hidden rounded-full bg-[var(--nova-bg-panel-3)]">
+                <SliderPrimitive.Range className="absolute h-full bg-[var(--nova-accent)]" />
+            </SliderPrimitive.Track>
+            <SliderPrimitive.Thumb className="block size-4 shrink-0 rounded-full border-2 border-[var(--nova-accent)] bg-[var(--nova-text-1)] shadow-sm transition-colors outline-none focus-visible:ring-2 focus-visible:ring-[var(--nova-line-focus)]/50 disabled:pointer-events-none disabled:opacity-50" />
+        </SliderPrimitive.Root>
     );
 }
 

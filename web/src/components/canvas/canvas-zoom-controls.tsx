@@ -1,9 +1,10 @@
 import type { ReactNode } from "react";
 import { Compass, Focus, HelpCircle } from "lucide-react";
 import { useState } from "react";
-import { Button, Modal, Tooltip } from "antd";
+import { Button, Tooltip } from "antd";
 import { useTranslation } from "react-i18next";
 
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui";
 import { canvasThemes } from "@/lib/canvas-theme";
 import { useThemeStore } from "@/stores/use-theme-store";
 
@@ -64,22 +65,28 @@ export function CanvasZoomControls({ scale, onScaleChange, onReset, isMiniMapOpe
                         icon={<HelpCircle className="size-4" />}
                         onClick={() => setShortcutsOpen(true)}
                         aria-label={t("canvas.shortcuts")}
+                        data-testid="canvas-shortcuts-open"
                     />
                 </Tooltip>
             </div>
-            <Modal title={t("canvas.shortcuts")} open={shortcutsOpen} onCancel={() => setShortcutsOpen(false)} footer={null} centered>
-                <div className="space-y-3 border-t pt-4 text-sm" style={{ borderColor: theme.node.stroke }}>
-                    <Shortcut label={`Ctrl / Space + ${t("canvas.shortcut.drag")}`} value={t("canvas.shortcut.toggleTool")} />
-                    <Shortcut label={t("canvas.shortcut.wheel")} value={t("canvas.shortcut.zoom")} />
-                    <Shortcut label={t("canvas.shortcut.drag")} value={t("canvas.shortcut.boxSelect")} />
-                    <Shortcut label={`Shift / Cmd + ${t("canvas.shortcut.click")}`} value={t("canvas.shortcut.addSelection")} />
-                    <Shortcut label="Ctrl / Cmd + C / V" value={t("canvas.shortcut.copyPasteNodes")} />
-                    <Shortcut label="Delete / Backspace" value={t("canvas.shortcut.delete")} />
-                    <Shortcut label="Ctrl / Cmd + G" value={t("canvas.shortcut.group")} />
-                    <Shortcut label="Ctrl / Cmd + Shift + G" value={t("canvas.shortcut.ungroup")} />
-                    <Shortcut label="Ctrl / Cmd + [ / ]" value={t("canvas.shortcut.layerOrder")} />
-                </div>
-            </Modal>
+            <Dialog open={shortcutsOpen} onOpenChange={(next) => !next && setShortcutsOpen(false)}>
+                <DialogContent aria-describedby={undefined}>
+                    <DialogHeader>
+                        <DialogTitle>{t("canvas.shortcuts")}</DialogTitle>
+                    </DialogHeader>
+                    <div className="space-y-3 border-t pt-4 text-sm" style={{ borderColor: theme.node.stroke }}>
+                        <Shortcut label={`Ctrl / Space + ${t("canvas.shortcut.drag")}`} value={t("canvas.shortcut.toggleTool")} />
+                        <Shortcut label={t("canvas.shortcut.wheel")} value={t("canvas.shortcut.zoom")} />
+                        <Shortcut label={t("canvas.shortcut.drag")} value={t("canvas.shortcut.boxSelect")} />
+                        <Shortcut label={`Shift / Cmd + ${t("canvas.shortcut.click")}`} value={t("canvas.shortcut.addSelection")} />
+                        <Shortcut label="Ctrl / Cmd + C / V" value={t("canvas.shortcut.copyPasteNodes")} />
+                        <Shortcut label="Delete / Backspace" value={t("canvas.shortcut.delete")} />
+                        <Shortcut label="Ctrl / Cmd + G" value={t("canvas.shortcut.group")} />
+                        <Shortcut label="Ctrl / Cmd + Shift + G" value={t("canvas.shortcut.ungroup")} />
+                        <Shortcut label="Ctrl / Cmd + [ / ]" value={t("canvas.shortcut.layerOrder")} />
+                    </div>
+                </DialogContent>
+            </Dialog>
         </div>
     );
 }

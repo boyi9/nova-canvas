@@ -697,6 +697,7 @@ export default {
             hint: "Changes apply immediately",
             value: "Current value",
             success: "Valid",
+            slider: "Slider",
         },
         dialog: { title: "Dialog", open: "Open dialog", dialogTitle: "Confirm component settings", dialogDescription: "The dialog shell, title, content, and footer all use the shared component library.", confirm: "Confirm", cancel: "Cancel", result: "Confirmations" },
         dropdown: { title: "Dropdown menu", open: "More actions", duplicate: "Duplicate", export: "Export settings", delete: "Delete component", selected: "Last action" },

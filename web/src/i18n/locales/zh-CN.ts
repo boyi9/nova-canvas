@@ -698,6 +698,7 @@ export default {
             hint: "切换后立即生效",
             value: "当前值",
             success: "校验通过",
+            slider: "滑杆",
         },
         dialog: { title: "弹窗", open: "打开弹窗", dialogTitle: "确认组件配置", dialogDescription: "这里的弹窗壳、标题、内容和底部操作都来自通用组件库。", confirm: "确认", cancel: "取消", result: "弹窗确认次数" },
         dropdown: { title: "下拉菜单", open: "更多操作", duplicate: "创建副本", export: "导出配置", delete: "删除组件", selected: "最近操作" },

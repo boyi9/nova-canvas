@@ -25,6 +25,7 @@ import {
     UILabel,
     UIProgress,
     UISkeleton,
+    UISlider,
     UISwitch,
     UITag,
     UIButton,
@@ -228,5 +229,12 @@ describe("feedback primitives (prototype §4-5)", () => {
         const input = screen.getByRole("textbox") as HTMLInputElement;
         expect(input.className).toContain("--nova-ok");
         expect(input).not.toHaveAttribute("aria-invalid");
+    });
+
+    it("slider exposes range semantics with number values", () => {
+        render(<UISlider value={[40]} min={0} max={100} onValueChange={() => undefined} />);
+        const slider = screen.getByRole("slider");
+        expect(slider).toHaveAttribute("aria-valuenow", "40");
+        expect(slider).toHaveAttribute("aria-valuemax", "100");
     });
 });

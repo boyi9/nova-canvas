@@ -1,9 +1,10 @@
 import { useCallback, useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
 import { createPortal } from "react-dom";
-import { Button, Input, Modal, Slider, Tooltip } from "antd";
+import { Button, Tooltip } from "antd";
 import { Brush, Eraser, Redo2, RotateCcw, Undo2, WandSparkles, X, ZoomIn, ZoomOut } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
+import { Dialog, DialogContent, DialogTitle, UIButton, UISlider, UITextarea } from "@/components/ui";
 import { readImageMeta } from "@/lib/image-utils";
 import { useImageEditorViewport } from "@/components/canvas/use-image-editor-viewport";
 
@@ -210,128 +211,130 @@ export function CanvasNodeMaskEditDialog({ dataUrl, open, onClose, onConfirm }: 
     };
 
     return (
-        <Modal title={null} open={open && Boolean(dataUrl)} onCancel={onClose} footer={null} width={980} centered destroyOnHidden transitionName="" maskTransitionName="">
-            <div className="grid gap-5 lg:grid-cols-[minmax(360px,1fr)_320px]" data-canvas-no-zoom>
-                <div
-                    ref={viewport.viewportRef}
-                    {...viewport.panHandlers}
-                    className={`relative h-[min(68vh,720px)] min-h-[360px] rounded-xl border border-black/10 bg-transparent dark:border-white/10 ${viewport.scrollClassName} ${viewport.isPanning ? "cursor-grabbing" : viewport.spacePressed ? "cursor-grab" : ""}`}
-                >
-                    <div className="relative" style={viewport.contentStyle}>
-                        <div ref={viewport.stageRef} className="absolute isolate overflow-hidden rounded-lg bg-transparent select-none [backface-visibility:hidden] [contain:layout_paint] [transform:translateZ(0)]" style={viewport.stageStyle}>
-                            {image ? (
-                                <>
-                                    <canvas ref={maskCanvasRef} width={image.width} height={image.height} className="hidden" />
-                                    <div className="absolute left-0 top-0 [backface-visibility:hidden]" style={viewport.mediaStyle}>
-                                        <img src={dataUrl} alt="" className="absolute inset-0 block h-full w-full bg-transparent object-contain" draggable={false} />
-                                        <canvas
-                                            ref={previewCanvasRef}
-                                            width={image.width}
-                                            height={image.height}
-                                            className="absolute inset-0 h-full w-full cursor-none touch-none"
-                                            onPointerDown={startDraw}
-                                            onPointerMove={moveDraw}
-                                            onPointerUp={stopDraw}
-                                            onPointerCancel={stopDraw}
-                                            onPointerEnter={(event) => updateBrushPreview(event)}
-                                            onPointerLeave={() => {
-                                                if (!drawingRef.current.active && !brushAdjustRef.current?.active) setBrushPreview(null);
-                                            }}
-                                            onContextMenu={(event) => event.preventDefault()}
-                                        />
-                                    </div>
-                                </>
-                            ) : null}
+        <Dialog open={open && Boolean(dataUrl)} onOpenChange={(next) => !next && onClose()}>
+            <DialogContent className="max-w-[980px]" aria-describedby={undefined}>
+                <div className="grid gap-5 lg:grid-cols-[minmax(360px,1fr)_320px]" data-canvas-no-zoom>
+                    <div
+                        ref={viewport.viewportRef}
+                        {...viewport.panHandlers}
+                        className={`relative h-[min(68vh,720px)] min-h-[360px] rounded-xl border border-black/10 bg-transparent dark:border-white/10 ${viewport.scrollClassName} ${viewport.isPanning ? "cursor-grabbing" : viewport.spacePressed ? "cursor-grab" : ""}`}
+                    >
+                        <div className="relative" style={viewport.contentStyle}>
+                            <div ref={viewport.stageRef} className="absolute isolate overflow-hidden rounded-lg bg-transparent select-none [backface-visibility:hidden] [contain:layout_paint] [transform:translateZ(0)]" style={viewport.stageStyle}>
+                                {image ? (
+                                    <>
+                                        <canvas ref={maskCanvasRef} width={image.width} height={image.height} className="hidden" />
+                                        <div className="absolute left-0 top-0 [backface-visibility:hidden]" style={viewport.mediaStyle}>
+                                            <img src={dataUrl} alt="" className="absolute inset-0 block h-full w-full bg-transparent object-contain" draggable={false} />
+                                            <canvas
+                                                ref={previewCanvasRef}
+                                                width={image.width}
+                                                height={image.height}
+                                                className="absolute inset-0 h-full w-full cursor-none touch-none"
+                                                onPointerDown={startDraw}
+                                                onPointerMove={moveDraw}
+                                                onPointerUp={stopDraw}
+                                                onPointerCancel={stopDraw}
+                                                onPointerEnter={(event) => updateBrushPreview(event)}
+                                                onPointerLeave={() => {
+                                                    if (!drawingRef.current.active && !brushAdjustRef.current?.active) setBrushPreview(null);
+                                                }}
+                                                onContextMenu={(event) => event.preventDefault()}
+                                            />
+                                        </div>
+                                    </>
+                                ) : null}
+                            </div>
+                        </div>
+                    </div>
+                    {brushPreview
+                        ? createPortal(
+                              <div
+                                  className={`pointer-events-none fixed z-[1100] rounded-full border-2 ${brushPreview.adjusting ? "border-[#fbbf24] bg-black/10" : "border-white/90 bg-black/5"} shadow-[0_0_0_1px_rgba(0,0,0,.8)]`}
+                                  style={{ left: brushPreview.x, top: brushPreview.y, width: Math.max(4, brushPreview.size * viewport.imageScale), aspectRatio: 1, transform: "translate(-50%, -50%)" }}
+                              >
+                                  {brushPreview.adjusting ? <span className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 rounded bg-black/75 px-1.5 py-0.5 text-xs font-semibold text-white">{brushSize}px</span> : null}
+                              </div>,
+                              document.body,
+                          )
+                        : null}
+
+                    <div className="flex min-h-[360px] flex-col gap-5">
+                        <div>
+                            <DialogTitle className="text-xl font-semibold">{t("canvas.editors.maskTitle")}</DialogTitle>
+                            <div className="mt-2 text-sm opacity-60">{image ? `${image.width} x ${image.height}px` : t("canvas.editors.loading")}</div>
+                            <div className="mt-2 text-xs leading-5 opacity-55">{t("canvas.editors.maskHint")}</div>
+                        </div>
+
+                        <div className="grid grid-cols-2 gap-2">
+                            <UIButton variant={mode === "paint" ? "primary" : "soft"} leadingIcon={<Brush className="size-4" />} onClick={() => setMode("paint")}>
+                                {t("canvas.editors.brush")}
+                            </UIButton>
+                            <UIButton variant={mode === "erase" ? "primary" : "soft"} leadingIcon={<Eraser className="size-4" />} onClick={() => setMode("erase")}>
+                                {t("canvas.editors.erase")}
+                            </UIButton>
+                        </div>
+
+                        <div className="flex items-center justify-between rounded-lg border border-black/10 px-2 py-1 dark:border-white/10">
+                            <Tooltip title={t("canvas.editors.undoMaskTitle")}>
+                                <Button type="text" icon={<Undo2 className="size-4" />} disabled={!historySize} aria-label={t("canvas.editors.undoMask")} onClick={undoMask} />
+                            </Tooltip>
+                            <Tooltip title={t("canvas.editors.redoMaskTitle")}>
+                                <Button type="text" icon={<Redo2 className="size-4" />} disabled={!redoSize} aria-label={t("canvas.editors.redoMask")} onClick={redoMask} />
+                            </Tooltip>
+                            <div className="flex items-center gap-1">
+                                <Tooltip title={t("canvas.editors.zoomOut")}>
+                                    <Button type="text" icon={<ZoomOut className="size-4" />} disabled={!viewport.canZoomOut} aria-label={t("canvas.editors.zoomOut")} onClick={viewport.zoomOut} />
+                                </Tooltip>
+                                <button type="button" className="min-w-14 text-center text-xs font-semibold tabular-nums opacity-70" onClick={viewport.resetZoom}>
+                                    {Math.round(viewport.zoom * 100)}%
+                                </button>
+                                <Tooltip title={t("canvas.editors.zoomIn")}>
+                                    <Button type="text" icon={<ZoomIn className="size-4" />} disabled={!viewport.canZoomIn} aria-label={t("canvas.editors.zoomIn")} onClick={viewport.zoomIn} />
+                                </Tooltip>
+                            </div>
+                        </div>
+
+                        <div className="space-y-2">
+                            <div className="flex items-center justify-between text-sm">
+                                <span className="font-medium opacity-75">{t("canvas.editors.brushSize")}</span>
+                                <span className="font-semibold">{brushSize}px</span>
+                            </div>
+                            <UISlider min={8} max={160} step={2} value={[brushSize]} onValueChange={([next]) => setBrushSize(next ?? 8)} />
+                        </div>
+
+                        <div className="space-y-2">
+                            <div className="text-sm font-medium opacity-75">{t("canvas.editors.editInstructions")}</div>
+                            <UITextarea
+                                rows={6}
+                                value={prompt}
+                                invalid={Boolean(error && !prompt.trim())}
+                                placeholder={t("canvas.editors.maskPlaceholder")}
+                                onChange={(event) => {
+                                    setPrompt(event.target.value);
+                                    setError("");
+                                }}
+                            />
+                            {error ? <div className="text-xs font-medium text-destructive">{error}</div> : null}
+                        </div>
+
+                        <div className="mt-auto flex items-center justify-between gap-2">
+                            <UIButton variant="soft" leadingIcon={<RotateCcw className="size-4" />} onClick={resetMask}>
+                                {t("canvas.editors.reset")}
+                            </UIButton>
+                            <div className="flex items-center gap-2">
+                                <UIButton variant="soft" leadingIcon={<X className="size-4" />} onClick={onClose}>
+                                    {t("canvas.editors.cancel")}
+                                </UIButton>
+                                <UIButton leadingIcon={<WandSparkles className="size-4" />} onClick={submit}>
+                                    {t("canvas.editors.aiEdit")}
+                                </UIButton>
+                            </div>
                         </div>
                     </div>
                 </div>
-                {brushPreview
-                    ? createPortal(
-                          <div
-                              className={`pointer-events-none fixed z-[1100] rounded-full border-2 ${brushPreview.adjusting ? "border-[#fbbf24] bg-black/10" : "border-white/90 bg-black/5"} shadow-[0_0_0_1px_rgba(0,0,0,.8)]`}
-                              style={{ left: brushPreview.x, top: brushPreview.y, width: Math.max(4, brushPreview.size * viewport.imageScale), aspectRatio: 1, transform: "translate(-50%, -50%)" }}
-                          >
-                              {brushPreview.adjusting ? <span className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 rounded bg-black/75 px-1.5 py-0.5 text-xs font-semibold text-white">{brushSize}px</span> : null}
-                          </div>,
-                          document.body,
-                      )
-                    : null}
-
-                <div className="flex min-h-[360px] flex-col gap-5">
-                    <div>
-                        <h2 className="text-xl font-semibold">{t("canvas.editors.maskTitle")}</h2>
-                        <div className="mt-2 text-sm opacity-60">{image ? `${image.width} x ${image.height}px` : t("canvas.editors.loading")}</div>
-                        <div className="mt-2 text-xs leading-5 opacity-55">{t("canvas.editors.maskHint")}</div>
-                    </div>
-
-                    <div className="grid grid-cols-2 gap-2">
-                        <Button type={mode === "paint" ? "primary" : "default"} icon={<Brush className="size-4" />} onClick={() => setMode("paint")}>
-                            {t("canvas.editors.brush")}
-                        </Button>
-                        <Button type={mode === "erase" ? "primary" : "default"} icon={<Eraser className="size-4" />} onClick={() => setMode("erase")}>
-                            {t("canvas.editors.erase")}
-                        </Button>
-                    </div>
-
-                    <div className="flex items-center justify-between rounded-lg border border-black/10 px-2 py-1 dark:border-white/10">
-                        <Tooltip title={t("canvas.editors.undoMaskTitle")}>
-                            <Button type="text" icon={<Undo2 className="size-4" />} disabled={!historySize} aria-label={t("canvas.editors.undoMask")} onClick={undoMask} />
-                        </Tooltip>
-                        <Tooltip title={t("canvas.editors.redoMaskTitle")}>
-                            <Button type="text" icon={<Redo2 className="size-4" />} disabled={!redoSize} aria-label={t("canvas.editors.redoMask")} onClick={redoMask} />
-                        </Tooltip>
-                        <div className="flex items-center gap-1">
-                            <Tooltip title={t("canvas.editors.zoomOut")}>
-                                <Button type="text" icon={<ZoomOut className="size-4" />} disabled={!viewport.canZoomOut} aria-label={t("canvas.editors.zoomOut")} onClick={viewport.zoomOut} />
-                            </Tooltip>
-                            <button type="button" className="min-w-14 text-center text-xs font-semibold tabular-nums opacity-70" onClick={viewport.resetZoom}>
-                                {Math.round(viewport.zoom * 100)}%
-                            </button>
-                            <Tooltip title={t("canvas.editors.zoomIn")}>
-                                <Button type="text" icon={<ZoomIn className="size-4" />} disabled={!viewport.canZoomIn} aria-label={t("canvas.editors.zoomIn")} onClick={viewport.zoomIn} />
-                            </Tooltip>
-                        </div>
-                    </div>
-
-                    <div className="space-y-2">
-                        <div className="flex items-center justify-between text-sm">
-                            <span className="font-medium opacity-75">{t("canvas.editors.brushSize")}</span>
-                            <span className="font-semibold">{brushSize}px</span>
-                        </div>
-                        <Slider min={8} max={160} step={2} value={brushSize} onChange={setBrushSize} />
-                    </div>
-
-                    <div className="space-y-2">
-                        <div className="text-sm font-medium opacity-75">{t("canvas.editors.editInstructions")}</div>
-                        <Input.TextArea
-                            rows={6}
-                            value={prompt}
-                            status={error && !prompt.trim() ? "error" : undefined}
-                            placeholder={t("canvas.editors.maskPlaceholder")}
-                            onChange={(event) => {
-                                setPrompt(event.target.value);
-                                setError("");
-                            }}
-                        />
-                        {error ? <div className="text-xs font-medium text-[#ef4444]">{error}</div> : null}
-                    </div>
-
-                    <div className="mt-auto flex items-center justify-between gap-2">
-                        <Button icon={<RotateCcw className="size-4" />} onClick={resetMask}>
-                            {t("canvas.editors.reset")}
-                        </Button>
-                        <div className="flex items-center gap-2">
-                            <Button icon={<X className="size-4" />} onClick={onClose}>
-                                {t("canvas.editors.cancel")}
-                            </Button>
-                            <Button type="primary" icon={<WandSparkles className="size-4" />} onClick={submit}>
-                                {t("canvas.editors.aiEdit")}
-                            </Button>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </Modal>
+            </DialogContent>
+        </Dialog>
     );
 }
 

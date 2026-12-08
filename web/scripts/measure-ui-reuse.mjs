@@ -38,7 +38,7 @@ function walk(dir, out = []) {
 const CATEGORIES = {
     buttons: { shared: ["UIButton"], legacy: ["Button"], raw: ["button"] },
     forms: {
-        shared: ["UIInput", "UITextarea", "UISwitch", "UICheckbox", "UILabel", "FormField", "Select", "SelectTrigger", "SelectContent", "SelectItem"],
+        shared: ["UIInput", "UITextarea", "UISwitch", "UICheckbox", "UILabel", "UISlider", "FormField", "Select", "SelectTrigger", "SelectContent", "SelectItem"],
         legacy: ["Input", "Input.TextArea", "TextArea", "Switch", "Checkbox", "Slider", "Select"],
         raw: ["input", "textarea", "select"],
     },

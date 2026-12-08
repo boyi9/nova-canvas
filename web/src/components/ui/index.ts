@@ -1,7 +1,7 @@
 export { AiBadge, AiBadgeGroup, type AiCapabilityLevel, type AiBadgeProps } from "./AiBadge";
 export { TaskStatus, TaskStatusList, type TaskStatusType, type TaskStatusProps } from "./TaskStatus";
 export { UIButton, buttonVariants, type UIButtonProps } from "./button";
-export { FormField, FormMessage, UICheckbox, UIInput, UILabel, UISwitch, UITextarea, type FormFieldProps, type UICheckboxProps, type UIInputProps, type UILabelProps, type UISwitchProps, type UITextareaProps } from "./form";
+export { FormField, FormMessage, UICheckbox, UIInput, UILabel, UISlider, UISwitch, UITextarea, type FormFieldProps, type UICheckboxProps, type UIInputProps, type UILabelProps, type UISwitchProps, type UITextareaProps } from "./form";
 export { Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "./dialog";
 export { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "./dropdown-menu";
 export { UIColorPicker, type UIColorPickerProps } from "./color-picker";

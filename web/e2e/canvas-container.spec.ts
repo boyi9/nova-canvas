@@ -325,3 +325,14 @@ test("minimap can be toggled on the canvas", async ({ page }) => {
     await page.getByTestId("canvas-toggle-minimap").click();
     await expect(page.getByTestId("canvas-minimap")).toBeVisible();
 });
+
+test("shortcuts dialog opens, renders and closes with Escape (shared Dialog on canvas)", async ({ page }) => {
+    await openNewCanvas(page);
+    await page.getByTestId("canvas-shortcuts-open").click();
+    const dialog = page.getByRole("dialog");
+    await expect(dialog).toBeVisible();
+    await expect(dialog).toContainText("Delete / Backspace");
+    // 遮罩点击关闭（对齐 antd maskClosable 行为）
+    await page.keyboard.press("Escape");
+    await expect(dialog).toHaveCount(0);
+});

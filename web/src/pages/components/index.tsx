@@ -38,6 +38,7 @@ import {
     UIProgress,
     UISkeleton,
     UISwitch,
+    UISlider,
     UITag,
     UITextarea,
 } from "@/components/ui";
@@ -55,6 +56,7 @@ export default function ComponentsPage() {
     const [size, setSize] = useState("medium");
     const [radius, setRadius] = useState("12");
     const [visible, setVisible] = useState(true);
+    const [volume, setVolume] = useState(40);
     const emailError = email.trim() ? (email.includes("@") ? undefined : t("componentLibrary.forms.error")) : t("componentLibrary.forms.error");
 
     return (
@@ -121,6 +123,9 @@ export default function ComponentsPage() {
                             </FormField>
                             <FormField label={t("componentLibrary.forms.subscribed")}>
                                 <UICheckbox checked={subscribed} onChange={(event) => setSubscribed(event.target.checked)} />
+                            </FormField>
+                            <FormField label={t("componentLibrary.forms.slider")} hint={`${volume}%`}>
+                                <UISlider value={[volume]} onValueChange={([next]) => setVolume(next ?? 0)} />
                             </FormField>
                         </PropertyGrid>
                     </section>
