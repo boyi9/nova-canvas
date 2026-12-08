@@ -1,6 +1,7 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 @import "./tokens.css";
+@import "./prototype-tokens.css";
 @source "../../../node_modules/streamdown/dist/*.js";
 
 @custom-variant dark (&:is(.dark *));
@@ -58,72 +59,40 @@
 }
 
 :root {
-    --radius: 0.625rem;
-    --border: oklch(0.922 0 0);
-    --ring: oklch(0.708 0 0);
-    --background: oklch(1 0 0);
-    --foreground: oklch(0.145 0 0);
-    --card: oklch(1 0 0);
-    --card-foreground: oklch(0.145 0 0);
-    --popover: oklch(1 0 0);
-    --popover-foreground: oklch(0.145 0 0);
-    --primary: oklch(0.205 0 0);
-    --primary-foreground: oklch(0.985 0 0);
-    --secondary: oklch(0.97 0 0);
-    --secondary-foreground: oklch(0.205 0 0);
-    --muted: oklch(0.97 0 0);
-    --muted-foreground: oklch(0.556 0 0);
-    --accent: oklch(0.97 0 0);
-    --accent-foreground: oklch(0.205 0 0);
-    --destructive: oklch(0.577 0.245 27.325);
-    --input: oklch(0.922 0 0);
-    --chart-1: oklch(0.87 0 0);
-    --chart-2: oklch(0.556 0 0);
-    --chart-3: oklch(0.439 0 0);
-    --chart-4: oklch(0.371 0 0);
-    --chart-5: oklch(0.269 0 0);
-    --sidebar: oklch(0.985 0 0);
-    --sidebar-foreground: oklch(0.145 0 0);
-    --sidebar-primary: oklch(0.205 0 0);
-    --sidebar-primary-foreground: oklch(0.985 0 0);
-    --sidebar-accent: oklch(0.97 0 0);
-    --sidebar-accent-foreground: oklch(0.205 0 0);
-    --sidebar-border: oklch(0.922 0 0);
-    --sidebar-ring: oklch(0.708 0 0);
-}
-
-.dark {
-    --background: oklch(0.145 0 0);
-    --foreground: oklch(0.985 0 0);
-    --border: oklch(1 0 0 / 10%);
-    --ring: oklch(0.556 0 0);
-    --card: oklch(0.205 0 0);
-    --card-foreground: oklch(0.985 0 0);
-    --popover: oklch(0.205 0 0);
-    --popover-foreground: oklch(0.985 0 0);
-    --primary: oklch(0.922 0 0);
-    --primary-foreground: oklch(0.205 0 0);
-    --secondary: oklch(0.269 0 0);
-    --secondary-foreground: oklch(0.985 0 0);
-    --muted: oklch(0.269 0 0);
-    --muted-foreground: oklch(0.708 0 0);
-    --accent: oklch(0.269 0 0);
-    --accent-foreground: oklch(0.985 0 0);
-    --destructive: oklch(0.704 0.191 22.216);
-    --input: oklch(1 0 0 / 15%);
-    --chart-1: oklch(0.87 0 0);
-    --chart-2: oklch(0.556 0 0);
-    --chart-3: oklch(0.439 0 0);
-    --chart-4: oklch(0.371 0 0);
-    --chart-5: oklch(0.269 0 0);
-    --sidebar: oklch(0.205 0 0);
-    --sidebar-foreground: oklch(0.985 0 0);
-    --sidebar-primary: oklch(0.488 0.243 264.376);
-    --sidebar-primary-foreground: oklch(0.985 0 0);
-    --sidebar-accent: oklch(0.269 0 0);
-    --sidebar-accent-foreground: oklch(0.985 0 0);
-    --sidebar-border: oklch(1 0 0 / 10%);
-    --sidebar-ring: oklch(0.556 0 0);
+    /* 语义变量 → 原型 v12.0.2 令牌（见 styles/prototype-tokens.css）。
+       映射在 :root 声明一次即可：--nova-* 自身按 .dark 切换，var() 间接层会随之重解析。 */
+    --radius: 0.625rem; /* = 原型 --r3 卡片圆角 10px */
+    --border: var(--nova-line);
+    --ring: var(--nova-line-focus);
+    --background: var(--nova-bg-base);
+    --foreground: var(--nova-text-1);
+    --card: var(--nova-bg-panel-2);
+    --card-foreground: var(--nova-text-1);
+    --popover: var(--nova-bg-elev);
+    --popover-foreground: var(--nova-text-1);
+    --primary: var(--nova-primary); /* 原型渲染态：.btn-primary 被后段规则覆盖为 --primary（品牌紫） */
+    --primary-foreground: #ffffff; /* 覆盖规则 color:#fff（非 text-on-accent） */
+    --secondary: var(--nova-bg-panel-3);
+    --secondary-foreground: var(--nova-text-1);
+    --muted: var(--nova-bg-panel-3);
+    --muted-foreground: var(--nova-text-2);
+    --accent: var(--nova-bg-hover); /* shadcn 的 accent 是弱背景态，对应原型 bg-hover */
+    --accent-foreground: var(--nova-text-1);
+    --destructive: var(--nova-danger);
+    --input: var(--nova-line);
+    --chart-1: var(--nova-accent);
+    --chart-2: var(--nova-ok);
+    --chart-3: var(--nova-warn);
+    --chart-4: var(--nova-purple);
+    --chart-5: var(--nova-info);
+    --sidebar: var(--nova-bg-panel);
+    --sidebar-foreground: var(--nova-text-1);
+    --sidebar-primary: var(--nova-primary);
+    --sidebar-primary-foreground: #ffffff;
+    --sidebar-accent: var(--nova-bg-hover);
+    --sidebar-accent-foreground: var(--nova-text-1);
+    --sidebar-border: var(--nova-line);
+    --sidebar-ring: var(--nova-line-focus);
 }
 
 @layer base {

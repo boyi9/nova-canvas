@@ -1,0 +1,168 @@
+/* Nova Canvas 原型 v12.0.2 设计令牌（docs/prototype/design-tokens.css 的运行时映射）。
+   前缀 --nova-* 避免与 shadcn 语义变量冲突：
+   :root（app 浅色）← 原型 html[data-theme=light]；.dark（app 深色）← 原型 :root 默认（dark-first）。 */
+
+:root {
+    /* 底色 —— 原型 light */
+    --nova-bg-base: #f2f5f9;
+    --nova-bg-panel: #ffffff;
+    --nova-bg-panel-2: #ffffff;
+    --nova-bg-panel-3: #eef2f8;
+    --nova-bg-elev: #ffffff;
+    --nova-bg-hover: #e8eef7;
+    --nova-bg-active: #dae3f2;
+    --nova-bg-disabled: #f1f3f6;
+    --nova-bg-mask: rgba(18, 26, 43, 0.42);
+
+    /* 边框 */
+    --nova-line: #e0e6f0;
+    --nova-line-soft: #edf1f7;
+    --nova-line-strong: #c6d0e0;
+    --nova-line-focus: #2e6fd6;
+    --nova-line-error: #d92d20;
+
+    /* 文字 */
+    --nova-text-1: #111c33;
+    --nova-text-2: #475467;
+    --nova-text-3: #667085;
+    --nova-text-disabled: #98a2b3;
+    --nova-text-inverse: #ffffff;
+    --nova-text-on-accent: #ffffff;
+
+    /* 主色（蓝，按钮主色 = accent） */
+    --nova-accent: #2e6fd6;
+    --nova-accent-hi: #4c8bf5;
+    --nova-accent-lo: #1f55ac;
+    --nova-accent-dim: #dce7fa;
+    --nova-accent-glow: 0 0 0 3px rgba(46, 111, 214, 0.18);
+
+    /* 语义色 */
+    --nova-ok: #079455;
+    --nova-ok-dim: #d1fadf;
+    --nova-warn: #b54708;
+    --nova-warn-dim: #fef0c7;
+    --nova-danger: #d92d20;
+    --nova-danger-dim: #fee4e2;
+    --nova-info: #0e7090;
+    --nova-info-dim: #cff9fe;
+    --nova-purple: #6938ef;
+    --nova-purple-dim: #ece9fe;
+
+    /* 品牌紫（--primary 在原型中为紫色标识色） */
+    --nova-primary: #6938ef;
+    --nova-primary-hover: #7d5cf5;
+
+    /* 阴影 */
+    --nova-sh-card: 0 1px 2px rgba(23, 35, 60, 0.06), 0 0 0 1px rgba(23, 35, 60, 0.04);
+    --nova-sh-pop: 0 6px 18px rgba(23, 35, 60, 0.12), 0 0 0 1px rgba(23, 35, 60, 0.05);
+    --nova-sh-drawer: 0 -8px 30px rgba(23, 35, 60, 0.16), 0 0 0 1px rgba(23, 35, 60, 0.05);
+    --nova-sh-modal: 0 24px 60px rgba(23, 35, 60, 0.22), 0 0 0 1px rgba(23, 35, 60, 0.06);
+    --nova-sh-glow: 0 0 0 2px var(--nova-accent-dim), 0 4px 18px rgba(46, 111, 214, 0.2);
+    --nova-sh-focus: 0 0 0 2px #fff, 0 0 0 4px var(--nova-accent);
+}
+
+.dark {
+    /* 底色 —— 原型 dark（默认主题） */
+    --nova-bg-base: #0a0c11;
+    --nova-bg-panel: #121620;
+    --nova-bg-panel-2: #171c27;
+    --nova-bg-panel-3: #1e2533;
+    --nova-bg-elev: #232b3a;
+    --nova-bg-hover: #262f40;
+    --nova-bg-active: #2d374c;
+    --nova-bg-disabled: #14181f;
+    --nova-bg-mask: rgba(6, 8, 12, 0.68);
+
+    /* 边框 */
+    --nova-line: #262f3f;
+    --nova-line-soft: #1a202b;
+    --nova-line-strong: #3a4863;
+    --nova-line-focus: #5b9bff;
+    --nova-line-error: #ff6b6b;
+
+    /* 文字 */
+    --nova-text-1: #eef2fa;
+    --nova-text-2: #b4bdd1;
+    --nova-text-3: #8a96ae;
+    --nova-text-disabled: #556178;
+    --nova-text-inverse: #0a0c11;
+    --nova-text-on-accent: #0b1220;
+
+    /* 主色 */
+    --nova-accent: #5b9bff;
+    --nova-accent-hi: #79aeff;
+    --nova-accent-lo: #3f78dd;
+    --nova-accent-dim: #1e3a6a;
+    --nova-accent-glow: 0 0 0 3px rgba(91, 155, 255, 0.25);
+
+    /* 语义色 */
+    --nova-ok: #4ade80;
+    --nova-ok-dim: #103d24;
+    --nova-warn: #fbbf24;
+    --nova-warn-dim: #3d2d08;
+    --nova-danger: #ff6b6b;
+    --nova-danger-dim: #3d1416;
+    --nova-info: #5cc9e6;
+    --nova-info-dim: #0f323d;
+    --nova-purple: #b084ff;
+    --nova-purple-dim: #2a1a4d;
+
+    /* 品牌紫 */
+    --nova-primary: #6c5ce7;
+    --nova-primary-hover: #7d6df0;
+
+    /* 阴影 */
+    --nova-sh-card: 0 1px 2px rgba(0, 0, 0, 0.45), 0 0 0 1px rgba(255, 255, 255, 0.02);
+    --nova-sh-pop: 0 6px 16px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(255, 255, 255, 0.04);
+    --nova-sh-drawer: 0 -8px 32px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(255, 255, 255, 0.05);
+    --nova-sh-modal: 0 24px 60px rgba(0, 0, 0, 0.65), 0 0 0 1px rgba(255, 255, 255, 0.06);
+    --nova-sh-glow: 0 0 0 2px var(--nova-accent-dim), 0 4px 20px rgba(91, 155, 255, 0.28);
+    --nova-sh-focus: 0 0 0 2px var(--nova-bg-panel), 0 0 0 4px var(--nova-accent);
+}
+
+/* 非颜色令牌：两主题一致（8pt 栅格 / 圆角 / 字号 / 动效） */
+:root {
+    /* 间距（严格 8pt 栅格） */
+    --nova-s1: 4px;
+    --nova-s2: 8px;
+    --nova-s3: 12px;
+    --nova-s4: 16px;
+    --nova-s5: 20px;
+    --nova-s6: 24px;
+    --nova-s7: 32px;
+    --nova-s8: 40px;
+    --nova-s9: 56px;
+
+    /* 圆角：r1 标签徽章 / r2 按钮输入 / r3 卡片 / r4 模态 */
+    --nova-r1: 4px;
+    --nova-r2: 6px;
+    --nova-r3: 10px;
+    --nova-r4: 14px;
+    --nova-r-pill: 999px;
+
+    /* 字号（rem，基准 16px） */
+    --nova-f1: 0.6875rem; /* 11 */
+    --nova-f2: 0.75rem; /* 12 */
+    --nova-f3: 0.8125rem; /* 13 */
+    --nova-f4: 0.875rem; /* 14 */
+    --nova-f5: 1rem; /* 16 */
+    --nova-f6: 1.25rem; /* 20 */
+    --nova-f7: 1.5rem; /* 24 */
+    --nova-f8: 1.875rem; /* 30 */
+
+    /* 动效 */
+    --nova-dur-fast: 0.12s;
+    --nova-dur-base: 0.2s;
+    --nova-dur-slow: 0.32s;
+    --nova-ease-out: cubic-bezier(0.22, 0.61, 0.36, 1);
+    --nova-ease-in: cubic-bezier(0.55, 0.06, 0.68, 0.19);
+    --nova-ease-inout: cubic-bezier(0.65, 0.05, 0.36, 1);
+    --nova-ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+
+    /* 层级 */
+    --nova-z-nav: 30;
+    --nova-z-popover: 50;
+    --nova-z-drawer: 70;
+    --nova-z-modal: 90;
+    --nova-z-toast: 110;
+}

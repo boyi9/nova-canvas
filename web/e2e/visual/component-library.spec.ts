@@ -5,12 +5,13 @@ import { expect, test } from "@playwright/test";
  *
  * 这是“机制”，不是“结论”：
  * - 首轮用 `pnpm test:visual -- --update-snapshots` 生成当前实现基线（防后续视觉回退）。
- * - 真·1:1：原型 v11.1.0 已归档 `docs/prototype/`，但其 HTML 未随附运行时 CSS 资源，
- *   需在完整原型目录渲染（见 docs/prototype/README.md“使用注意”），把成品截图替换
+ * - 真·1:1：原型 v12.0.2 已归档 `docs/prototype/`（含其链接的 assets CSS，可直接 file:// 渲染），
+ *   用同一 1280×900 视口渲染 `docs/prototype/components.html` 得到原型截图，替换
  *   __screenshots__ 下对应基线，再跑 `pnpm test:visual`（严格模式建议 maxDiffPixelRatio 设 0）。
- *   在统一主题令牌之前，像素 diff 用于防自身回退；与原型的对齐在令牌层核对。
+ *   app 令牌已映射原型 v12.0.2（styles/prototype-tokens.css），残留 diff 主要来源是
+ *   页面局部写死的色值（globals.css utilities 里的 stone 系），按迁移批次收敛。
  */
-const SECTION_IDS = ["components-buttons", "components-forms", "components-dialog", "components-dropdown", "components-color-picker", "components-property-panel"];
+const SECTION_IDS = ["components-buttons", "components-forms", "components-dialog", "components-dropdown", "components-color-picker", "components-property-panel", "components-feedback"];
 
 async function openComponents(page: import("@playwright/test").Page) {
     await page.addInitScript(() => window.localStorage.setItem("nova_onboarded", "1"));
@@ -20,7 +21,7 @@ async function openComponents(page: import("@playwright/test").Page) {
     await page.emulateMedia({ reducedMotion: "reduce" });
 }
 
-test("component library sections render without layout regression (light)", async ({ page }) => {
+test("component library sections render without layout regression (app default theme)", async ({ page }) => {
     await openComponents(page);
     for (const id of SECTION_IDS) {
         await expect(page.getByTestId(id)).toHaveScreenshot(`${id}.png`, { animations: "disabled", maxDiffPixelRatio: 0.01 });

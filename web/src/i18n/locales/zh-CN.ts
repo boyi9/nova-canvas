@@ -662,7 +662,17 @@ export default {
     componentLibrary: {
         title: "通用组件库",
         description: "对齐原型 components.html 的基础控件、表单、弹窗、菜单、颜色与属性面板。",
-        buttons: { title: "按钮", primary: "主要操作", secondary: "次要操作", outline: "描边按钮", ghost: "幽灵按钮", destructive: "危险操作", loading: "加载中", icon: "图标按钮" },
+        buttons: { title: "按钮", primary: "主要操作", secondary: "次要操作", outline: "描边按钮", ghost: "幽灵按钮", destructive: "危险操作", loading: "加载中", icon: "图标按钮", soft: "柔和按钮", ok: "成功按钮", warn: "警告按钮", danger: "危险软按钮", sizes: "尺寸矩阵", block: "块级按钮（撑满）" },
+        feedback: {
+            title: "标签与反馈",
+            tagTitle: "标签 Tag",
+            kbdTitle: "键帽 KBD",
+            calloutTitle: "提示 Callout",
+            calloutBody: "提示块用于表单说明与系统反馈。",
+            progressTitle: "进度 Progress",
+            skeletonTitle: "骨架 Skeleton",
+            shortcutHint: "快捷键",
+        },
         forms: {
             title: "表单",
             name: "名称",
@@ -676,6 +686,7 @@ export default {
             error: "请输入有效邮箱",
             hint: "切换后立即生效",
             value: "当前值",
+            success: "校验通过",
         },
         dialog: { title: "弹窗", open: "打开弹窗", dialogTitle: "确认组件配置", dialogDescription: "这里的弹窗壳、标题、内容和底部操作都来自通用组件库。", confirm: "确认", cancel: "取消", result: "弹窗确认次数" },
         dropdown: { title: "下拉菜单", open: "更多操作", duplicate: "创建副本", export: "导出配置", delete: "删除组件", selected: "最近操作" },

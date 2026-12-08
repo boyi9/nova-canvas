@@ -661,7 +661,17 @@ export default {
     componentLibrary: {
         title: "UI component library",
         description: "Buttons, forms, dialogs, menus, color picking, and property panels aligned with the components.html prototype.",
-        buttons: { title: "Buttons", primary: "Primary", secondary: "Secondary", outline: "Outline", ghost: "Ghost", destructive: "Destructive", loading: "Loading", icon: "Icon button" },
+        buttons: { title: "Buttons", primary: "Primary", secondary: "Secondary", outline: "Outline", ghost: "Ghost", destructive: "Destructive", loading: "Loading", icon: "Icon button", soft: "Soft", ok: "Success", warn: "Warning", danger: "Danger soft", sizes: "Size matrix", block: "Block button" },
+        feedback: {
+            title: "Tags & feedback",
+            tagTitle: "Tag",
+            kbdTitle: "KBD",
+            calloutTitle: "Callout",
+            calloutBody: "Callouts explain forms and system feedback.",
+            progressTitle: "Progress",
+            skeletonTitle: "Skeleton",
+            shortcutHint: "Shortcut",
+        },
         forms: {
             title: "Forms",
             name: "Name",
@@ -675,6 +685,7 @@ export default {
             error: "Enter a valid email address",
             hint: "Changes apply immediately",
             value: "Current value",
+            success: "Valid",
         },
         dialog: { title: "Dialog", open: "Open dialog", dialogTitle: "Confirm component settings", dialogDescription: "The dialog shell, title, content, and footer all use the shared component library.", confirm: "Confirm", cancel: "Cancel", result: "Confirmations" },
         dropdown: { title: "Dropdown menu", open: "More actions", duplicate: "Duplicate", export: "Export settings", delete: "Delete component", selected: "Last action" },

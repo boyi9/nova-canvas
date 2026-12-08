@@ -6,5 +6,6 @@ export { Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, Di
 export { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "./dropdown-menu";
 export { UIColorPicker, type UIColorPickerProps } from "./color-picker";
 export { DEFAULT_COLOR_PRESETS, normalizeHexColor } from "./color-utils";
+export { UICallout, UIKbd, UIProgress, UISkeleton, UITag, type UICalloutProps, type UIKbdProps, type UIProgressProps, type UISkeletonProps, type UITagProps, type UITagTone } from "./feedback";
 export { PropertyGrid, PropertyPanel, PropertyPanelBody, PropertyPanelFooter, PropertyPanelHeader, PropertyRow, PropertySection } from "./property-panel";
 export { Select, SelectContent, SelectGroup, SelectItem, SelectLabel, SelectScrollDownButton, SelectScrollUpButton, SelectSeparator, SelectTrigger, SelectValue } from "./select";

@@ -13,6 +13,7 @@ test("component library page exposes the shared controls from the prototype", as
     await expect(page.getByTestId("components-dropdown")).toBeVisible();
     await expect(page.getByTestId("components-color-picker")).toBeVisible();
     await expect(page.getByTestId("components-property-panel")).toBeVisible();
+    await expect(page.getByTestId("components-feedback")).toBeVisible();
 
     // 表单：输入、校验和开关都能驱动状态。
     const nameInput = page.getByTestId("components-forms").getByLabel("名称");

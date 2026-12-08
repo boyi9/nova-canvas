@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Copy, Download, Plus, SlidersHorizontal, Trash2 } from "lucide-react";
+import { CheckCircle2, Copy, Download, Info, Plus, SlidersHorizontal, Trash2 } from "lucide-react";
 
 import {
     Dialog,
@@ -30,10 +30,15 @@ import {
     SelectTrigger,
     SelectValue,
     UIButton,
+    UICallout,
     UICheckbox,
     UIColorPicker,
     UIInput,
+    UIKbd,
+    UIProgress,
+    UISkeleton,
     UISwitch,
+    UITag,
     UITextarea,
 } from "@/components/ui";
 
@@ -72,9 +77,26 @@ export default function ComponentsPage() {
                             <UIButton variant="outline">{t("componentLibrary.buttons.outline")}</UIButton>
                             <UIButton variant="ghost">{t("componentLibrary.buttons.ghost")}</UIButton>
                             <UIButton variant="destructive">{t("componentLibrary.buttons.destructive")}</UIButton>
+                            <UIButton variant="soft">{t("componentLibrary.buttons.soft")}</UIButton>
+                            <UIButton variant="ok">{t("componentLibrary.buttons.ok")}</UIButton>
+                            <UIButton variant="warn">{t("componentLibrary.buttons.warn")}</UIButton>
+                            <UIButton variant="danger">{t("componentLibrary.buttons.danger")}</UIButton>
                             <UIButton loading>{t("componentLibrary.buttons.loading")}</UIButton>
                             <UIButton variant="outline" size="icon" aria-label={t("componentLibrary.buttons.icon")}>
                                 <Plus />
+                            </UIButton>
+                        </div>
+                        <div className="mt-4">
+                            <div className="mb-2 text-xs text-muted-foreground">{t("componentLibrary.buttons.sizes")}</div>
+                            <div className="flex flex-wrap items-center gap-3">
+                                <UIButton size="xs">{t("componentLibrary.buttons.primary")}</UIButton>
+                                <UIButton size="sm">{t("componentLibrary.buttons.primary")}</UIButton>
+                                <UIButton>{t("componentLibrary.buttons.primary")}</UIButton>
+                                <UIButton size="lg">{t("componentLibrary.buttons.primary")}</UIButton>
+                                <UIButton size="xl">{t("componentLibrary.buttons.primary")}</UIButton>
+                            </div>
+                            <UIButton className="mt-3" block variant="soft">
+                                {t("componentLibrary.buttons.block")}
                             </UIButton>
                         </div>
                     </section>
@@ -87,6 +109,9 @@ export default function ComponentsPage() {
                             </FormField>
                             <FormField label={t("componentLibrary.forms.email")} required error={emailError}>
                                 <UIInput type="email" value={email} onChange={(event) => setEmail(event.target.value)} placeholder={t("componentLibrary.forms.emailPlaceholder")} invalid={Boolean(emailError)} />
+                            </FormField>
+                            <FormField label={t("componentLibrary.forms.success")}>
+                                <UIInput defaultValue="designer@example.com" success readOnly aria-readonly />
                             </FormField>
                             <FormField label={t("componentLibrary.forms.notes")} hint={t("componentLibrary.forms.hint")}>
                                 <UITextarea value={notes} onChange={(event) => setNotes(event.target.value)} placeholder={t("componentLibrary.forms.notesPlaceholder")} />
@@ -213,6 +238,63 @@ export default function ComponentsPage() {
                                 <UIButton size="sm">{t("common.save")}</UIButton>
                             </PropertyPanelFooter>
                         </PropertyPanel>
+                    </section>
+
+                    <section data-testid="components-feedback" className="rounded-xl border border-border bg-card p-5 lg:col-span-2">
+                        <h2 className="mb-4 text-sm font-semibold text-foreground">{t("componentLibrary.feedback.title")}</h2>
+                        <div className="grid gap-5 md:grid-cols-2">
+                            <div>
+                                <div className="mb-2 text-xs text-muted-foreground">{t("componentLibrary.feedback.tagTitle")}</div>
+                                <div className="flex flex-wrap items-center gap-2">
+                                    <UITag>default</UITag>
+                                    <UITag tone="accent">WCAG 2.1 AA</UITag>
+                                    <UITag tone="ok">8pt 栅格</UITag>
+                                    <UITag tone="warn">reduced-motion</UITag>
+                                    <UITag tone="danger">danger</UITag>
+                                    <UITag tone="info">info</UITag>
+                                    <UITag tone="purple">purple</UITag>
+                                </div>
+                                <div className="mt-3 flex items-center gap-2 text-xs text-muted-foreground">
+                                    <span>{t("componentLibrary.feedback.shortcutHint")}</span>
+                                    <UIKbd>Ctrl</UIKbd>+<UIKbd>Z</UIKbd>
+                                    <UIKbd>⌘</UIKbd>+<UIKbd>⇧</UIKbd>+<UIKbd>F</UIKbd>
+                                </div>
+                            </div>
+                            <div>
+                                <div className="mb-2 text-xs text-muted-foreground">{t("componentLibrary.feedback.calloutTitle")}</div>
+                                <div className="flex flex-col gap-2">
+                                    <UICallout tone="info" icon={<Info />} title={t("componentLibrary.feedback.calloutTitle")}>
+                                        {t("componentLibrary.feedback.calloutBody")}
+                                    </UICallout>
+                                    <UICallout tone="ok" icon={<CheckCircle2 />} title={t("componentLibrary.forms.success")}>
+                                        {t("componentLibrary.forms.hint")}
+                                    </UICallout>
+                                </div>
+                            </div>
+                            <div>
+                                <div className="mb-2 text-xs text-muted-foreground">{t("componentLibrary.feedback.progressTitle")}</div>
+                                <div className="flex flex-col gap-3">
+                                    <UIProgress
+                                        value={72}
+                                        label={
+                                            <>
+                                                <span>72%</span>
+                                                <span>87% 粗剪自动化</span>
+                                            </>
+                                        }
+                                    />
+                                    <UIProgress value={40} tone="ok" />
+                                    <UIProgress value={18} tone="warn" />
+                                </div>
+                            </div>
+                            <div>
+                                <div className="mb-2 text-xs text-muted-foreground">{t("componentLibrary.feedback.skeletonTitle")}</div>
+                                <div className="flex items-start gap-4">
+                                    <UISkeleton shape="circle" className="size-12" />
+                                    <UISkeleton lines={3} className="flex-1" />
+                                </div>
+                            </div>
+                        </div>
                     </section>
                 </div>
             </div>

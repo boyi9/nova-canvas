@@ -17,11 +17,16 @@ import {
     PropertyPanelBody,
     PropertyPanelHeader,
     PropertyRow,
+    UICallout,
     UIColorPicker,
     UICheckbox,
     UIInput,
+    UIKbd,
     UILabel,
+    UIProgress,
+    UISkeleton,
     UISwitch,
+    UITag,
     UIButton,
     UITextarea,
 } from "./index";
@@ -45,6 +50,28 @@ describe("UIButton", () => {
         expect(screen.getByRole("button", { name: "Working" })).toBeDisabled();
         expect(screen.getByRole("button", { name: "Working" })).toHaveAttribute("aria-busy", "true");
         expect(screen.getByRole("button", { name: "Delete" }).className).toContain("bg-destructive");
+    });
+
+    it("covers the prototype button matrix: soft/ok/warn/danger, xs/xl, block", () => {
+        render(
+            <>
+                <UIButton variant="soft">Soft</UIButton>
+                <UIButton variant="ok">Ok</UIButton>
+                <UIButton variant="warn">Warn</UIButton>
+                <UIButton variant="danger">DangerSoft</UIButton>
+                <UIButton size="xs">Tiny</UIButton>
+                <UIButton size="xl">Huge</UIButton>
+                <UIButton block>Full</UIButton>
+            </>,
+        );
+
+        expect(screen.getByRole("button", { name: "Soft" }).className).toContain("--nova-bg-panel-3");
+        expect(screen.getByRole("button", { name: "Ok" }).className).toContain("--nova-ok-dim");
+        expect(screen.getByRole("button", { name: "Warn" }).className).toContain("--nova-warn-dim");
+        expect(screen.getByRole("button", { name: "DangerSoft" }).className).toContain("--nova-danger-dim");
+        expect(screen.getByRole("button", { name: "Tiny" }).className).toContain("h-[22px]");
+        expect(screen.getByRole("button", { name: "Huge" }).className).toContain("h-[52px]");
+        expect(screen.getByRole("button", { name: "Full" }).className).toContain("w-full");
     });
 });
 
@@ -160,5 +187,46 @@ describe("PropertyPanel", () => {
         expect(screen.getByRole("heading", { level: 3, name: "Component properties" })).toBeInTheDocument();
         expect(screen.getByText("Fill color")).toBeInTheDocument();
         expect(screen.getByRole("button", { name: "Change" })).toBeInTheDocument();
+    });
+});
+
+describe("feedback primitives (prototype §4-5)", () => {
+    it("renders tag tones, kbd and callout", () => {
+        render(
+            <div>
+                <UITag tone="ok" data-testid="tag-ok">
+                    WCAG
+                </UITag>
+                <UIKbd>Ctrl</UIKbd>
+                <UICallout tone="warn" title="Heads up">
+                    Body text
+                </UICallout>
+            </div>,
+        );
+
+        expect(screen.getByTestId("tag-ok").className).toContain("--nova-ok-dim");
+        expect(screen.getByText("Ctrl").tagName).toBe("KBD");
+        expect(screen.getByText("Heads up")).toBeInTheDocument();
+        expect(screen.getByText("Body text")).toBeInTheDocument();
+    });
+
+    it("progress clamps value and exposes aria state", () => {
+        render(<UIProgress value={140} label={<span>Upload</span>} />);
+        const bar = screen.getByRole("progressbar");
+        expect(bar).toHaveAttribute("aria-valuenow", "100");
+        expect(screen.getByText("Upload")).toBeInTheDocument();
+    });
+
+    it("skeleton renders requested lines and is aria-hidden", () => {
+        const { container } = render(<UISkeleton lines={3} />);
+        expect(container.querySelectorAll("[aria-hidden]")).toHaveLength(1);
+        expect(container.querySelectorAll('[class*="animate-pulse"]')).toHaveLength(3);
+    });
+
+    it("input success state styles but stays valid", () => {
+        render(<UIInput defaultValue="ok@example.com" success />);
+        const input = screen.getByRole("textbox") as HTMLInputElement;
+        expect(input.className).toContain("--nova-ok");
+        expect(input).not.toHaveAttribute("aria-invalid");
     });
 });

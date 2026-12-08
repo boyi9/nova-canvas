@@ -12,17 +12,20 @@ export type UIInputProps = InputHTMLAttributes<HTMLInputElement> & {
     leadingIcon?: ReactNode;
     trailingIcon?: ReactNode;
     invalid?: boolean;
+    /** 校验通过态（原型 .input.is-success：绿色描边） */
+    success?: boolean;
 };
 
 export type UILabelProps = LabelHTMLAttributes<HTMLLabelElement>;
 
-export function UIInput({ className, leadingIcon, trailingIcon, invalid = false, ...props }: UIInputProps) {
+export function UIInput({ className, leadingIcon, trailingIcon, invalid = false, success = false, ...props }: UIInputProps) {
     const input = (
         <input
             data-slot="ui-input"
             aria-invalid={invalid || undefined}
             className={cn(
-                "h-9 w-full min-w-0 rounded-lg border border-input bg-background px-3 text-sm text-foreground transition outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/30 disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20",
+                "h-8 w-full min-w-0 rounded-[var(--nova-r2)] border border-input bg-background px-3 text-[var(--nova-f3)] text-foreground transition outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/30 disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20",
+                invalid ? null : success ? "border-[var(--nova-ok)]/70 focus-visible:border-[var(--nova-ok)] focus-visible:ring-[var(--nova-ok)]/25" : null,
                 leadingIcon ? "pl-9" : null,
                 trailingIcon ? "pr-9" : null,
                 className,
@@ -41,15 +44,16 @@ export function UIInput({ className, leadingIcon, trailingIcon, invalid = false,
     );
 }
 
-export type UITextareaProps = TextareaHTMLAttributes<HTMLTextAreaElement> & { invalid?: boolean };
+export type UITextareaProps = TextareaHTMLAttributes<HTMLTextAreaElement> & { invalid?: boolean; success?: boolean };
 
-export function UITextarea({ className, invalid = false, ...props }: UITextareaProps) {
+export function UITextarea({ className, invalid = false, success = false, ...props }: UITextareaProps) {
     return (
         <textarea
             data-slot="ui-textarea"
             aria-invalid={invalid || undefined}
             className={cn(
-                "thin-scrollbar min-h-20 w-full rounded-lg border border-input bg-background px-3 py-2 text-sm leading-5 text-foreground transition outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/30 disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20",
+                "thin-scrollbar min-h-20 w-full rounded-[var(--nova-r2)] border border-input bg-background px-3 py-2 text-[var(--nova-f3)] leading-5 text-foreground transition outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/30 disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20",
+                invalid ? null : success ? "border-[var(--nova-ok)]/70 focus-visible:border-[var(--nova-ok)] focus-visible:ring-[var(--nova-ok)]/25" : null,
                 className,
             )}
             {...props}
