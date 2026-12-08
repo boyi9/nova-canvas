@@ -29,7 +29,7 @@ import {
     Copy,
 } from "lucide-react";
 import { useEffect, useRef, useState, type DragEvent } from "react";
-import { App, Button, Checkbox, Drawer, Empty, Input, Tag, Typography } from "antd";
+import { App, Checkbox, Drawer, Empty, Input, Tag, Typography } from "antd";
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle, UIButton } from "@/components/ui";
 import localforage from "localforage";
 import { nanoid } from "nanoid";
@@ -478,12 +478,12 @@ export default function VideoPage() {
                         <div className="flex items-start justify-between gap-3">
                             <h1 className="text-2xl font-semibold text-foreground dark:text-foreground">{t("videoWorkbench.title")}</h1>
                             <div className="flex shrink-0 gap-2 lg:hidden">
-                                <Button icon={<History className="size-4" />} onClick={() => setLogsOpen(true)}>
+                                <UIButton variant="soft" leadingIcon={<History className="size-4" />} onClick={() => setLogsOpen(true)}>
                                     {t("workbench.logs")}
-                                </Button>
-                                <Button icon={<SlidersHorizontal className="size-4" />} onClick={() => setSettingsOpen(true)}>
+                                </UIButton>
+                                <UIButton variant="soft" leadingIcon={<SlidersHorizontal className="size-4" />} onClick={() => setSettingsOpen(true)}>
                                     {t("workbench.settings")}
-                                </Button>
+                                </UIButton>
                             </div>
                         </div>
 
@@ -492,12 +492,12 @@ export default function VideoPage() {
                                 <div className="mb-2 flex items-center justify-between gap-3">
                                     <span className="text-base font-semibold">{t("workbench.prompt")}</span>
                                     <div className="flex gap-2">
-                                        <Button size="small" icon={<BookOpen className="size-3.5" />} onClick={() => setPromptDialogOpen(true)}>
+                                        <UIButton size="sm" variant="soft" leadingIcon={<BookOpen className="size-3.5" />} onClick={() => setPromptDialogOpen(true)}>
                                             {t("workbench.viewPrompts")}
-                                        </Button>
-                                        <Button size="small" icon={<FolderPlus className="size-3.5" />} onClick={() => setAssetPickerOpen(true)}>
+                                        </UIButton>
+                                        <UIButton size="sm" variant="soft" leadingIcon={<FolderPlus className="size-3.5" />} onClick={() => setAssetPickerOpen(true)}>
                                             {t("workbench.viewAssets")}
-                                        </Button>
+                                        </UIButton>
                                     </div>
                                 </div>
                                 <Input.TextArea value={prompt} onChange={(event) => setPrompt(event.target.value)} rows={7} placeholder={t("videoWorkbench.promptPlaceholder")} />
@@ -506,9 +506,9 @@ export default function VideoPage() {
                             <div className="border-t border-border pt-4 dark:border-border">
                                 <div className="mb-2 flex items-center justify-between gap-3">
                                     <span className="text-base font-semibold">{t("videoWorkbench.enhancedPromptEditor")}</span>
-                                    <Button type="text" size="small" icon={<Sparkles className="size-3.5" />}>
+                                    <UIButton size="sm" variant="ghost" leadingIcon={<Sparkles className="size-3.5" />}>
                                         {t("videoWorkbench.seedance2Style")}
-                                    </Button>
+                                    </UIButton>
                                 </div>
                                 <TimeSegmentPromptEditor
                                     duration={Number(effectiveConfig.videoSeconds) || 5}
@@ -526,12 +526,12 @@ export default function VideoPage() {
                                 <div className="mb-2 flex items-center justify-between gap-3">
                                     <span className="text-base font-semibold">{t("videoWorkbench.references")}</span>
                                     <div className="flex gap-2">
-                                        <Button size="small" icon={<ClipboardPaste className="size-3.5" />} onClick={() => void addReferencesFromClipboard()}>
+                                        <UIButton size="sm" variant="soft" leadingIcon={<ClipboardPaste className="size-3.5" />} onClick={() => void addReferencesFromClipboard()}>
                                             {t("workbench.clipboard")}
-                                        </Button>
-                                        <Button size="small" icon={<Upload className="size-3.5" />} onClick={() => fileInputRef.current?.click()}>
+                                        </UIButton>
+                                        <UIButton size="sm" variant="soft" leadingIcon={<Upload className="size-3.5" />} onClick={() => fileInputRef.current?.click()}>
                                             {t("workbench.upload")}
-                                        </Button>
+                                        </UIButton>
                                     </div>
                                 </div>
                                 <div
@@ -568,9 +568,9 @@ export default function VideoPage() {
                             <div className="min-w-0">
                                 <div className="mb-2 flex items-center justify-between gap-3">
                                     <span className="text-base font-semibold">{t("videoWorkbench.videoReferences")}</span>
-                                    <Button size="small" icon={<Upload className="size-3.5" />} onClick={() => fileInputRef.current?.click()}>
+                                    <UIButton size="sm" variant="soft" leadingIcon={<Upload className="size-3.5" />} onClick={() => fileInputRef.current?.click()}>
                                         {t("workbench.upload")}
-                                    </Button>
+                                    </UIButton>
                                 </div>
                                 <div
                                     className={`hover-scrollbar hover-scrollbar-hint flex min-h-24 w-full min-w-0 max-w-full gap-2 overflow-x-scroll overflow-y-hidden rounded-lg border border-dashed p-2 pb-3 overscroll-x-contain transition-colors ${referenceDragTarget === "video" ? "border-foreground bg-muted/80 dark:border-foreground dark:bg-card/80" : "border-border dark:border-border"}`}
@@ -606,9 +606,9 @@ export default function VideoPage() {
                             <div className="min-w-0">
                                 <div className="mb-2 flex items-center justify-between gap-3">
                                     <span className="text-base font-semibold">{t("videoWorkbench.audioReferences")}</span>
-                                    <Button size="small" icon={<Upload className="size-3.5" />} onClick={() => fileInputRef.current?.click()}>
+                                    <UIButton size="sm" variant="soft" leadingIcon={<Upload className="size-3.5" />} onClick={() => fileInputRef.current?.click()}>
                                         {t("workbench.upload")}
-                                    </Button>
+                                    </UIButton>
                                 </div>
                                 <div
                                     className={`hover-scrollbar hover-scrollbar-hint flex min-h-24 w-full min-w-0 max-w-full gap-2 overflow-x-scroll overflow-y-hidden rounded-lg border border-dashed p-2 pb-3 overscroll-x-contain transition-colors ${referenceDragTarget === "audio" ? "border-foreground bg-muted/80 dark:border-foreground dark:bg-card/80" : "border-border dark:border-border"}`}
@@ -649,9 +649,9 @@ export default function VideoPage() {
                                 <span className="truncate text-muted-foreground dark:text-muted-foreground">
                                     {modelOptionLabel(effectiveConfig, model)} · {normalizeResolution(effectiveConfig.vquality)}p · {videoSizeLabel(effectiveConfig.size)} · {normalizeVideoSeconds(effectiveConfig.videoSeconds)}s
                                 </span>
-                                <Button size="small" type="text" icon={<SlidersHorizontal className="size-4" />} onClick={() => setSettingsOpen(true)}>
+                                <UIButton size="sm" variant="ghost" leadingIcon={<SlidersHorizontal className="size-4" />} onClick={() => setSettingsOpen(true)}>
                                     {t("workbench.adjust")}
-                                </Button>
+                                </UIButton>
                             </div>
 
                             <div className="hidden gap-4 sm:grid sm:grid-cols-2">
@@ -660,9 +660,9 @@ export default function VideoPage() {
                         </div>
 
                         <div className="mt-auto pt-6">
-                            <Button type="primary" size="large" block icon={<Sparkles className="size-4" />} loading={running} disabled={!canGenerate || running} onClick={() => void generate()}>
+                            <UIButton size="lg" block loading={running} disabled={!canGenerate || running} leadingIcon={<Sparkles className="size-4" />} onClick={() => void generate()}>
                                 {t("workbench.generate")}
-                            </Button>
+                            </UIButton>
                         </div>
                     </div>
 
@@ -796,12 +796,12 @@ function ResultVideoCard({ video, onDownload, onSaveAsset }: { video: GeneratedV
                     <span>{formatDuration(video.durationMs)}</span>
                 </div>
                 <div className="flex shrink-0 gap-1">
-                    <Button size="small" icon={<FolderPlus className="size-3.5" />} onClick={() => onSaveAsset(video)}>
+                    <UIButton size="sm" variant="soft" leadingIcon={<FolderPlus className="size-3.5" />} onClick={() => onSaveAsset(video)}>
                         {t("common.addToAssets")}
-                    </Button>
-                    <Button size="small" icon={<Download className="size-3.5" />} onClick={() => onDownload(video)}>
+                    </UIButton>
+                    <UIButton size="sm" variant="soft" leadingIcon={<Download className="size-3.5" />} onClick={() => onDownload(video)}>
                         {t("common.download")}
-                    </Button>
+                    </UIButton>
                 </div>
             </div>
         </div>
@@ -831,9 +831,9 @@ function FailedVideoCard({ error, onRetry }: { error: string; onRetry: () => voi
                 </Typography.Paragraph>
             </div>
             <div className="flex justify-end border-t border-red-200 p-3 dark:border-red-950">
-                <Button size="small" danger onClick={onRetry}>
+                <UIButton size="sm" variant="destructive" onClick={onRetry}>
                     {t("workbench.retry")}
-                </Button>
+                </UIButton>
             </div>
         </div>
     );
@@ -867,15 +867,15 @@ function LogPanel({
                 <Tag className="m-0">{logs.length}</Tag>
             </div>
             <div className="mb-4 flex flex-wrap gap-2">
-                <Button size="small" icon={<Plus className="size-3.5" />} onClick={onCreateSession}>
+                <UIButton size="sm" variant="soft" leadingIcon={<Plus className="size-3.5" />} onClick={onCreateSession}>
                     {t("workbench.new")}
-                </Button>
-                <Button size="small" icon={<CheckSquare className="size-3.5" />} disabled={!logs.length} onClick={toggleAll}>
+                </UIButton>
+                <UIButton size="sm" variant="soft" leadingIcon={<CheckSquare className="size-3.5" />} disabled={!logs.length} onClick={toggleAll}>
                     {allSelected ? t("common.cancel") : t("workbench.selectAll")}
-                </Button>
-                <Button size="small" danger icon={<Trash2 className="size-3.5" />} disabled={!selectedLogIds.length} onClick={onDeleteSelected}>
+                </UIButton>
+                <UIButton size="sm" variant="destructive" leadingIcon={<Trash2 className="size-3.5" />} disabled={!selectedLogIds.length} onClick={onDeleteSelected}>
                     {t("common.delete")}
-                </Button>
+                </UIButton>
             </div>
             <div className="space-y-3">
                 {logs.map((log) => (
@@ -1027,8 +1027,8 @@ function ReferenceOrderButtons({ index, total, onMove }: { index: number; total:
     if (total <= 1) return null;
     return (
         <div className="absolute inset-x-1 bottom-1 flex justify-between">
-            <Button size="small" className="!h-6 !w-6 !min-w-6 !rounded-full !bg-white/85 !p-0 !shadow-sm" icon={<ArrowLeft className="size-3" />} disabled={index <= 0} onClick={() => onMove(-1)} />
-            <Button size="small" className="!h-6 !w-6 !min-w-6 !rounded-full !bg-white/85 !p-0 !shadow-sm" icon={<ArrowRight className="size-3" />} disabled={index >= total - 1} onClick={() => onMove(1)} />
+            <UIButton size="icon" className="size-6 rounded-full bg-white/85 shadow-sm" leadingIcon={<ArrowLeft className="size-3" />} disabled={index <= 0} onClick={() => onMove(-1)} />
+            <UIButton size="icon" className="size-6 rounded-full bg-white/85 shadow-sm" leadingIcon={<ArrowRight className="size-3" />} disabled={index >= total - 1} onClick={() => onMove(1)} />
         </div>
     );
 }

@@ -394,12 +394,12 @@ export default function ImagePage() {
                                     <h1 className="text-2xl font-semibold text-foreground dark:text-foreground">{t("imageWorkbench.title")}</h1>
                                 </div>
                                 <div className="flex shrink-0 gap-2 lg:hidden">
-                                    <Button icon={<History className="size-4" />} onClick={() => setLogsOpen(true)}>
+                                    <UIButton variant="soft" leadingIcon={<History className="size-4" />} onClick={() => setLogsOpen(true)}>
                                         {t("workbench.logs")}
-                                    </Button>
-                                    <Button icon={<SlidersHorizontal className="size-4" />} onClick={() => setSettingsOpen(true)}>
+                                    </UIButton>
+                                    <UIButton variant="soft" leadingIcon={<SlidersHorizontal className="size-4" />} onClick={() => setSettingsOpen(true)}>
                                         {t("workbench.settings")}
-                                    </Button>
+                                    </UIButton>
                                 </div>
                             </div>
                         </div>
@@ -409,12 +409,12 @@ export default function ImagePage() {
                                 <div className="mb-2 flex items-center justify-between gap-3">
                                     <span className="text-base font-semibold">{t("workbench.prompt")}</span>
                                     <div className="flex gap-2">
-                                        <Button size="small" icon={<BookOpen className="size-3.5" />} onClick={() => setPromptDialogOpen(true)}>
+                                        <UIButton size="sm" variant="soft" leadingIcon={<BookOpen className="size-3.5" />} onClick={() => setPromptDialogOpen(true)}>
                                             {t("workbench.viewPrompts")}
-                                        </Button>
-                                        <Button size="small" icon={<FolderPlus className="size-3.5" />} onClick={() => setAssetPickerOpen(true)}>
+                                        </UIButton>
+                                        <UIButton size="sm" variant="soft" leadingIcon={<FolderPlus className="size-3.5" />} onClick={() => setAssetPickerOpen(true)}>
                                             {t("workbench.viewAssets")}
-                                        </Button>
+                                        </UIButton>
                                     </div>
                                 </div>
                                 <Input.TextArea value={prompt} onChange={(event) => setPrompt(event.target.value)} rows={7} placeholder={t("imageWorkbench.promptPlaceholder")} />
@@ -424,12 +424,12 @@ export default function ImagePage() {
                                 <div className="mb-2 flex items-center justify-between gap-3">
                                     <span className="text-base font-semibold">{t("imageWorkbench.references")}</span>
                                     <div className="flex gap-2">
-                                        <Button size="small" icon={<ClipboardPaste className="size-3.5" />} onClick={() => void addReferencesFromClipboard()}>
+                                        <UIButton size="sm" variant="soft" leadingIcon={<ClipboardPaste className="size-3.5" />} onClick={() => void addReferencesFromClipboard()}>
                                             {t("workbench.clipboard")}
-                                        </Button>
-                                        <Button size="small" icon={<Upload className="size-3.5" />} onClick={() => fileInputRef.current?.click()}>
+                                        </UIButton>
+                                        <UIButton size="sm" variant="soft" leadingIcon={<Upload className="size-3.5" />} onClick={() => fileInputRef.current?.click()}>
                                             {t("workbench.upload")}
-                                        </Button>
+                                        </UIButton>
                                     </div>
                                 </div>
                                 <div
@@ -485,9 +485,9 @@ export default function ImagePage() {
                                 <span className="truncate text-muted-foreground dark:text-muted-foreground">
                                     {modelOptionLabel(effectiveConfig, model)} · {effectiveConfig.size} · {effectiveConfig.quality}
                                 </span>
-                                <Button size="small" type="text" icon={<SlidersHorizontal className="size-4" />} onClick={() => setSettingsOpen(true)}>
+                                <UIButton size="sm" variant="ghost" leadingIcon={<SlidersHorizontal className="size-4" />} onClick={() => setSettingsOpen(true)}>
                                     {t("workbench.adjust")}
-                                </Button>
+                                </UIButton>
                             </div>
 
                             <div className="hidden gap-4 sm:grid sm:grid-cols-2">
@@ -496,9 +496,9 @@ export default function ImagePage() {
                         </div>
 
                         <div className="mt-auto pt-6">
-                            <Button type="primary" size="large" block icon={<Sparkles className="size-4" />} loading={running} disabled={!canGenerate || running} onClick={() => void generate()}>
+                            <UIButton size="lg" block loading={running} disabled={!canGenerate || running} leadingIcon={<Sparkles className="size-4" />} onClick={() => void generate()}>
                                 {t("workbench.generate")}
-                            </Button>
+                            </UIButton>
                         </div>
                     </div>
 
@@ -673,9 +673,9 @@ function FailedImageCard({ error, onRetry }: { error: string; onRetry: () => voi
                 </Typography.Paragraph>
             </div>
             <div className="flex justify-end border-t border-red-200 p-3 dark:border-red-950">
-                <Button size="small" danger onClick={onRetry}>
+                <UIButton size="sm" variant="destructive" onClick={onRetry}>
                     {t("workbench.retry")}
-                </Button>
+                </UIButton>
             </div>
         </div>
     );
@@ -715,15 +715,15 @@ function LogPanel({
                 <Tag className="m-0">{logs.length}</Tag>
             </div>
             <div className="mb-4 flex flex-wrap gap-2">
-                <Button size="small" icon={<Plus className="size-3.5" />} onClick={onCreateSession}>
+                <UIButton size="sm" variant="soft" leadingIcon={<Plus className="size-3.5" />} onClick={onCreateSession}>
                     {t("workbench.new")}
-                </Button>
-                <Button size="small" icon={<CheckSquare className="size-3.5" />} disabled={!logs.length} onClick={toggleAll}>
+                </UIButton>
+                <UIButton size="sm" variant="soft" leadingIcon={<CheckSquare className="size-3.5" />} disabled={!logs.length} onClick={toggleAll}>
                     {allSelected ? t("common.cancel") : t("workbench.selectAll")}
-                </Button>
-                <Button size="small" danger icon={<Trash2 className="size-3.5" />} disabled={!selectedLogIds.length} onClick={onDeleteSelected}>
+                </UIButton>
+                <UIButton size="sm" variant="destructive" leadingIcon={<Trash2 className="size-3.5" />} disabled={!selectedLogIds.length} onClick={onDeleteSelected}>
                     {t("common.delete")}
-                </Button>
+                </UIButton>
             </div>
             <div className="space-y-3">
                 {logs.map((log) => (
@@ -872,8 +872,8 @@ function ReferenceOrderButtons({ index, total, onMove }: { index: number; total:
     if (total <= 1) return null;
     return (
         <div className="absolute inset-x-1 bottom-1 flex justify-between">
-            <Button size="small" className="!h-6 !w-6 !min-w-6 !rounded-full !bg-white/85 !p-0 !shadow-sm" icon={<ArrowLeft className="size-3" />} disabled={index <= 0} onClick={() => onMove(-1)} />
-            <Button size="small" className="!h-6 !w-6 !min-w-6 !rounded-full !bg-white/85 !p-0 !shadow-sm" icon={<ArrowRight className="size-3" />} disabled={index >= total - 1} onClick={() => onMove(1)} />
+            <UIButton size="icon" className="size-6 rounded-full bg-white/85 shadow-sm" leadingIcon={<ArrowLeft className="size-3" />} disabled={index <= 0} onClick={() => onMove(-1)} />
+            <UIButton size="icon" className="size-6 rounded-full bg-white/85 shadow-sm" leadingIcon={<ArrowRight className="size-3" />} disabled={index >= total - 1} onClick={() => onMove(1)} />
         </div>
     );
 }
