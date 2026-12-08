@@ -1,8 +1,9 @@
-import { App, Button, Checkbox, Input, Modal, Tabs } from "antd";
+import { App, Tabs } from "antd";
 import { RefreshCw, Search } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 
+import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle, UIButton, UICheckbox, UIInput } from "@/components/ui";
 import { fetchChannelModels } from "@/services/api/image";
 import type { ModelChannel } from "@/stores/use-config-store";
 
@@ -85,71 +86,78 @@ export function ModelSelectModal({ open, channel, selectedNames, onConfirm, onCl
     };
 
     return (
-        <Modal
-            open={open}
-            width={880}
-            centered
-            onCancel={onClose}
-            title={
-                <span>
-                    {t("config.modelSelect.title")} <span className="ml-2 text-xs font-normal text-muted-foreground">{t("config.modelSelect.selected", { selected: selected.size, total: new Set([...existing, ...fetched]).size })}</span>
-                </span>
-            }
-            styles={{ body: { maxHeight: "62vh", overflowY: "auto" } }}
-            footer={[
-                <Button key="cancel" onClick={onClose}>
-                    {t("common.cancel")}
-                </Button>,
-                <Button key="confirm" type="primary" onClick={confirm}>
-                    {t("config.modelSelect.confirm")}
-                </Button>,
-            ]}
-        >
-            <div className="flex flex-wrap items-center gap-3">
-                <Input className="min-w-[200px] flex-1" value={search} onChange={(event) => setSearch(event.target.value)} placeholder={t("config.modelSelect.search")} prefix={<Search className="size-4 text-muted-foreground" />} allowClear />
-                <Input className="min-w-[180px] flex-1" value={manual} onChange={(event) => setManual(event.target.value)} onPressEnter={addManual} placeholder={t("config.modelSelect.modelName")} />
-                <Button onClick={addManual}>{t("config.modelSelect.add")}</Button>
-                <Button icon={<RefreshCw className="size-4" />} loading={loading} onClick={() => void fetchModels()}>
-                    {t("config.modelSelect.fetch")}
-                </Button>
-            </div>
-            <div className="mt-2 text-xs text-muted-foreground">{t("config.modelSelect.description")}</div>
+        <Dialog open={open} onOpenChange={(next) => !next && onClose()}>
+            <DialogContent className="max-w-[880px]" aria-describedby={undefined}>
+                <DialogHeader>
+                    <DialogTitle>
+                        {t("config.modelSelect.title")} <span className="ml-2 text-xs font-normal text-muted-foreground">{t("config.modelSelect.selected", { selected: selected.size, total: new Set([...existing, ...fetched]).size })}</span>
+                    </DialogTitle>
+                </DialogHeader>
+                <div className="thin-scrollbar max-h-[62vh] overflow-y-auto">
+                    <div className="flex flex-wrap items-center gap-3">
+                        <UIInput className="min-w-[200px] flex-1" value={search} onChange={(event) => setSearch(event.target.value)} placeholder={t("config.modelSelect.search")} leadingIcon={<Search className="size-4 text-muted-foreground" />} />
+                        <UIInput
+                            className="min-w-[180px] flex-1"
+                            value={manual}
+                            onChange={(event) => setManual(event.target.value)}
+                            onKeyDown={(event) => {
+                                if (event.key === "Enter") addManual();
+                            }}
+                            placeholder={t("config.modelSelect.modelName")}
+                        />
+                        <UIButton variant="soft" onClick={addManual}>
+                            {t("config.modelSelect.add")}
+                        </UIButton>
+                        <UIButton variant="soft" loading={loading} leadingIcon={<RefreshCw className="size-4" />} onClick={() => void fetchModels()}>
+                            {t("config.modelSelect.fetch")}
+                        </UIButton>
+                    </div>
+                    <div className="mt-2 text-xs text-muted-foreground">{t("config.modelSelect.description")}</div>
 
-            <Tabs
-                className="mt-3"
-                activeKey={activeTab}
-                onChange={setActiveTab}
-                items={[
-                    { key: "new", label: t("config.modelSelect.fetchedTab", { count: fetched.length }) },
-                    { key: "existing", label: t("config.modelSelect.existingTab", { count: existing.length }) },
-                ]}
-            />
+                    <Tabs
+                        className="mt-3"
+                        activeKey={activeTab}
+                        onChange={setActiveTab}
+                        items={[
+                            { key: "new", label: t("config.modelSelect.fetchedTab", { count: fetched.length }) },
+                            { key: "existing", label: t("config.modelSelect.existingTab", { count: existing.length }) },
+                        ]}
+                    />
 
-            <div className="mb-3 flex items-center justify-between gap-2">
-                <span className="text-xs text-muted-foreground">{t("config.modelSelect.visibleSelected", { selected: visibleSelectedCount, total: visibleList.length })}</span>
-                <div className="flex gap-2">
-                    <Button size="small" disabled={!visibleList.length} onClick={() => selectVisible(true)}>
-                        {t("config.modelSelect.selectVisible")}
-                    </Button>
-                    <Button size="small" disabled={!visibleSelectedCount} onClick={() => selectVisible(false)}>
-                        {t("config.modelSelect.clearVisible")}
-                    </Button>
+                    <div className="mb-3 flex items-center justify-between gap-2">
+                        <span className="text-xs text-muted-foreground">{t("config.modelSelect.visibleSelected", { selected: visibleSelectedCount, total: visibleList.length })}</span>
+                        <div className="flex gap-2">
+                            <UIButton size="sm" variant="soft" disabled={!visibleList.length} onClick={() => selectVisible(true)}>
+                                {t("config.modelSelect.selectVisible")}
+                            </UIButton>
+                            <UIButton size="sm" variant="soft" disabled={!visibleSelectedCount} onClick={() => selectVisible(false)}>
+                                {t("config.modelSelect.clearVisible")}
+                            </UIButton>
+                        </div>
+                    </div>
+
+                    {visibleList.length ? (
+                        <div className="grid grid-cols-1 gap-x-8 gap-y-3 md:grid-cols-2">
+                            {visibleList.map((name) => (
+                                <label key={name} className="flex cursor-pointer items-center gap-2 text-sm">
+                                    <UICheckbox checked={selected.has(name)} onChange={(event) => toggle(name, event.target.checked)} />
+                                    <span className="truncate" title={name}>
+                                        {name}
+                                    </span>
+                                </label>
+                            ))}
+                        </div>
+                    ) : (
+                        <div className="py-8 text-center text-sm text-muted-foreground">{t(activeTab === "new" ? "config.modelSelect.fetchedEmpty" : "config.modelSelect.existingEmpty")}</div>
+                    )}
                 </div>
-            </div>
-
-            {visibleList.length ? (
-                <div className="grid grid-cols-1 gap-x-8 gap-y-3 md:grid-cols-2">
-                    {visibleList.map((name) => (
-                        <Checkbox key={name} checked={selected.has(name)} onChange={(event) => toggle(name, event.target.checked)}>
-                            <span className="truncate" title={name}>
-                                {name}
-                            </span>
-                        </Checkbox>
-                    ))}
-                </div>
-            ) : (
-                <div className="py-8 text-center text-sm text-muted-foreground">{t(activeTab === "new" ? "config.modelSelect.fetchedEmpty" : "config.modelSelect.existingEmpty")}</div>
-            )}
-        </Modal>
+                <DialogFooter>
+                    <UIButton variant="soft" onClick={onClose}>
+                        {t("common.cancel")}
+                    </UIButton>
+                    <UIButton onClick={confirm}>{t("config.modelSelect.confirm")}</UIButton>
+                </DialogFooter>
+            </DialogContent>
+        </Dialog>
     );
 }

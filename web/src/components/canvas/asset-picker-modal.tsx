@@ -1,12 +1,14 @@
 import { useEffect, useMemo, useState } from "react";
-import { Empty, Input, Modal, Pagination, Tag } from "antd";
+import { Empty, Pagination, Tag } from "antd";
 import { Search } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
+import { Dialog, DialogContent, DialogHeader, DialogTitle, UIInput } from "@/components/ui";
 import { cn } from "@/lib/utils";
 import { useAssetStore, type Asset } from "@/stores/use-asset-store";
 
-export type InsertAssetPayload = { kind: "text"; content: string; title: string } | { kind: "image"; dataUrl: string; title: string; storageKey?: string } | { kind: "video"; url: string; title: string; storageKey?: string; width?: number; height?: number };
+export type InsertAssetPayload =
+    { kind: "text"; content: string; title: string } | { kind: "image"; dataUrl: string; title: string; storageKey?: string } | { kind: "video"; url: string; title: string; storageKey?: string; width?: number; height?: number };
 
 type Props = {
     open: boolean;
@@ -18,9 +20,16 @@ type Props = {
 export function AssetPickerModal({ open, onInsert, onClose }: Props) {
     const { t } = useTranslation();
     return (
-        <Modal title={t("canvas.assetPicker.title")} open={open} onCancel={onClose} footer={null} width={860} destroyOnHidden styles={{ body: { padding: "0 24px 24px", minHeight: 480 } }}>
-            <MyAssetsTab onInsert={onInsert} />
-        </Modal>
+        <Dialog open={open} onOpenChange={(next) => !next && onClose()}>
+            <DialogContent className="max-w-[860px]" aria-describedby={undefined}>
+                <DialogHeader>
+                    <DialogTitle>{t("canvas.assetPicker.title")}</DialogTitle>
+                </DialogHeader>
+                <div className="min-h-[480px]">
+                    <MyAssetsTab onInsert={onInsert} />
+                </div>
+            </DialogContent>
+        </Dialog>
     );
 }
 
@@ -47,7 +56,9 @@ function PickerCard({ title, kind, cover, onClick }: { title: string; kind: stri
                     <Tag className="m-0 shrink-0 text-[10px]">{t(`assets.kinds.${kind}`)}</Tag>
                 </div>
             </div>
-            <div className="pointer-events-none absolute inset-0 flex items-center justify-center bg-background/0 text-sm font-medium text-white opacity-0 transition group-hover:bg-background/55 group-hover:opacity-100">{t("canvas.assetPicker.insert")}</div>
+            <div className="pointer-events-none absolute inset-0 flex items-center justify-center bg-background/0 text-sm font-medium text-white opacity-0 transition group-hover:bg-background/55 group-hover:opacity-100">
+                {t("canvas.assetPicker.insert")}
+            </div>
         </button>
     );
 }
@@ -78,20 +89,22 @@ function MyAssetsTab({ onInsert }: { onInsert: (payload: InsertAssetPayload) => 
         if (asset.kind === "text") {
             onInsert({ kind: "text", content: asset.data.content, title: asset.title });
         } else {
-            onInsert(asset.kind === "video" ? { kind: "video", url: asset.data.url, storageKey: asset.data.storageKey, title: asset.title, width: asset.data.width, height: asset.data.height } : { kind: "image", dataUrl: asset.data.dataUrl, storageKey: asset.data.storageKey, title: asset.title });
+            onInsert(
+                asset.kind === "video"
+                    ? { kind: "video", url: asset.data.url, storageKey: asset.data.storageKey, title: asset.title, width: asset.data.width, height: asset.data.height }
+                    : { kind: "image", dataUrl: asset.data.dataUrl, storageKey: asset.data.storageKey, title: asset.title },
+            );
         }
     };
 
     return (
         <div className="space-y-4">
             <div className="flex flex-wrap items-center gap-3">
-                <Input
+                <UIInput
                     className="w-56"
-                    size="small"
-                    prefix={<Search className="size-3.5 text-muted-foreground" />}
+                    leadingIcon={<Search className="size-3.5 text-muted-foreground" />}
                     placeholder={t("canvas.assetPicker.search")}
                     value={keyword}
-                    allowClear
                     onChange={(e) => {
                         setPage(1);
                         setKeyword(e.target.value);

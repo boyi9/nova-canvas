@@ -1,9 +1,10 @@
 import { useEffect, useMemo, useState, type ReactNode } from "react";
-import { App, Modal, Segmented, Tooltip } from "antd";
+import { App, Segmented, Tooltip } from "antd";
 import { Download, Ellipsis, FolderPlus, Image as ImageIcon, Info, MessageSquare, Minus, Music2, Palette, Pencil, Plus, RefreshCw, Settings2, Trash2, Upload, Video } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
 import { canvasThemes } from "@/lib/canvas-theme";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui";
 import { worldToScreen } from "@/lib/canvas/viewport";
 import { getNodeDefinition } from "@/lib/canvas/node-registry";
 import { formatBytes, getDataUrlByteSize } from "@/lib/image-utils";
@@ -299,56 +300,61 @@ export function CanvasNodeInfoModal({ node, open, onClose }: { node: CanvasNodeD
     );
 
     return (
-        <Modal className="canvas-node-info-modal" title={title} open={open && Boolean(node)} centered footer={null} onCancel={onClose}>
-            {node ? (
-                <div className="h-[56vh] min-h-[360px] select-text text-sm" data-canvas-shortcuts-ignore>
-                    {view === "info" ? (
-                        <div className="thin-scrollbar h-full space-y-3 overflow-auto pr-1">
-                            <InfoRow label="ID" value={node.id} />
-                            <InfoRow label={t("canvas.nodeToolbar.name")} value={node.title || t("canvas.node.untitled")} />
-                            <InfoRow
-                                label={t("canvas.nodeToolbar.type")}
-                                value={
-                                    node.type === CanvasNodeType.Group
-                                        ? t("canvas.node.group")
-                                        : node.type === CanvasNodeType.Config
-                                          ? t("canvas.configNode.title")
-                                          : [
-                                                  CanvasNodeType.Image,
-                                                  CanvasNodeType.Video,
-                                                  CanvasNodeType.Audio,
-                                                  CanvasNodeType.Text,
-                                                  CanvasNodeType.NovaText,
-                                                  CanvasNodeType.Product,
-                                                  CanvasNodeType.Storyboard,
-                                                  CanvasNodeType.VideoTrack,
-                                                  CanvasNodeType.Recipe,
-                                                  CanvasNodeType.Multimodal,
-                                              ].includes(node.type as CanvasNodeType)
-                                            ? t(`assets.kinds.${node.type}`)
-                                            : getNodeDefinition(node.type)?.title || node.type
-                                }
-                            />
-                            <InfoRow label={t("canvas.nodeToolbar.size")} value={`${Math.round(node.width)} x ${Math.round(node.height)}`} />
-                            <InfoRow label={t("canvas.nodeToolbar.position")} value={`${Math.round(node.position.x)}, ${Math.round(node.position.y)}`} />
-                            <InfoRow label={t("canvas.nodeToolbar.status")} value={node.metadata?.status || "idle"} />
-                            {batchCount > 1 ? <InfoRow label={t("canvas.nodeToolbar.imageGroup")} value={t("canvas.configNode.images", { count: batchCount })} /> : null}
-                            {node.metadata?.prompt ? <InfoRow label={t("canvas.configNode.prompt")} value={node.metadata.prompt} /> : null}
-                            {imageBytes ? <InfoRow label={t("canvas.nodeToolbar.imageSize")} value={formatBytes(imageBytes)} /> : null}
-                            {node.metadata?.errorDetails ? (
-                                <div className="rounded-lg border p-3 text-red-400" style={{ borderColor: theme.node.stroke }}>
-                                    {node.metadata.errorDetails}
-                                </div>
-                            ) : null}
-                        </div>
-                    ) : (
-                        <pre className="thin-scrollbar h-full overflow-auto rounded-lg border p-3 text-xs leading-5" style={{ background: theme.node.fill, borderColor: theme.node.stroke, color: theme.node.text }}>
-                            {json}
-                        </pre>
-                    )}
-                </div>
-            ) : null}
-        </Modal>
+        <Dialog open={open && Boolean(node)} onOpenChange={(next) => !next && onClose()}>
+            <DialogContent className="max-w-[520px]" aria-describedby={undefined}>
+                <DialogHeader>
+                    <DialogTitle>{title}</DialogTitle>
+                </DialogHeader>
+                {node ? (
+                    <div className="h-[56vh] min-h-[360px] select-text text-sm" data-canvas-shortcuts-ignore>
+                        {view === "info" ? (
+                            <div className="thin-scrollbar h-full space-y-3 overflow-auto pr-1">
+                                <InfoRow label="ID" value={node.id} />
+                                <InfoRow label={t("canvas.nodeToolbar.name")} value={node.title || t("canvas.node.untitled")} />
+                                <InfoRow
+                                    label={t("canvas.nodeToolbar.type")}
+                                    value={
+                                        node.type === CanvasNodeType.Group
+                                            ? t("canvas.node.group")
+                                            : node.type === CanvasNodeType.Config
+                                              ? t("canvas.configNode.title")
+                                              : [
+                                                      CanvasNodeType.Image,
+                                                      CanvasNodeType.Video,
+                                                      CanvasNodeType.Audio,
+                                                      CanvasNodeType.Text,
+                                                      CanvasNodeType.NovaText,
+                                                      CanvasNodeType.Product,
+                                                      CanvasNodeType.Storyboard,
+                                                      CanvasNodeType.VideoTrack,
+                                                      CanvasNodeType.Recipe,
+                                                      CanvasNodeType.Multimodal,
+                                                  ].includes(node.type as CanvasNodeType)
+                                                ? t(`assets.kinds.${node.type}`)
+                                                : getNodeDefinition(node.type)?.title || node.type
+                                    }
+                                />
+                                <InfoRow label={t("canvas.nodeToolbar.size")} value={`${Math.round(node.width)} x ${Math.round(node.height)}`} />
+                                <InfoRow label={t("canvas.nodeToolbar.position")} value={`${Math.round(node.position.x)}, ${Math.round(node.position.y)}`} />
+                                <InfoRow label={t("canvas.nodeToolbar.status")} value={node.metadata?.status || "idle"} />
+                                {batchCount > 1 ? <InfoRow label={t("canvas.nodeToolbar.imageGroup")} value={t("canvas.configNode.images", { count: batchCount })} /> : null}
+                                {node.metadata?.prompt ? <InfoRow label={t("canvas.configNode.prompt")} value={node.metadata.prompt} /> : null}
+                                {imageBytes ? <InfoRow label={t("canvas.nodeToolbar.imageSize")} value={formatBytes(imageBytes)} /> : null}
+                                {node.metadata?.errorDetails ? (
+                                    <div className="rounded-lg border p-3 text-destructive" style={{ borderColor: theme.node.stroke }}>
+                                        {node.metadata.errorDetails}
+                                    </div>
+                                ) : null}
+                            </div>
+                        ) : (
+                            <pre className="thin-scrollbar h-full overflow-auto rounded-lg border p-3 text-xs leading-5" style={{ background: theme.node.fill, borderColor: theme.node.stroke, color: theme.node.text }}>
+                                {json}
+                            </pre>
+                        )}
+                    </div>
+                ) : null}
+            </DialogContent>
+        </Dialog>
     );
 }
 

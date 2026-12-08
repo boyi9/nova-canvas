@@ -82,27 +82,29 @@
 - 判定：解析每个文件的 import 来源——组件从 `@/components/ui` 引入计为「复用」，从 `antd` 引入或裸标签计为「未复用」。
 - 整体复用率 = 5 个可量化分类的 `shared / (shared + legacy)`。
 
-### 3.1 当前基线（2026-12-08 批次 3 迁移后实测）
+### 3.1 当前基线（2026-12-08 批次 4 迁移后实测）
 
 | 分类 | 复用 | 未复用(antd/原生) | 总数 | 复用率 |
 | --- | --- | --- | --- | --- |
-| buttons | 36 | 437 | 473 | 7.6% |
-| forms | 74 | 169 | 243 | 30.5% |
-| modals | 21 | 28 | 49 | 42.9% |
+| buttons | 46 | 427 | 473 | 9.7% |
+| forms | 78 | 165 | 243 | 32.1% |
+| modals | 25 | 24 | 49 | 51% |
 | dropdowns | 0 | 4 | 4 | 0% |
 | colors | 0 | 4 | 4 | 0% |
 | property-panel（新增采纳） | 0 | — | — | 采纳计数 0 |
-| **整体** | **131** | **642** | **773** | **16.9%** |
+| **整体** | **149** | **624** | **773** | **19.3%** |
 
 - 批次 1：`canvas-compliance-modal`、`prompt-library`、`prompt-detail-dialog`、`prompt-select-dialog`、`version-release-modal`、`membership-onboarding`（2 处）、`ai-provider-chat` —— 8 处 `Modal→Dialog`，并顺带迁移同文件的 Button/Input/Select/TextArea/Tag。
 - 批次 2：`hit-fission`、`video-generator`、`batch-hero-image`、`ecommerce-full-flow`、`script-runner`、`scenario-studio` —— 6 处 `Modal→Dialog` + antd `Select/Input/TextArea/Button/Tag` 全量转库组件（Radix Select 为子树结构，一个下拉 = `Select/SelectTrigger/SelectContent/SelectItem×N` 多个标签实例，切换后实例计数被天然放大、总数分母也随之增长；口径偏乐观但均为真实采纳，后续批次可考虑按控件实例归一化）。
 - 批次 3（画布节点弹窗）：`canvas-delete-projects-dialog`、`canvas-node-angle-dialog`、`canvas-node-upscale-dialog`、`canvas-node-crop-dialog`、`canvas-node-split-dialog`、`canvas-node-mask-edit-dialog`、`canvas-zoom-controls`（快捷键弹窗） —— 7 处 `Modal→Dialog`，独立 `Button→UIButton`，antd `Slider→UISlider`（新增库组件）、`Input.TextArea→UITextarea`；Tooltip 包裹的图标按钮暂保留 antd（rc-trigger 依赖子元素 ref，复杂控件按使用规则允许后手）。新增稳定 E2E「画布内快捷键弹窗开关」（稳定子集 33→34）。
 
-**结论：应用侧组件复用率当前为 16.9%（批次 3 后），距 ≥80% 仍需迁移剩余集中地：** `pages/canvas/project.tsx`（6+ 处 Modal + `modal.confirm` + 大量 Button）、`canvas-node-hover-toolbar`（其 `.canvas-node-info-modal` 的 antd 内部 DOM 样式需一并迁移）、`app-config-modal`（Form/Tabs）、`canvas-image-toolbar-settings-modal`、`canvas-plugin-manager-modal`、`asset-picker-modal`、`model-select-modal`、`model-script-editor`、`CollabPanel`、`VideoEditor` 及 image/video/prompts/assets 页面存量控件。该指标不是“组件不存在”，而是“存量页面尚未迁移”——按批次推进中。
+- 批次 4（配置/选择器族）：`model-script-editor`、`asset-picker-modal`、`model-select-modal`、`canvas-node-hover-toolbar`（节点信息弹窗） —— 4 处 `Modal→Dialog`；`Input→UIInput`（allowClear/onPressEnter 用 leadingIcon/onKeyDown 等价实现）、`Checkbox→UICheckbox+label`、独立 `Button→UIButton`；globals.css 中 `.canvas-node-info-modal` 的 antd 内部选择器样式随迁移删除。`canvas-plugin-manager-modal`（432 行，Popconfirm/Checkbox.Group/Tabs 复合）与 `canvas-image-toolbar-settings-modal`（Form 驱动）留待下一批专项处理。
+
+**结论：应用侧组件复用率当前为 19.3%（批次 4 后），距 ≥80% 仍需迁移剩余集中地：** `pages/canvas/project.tsx`（6+ 处 Modal + `modal.confirm` + 大量 Button）、`canvas-plugin-manager-modal`（Popconfirm/Checkbox.Group/Tabs 复合）、`canvas-image-toolbar-settings-modal`（Form 驱动）、`app-config-modal`（Form/Tabs）、`CollabPanel`、`VideoEditor`、`prompt-select-dialog` 之外的 image/video/prompts/assets 页面存量控件、以及散布各页的 antd Button。该指标不是“组件不存在”，而是“存量页面尚未迁移”——按批次推进中。
 
 ### 3.2 迁移到 ≥80% 的计划
 
-1. 已在 CI 加入 `UI Reuse Report` job（`node scripts/measure-ui-reuse.mjs --min=16`，随批次推进上调），作为**只增不减的棘轮**：任何删除/绕开复用导致低于地板的 PR 会被拦下。
+1. 已在 CI 加入 `UI Reuse Report` job（`node scripts/measure-ui-reuse.mjs --min=18`，随批次推进上调），作为**只增不减的棘轮**：任何删除/绕开复用导致低于地板的 PR 会被拦下。
 2. 按风险从低到高迁移：① 错误/空状态等无像素验收的独立页；② 弹窗 `Modal→Dialog`；③ 表单 `Input/Switch/Checkbox→UI*`；④ 高频 `Button→UIButton`（保留 loading/danger/size 映射）；⑤ 属性/样式面板（`ShapeStylePanel` 等重复色板逻辑收敛到 `UIColorPicker`）。
 3. 每迁完一批，上调 `--min` 与本文基线，直到整体 ≥80%，再把 `UI Reuse Report` 的 `--min` 设为 80 作为硬门禁。
 
@@ -121,5 +123,5 @@
 | 六大类 + 反馈组件存在且可用（含按钮矩阵/soft·ok·warn·block/input success/tag/callout/progress/skeleton/UISlider） | 单测 `ui-components.test.tsx` | 13/13 |
 | 展示页真实交互（含表单校验/弹窗计数/下拉选择/颜色/属性面板/反馈区可见） | `e2e/component-library.spec.ts` | 1/1 |
 | 令牌采纳与弹窗迁移未破坏已验收行为（画布/选择/状态/高级交互 + 画布内 Dialog 冒烟） | 稳定 E2E 子集 | 34/34 |
-| 复用率可度量、可回归拦截 | `measure-ui-reuse.mjs` + CI 棘轮 | 生效（16.9%，地板 16） |
+| 复用率可度量、可回归拦截 | `measure-ui-reuse.mjs` + CI 棘轮 | 生效（19.3%，地板 18） |
 | 类型 / 静态检查 / 构建 | `typecheck` / `lint:ci` / `build` | 通过 |
