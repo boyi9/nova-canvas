@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { App, Button, Checkbox, Input, Modal, Popconfirm, Switch, Tabs } from "antd";
+import { App, Button, Checkbox, Popconfirm, Tabs } from "antd";
 import { AlertTriangle, Download, Puzzle, RefreshCw, Trash2 } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
+import { Dialog, DialogContent, DialogHeader, DialogTitle, UIButton, UICallout, UIInput, UISwitch, UITextarea } from "@/components/ui";
 import { canvasThemes } from "@/lib/canvas-theme";
 import { installPluginFromUrl, setPluginEnabled, uninstallPlugin, updatePlugin } from "@/lib/canvas/plugin-loader";
 import { loadIframePluginFromUrl, subscribeAllPluginEvents, getIframePlugin, runIframeScript, type PluginEvent } from "@/lib/canvas/plugin-iframe-loader";
@@ -165,19 +166,26 @@ export function CanvasPluginManagerModal({ open, onClose }: { open: boolean; onC
     // Highlight the update action when a newer remote version is available.
     const installedControls = (record: InstalledPlugin, upgradable = false) => (
         <>
-            <Switch size="small" checked={record.enabled} loading={busyId === record.id} onChange={(checked) => runOnPlugin(record, () => setPluginEnabled(record, checked), t(checked ? "canvas.plugins.enabled" : "canvas.plugins.disabled"))} />
+            <UISwitch checked={record.enabled} disabled={busyId === record.id} onCheckedChange={(checked) => runOnPlugin(record, () => setPluginEnabled(record, checked), t(checked ? "canvas.plugins.enabled" : "canvas.plugins.disabled"))} />
             {!record.local && (
                 <>
-                    <Button
-                        type={upgradable ? "primary" : "text"}
-                        size="small"
-                        icon={<RefreshCw className="size-4" />}
+                    <UIButton
+                        variant={upgradable ? "primary" : "ghost"}
+                        size="xs"
+                        leadingIcon={<RefreshCw className="size-3.5" />}
                         loading={busyId === record.id}
                         title={t(upgradable ? "canvas.plugins.upgradeAvailable" : "canvas.plugins.updateFromSource")}
-                        onClick={() => runOnPlugin(record, async () => {
-                            if (record.sandbox) await loadIframePluginFromUrl(record.url, { bustCache: true });
-                            else await updatePlugin(record);
-                        }, t("canvas.plugins.updated"))}
+                        onClick={() =>
+                            runOnPlugin(
+                                record,
+                                async () => {
+                                    if (record.sandbox) await loadIframePluginFromUrl(record.url, { bustCache: true });
+                                    else await updatePlugin(record);
+                                },
+                                t("canvas.plugins.updated"),
+                            )
+                        }
+                        aria-label={t(upgradable ? "canvas.plugins.upgradeAvailable" : "canvas.plugins.updateFromSource")}
                     />
                     <Popconfirm title={t("canvas.plugins.uninstallTitle")} okText={t("canvas.plugins.uninstall")} cancelText={t("canvas.editors.cancel")} onConfirm={() => uninstallPlugin(record.id)}>
                         <Button type="text" size="small" danger icon={<Trash2 className="size-4" />} title={t("canvas.plugins.uninstall")} />
@@ -235,9 +243,9 @@ export function CanvasPluginManagerModal({ open, onClose }: { open: boolean; onC
                 <div className="text-xs" style={{ color: theme.node.muted }}>
                     {t("canvas.plugins.officialDescription")}
                 </div>
-                <Button type="text" size="small" icon={<RefreshCw className={`size-4 ${loadingOfficial ? "animate-spin" : ""}`} />} onClick={loadOfficial} disabled={loadingOfficial}>
+                <UIButton size="xs" variant="ghost" leadingIcon={<RefreshCw className={`size-3.5 ${loadingOfficial ? "animate-spin" : ""}`} />} onClick={loadOfficial} disabled={loadingOfficial}>
                     {t("canvas.plugins.refresh")}
-                </Button>
+                </UIButton>
             </div>
             {officialError ? (
                 <div className="rounded-lg border px-3 py-2 text-xs" style={{ borderColor: theme.node.stroke, color: theme.node.muted }}>
@@ -264,9 +272,9 @@ export function CanvasPluginManagerModal({ open, onClose }: { open: boolean; onC
                             record ? (
                                 installedControls(record, upgradable)
                             ) : (
-                                <Button type="primary" size="small" icon={<Download className="size-4" />} loading={busyId === entry.id} onClick={() => handleInstallOfficial(entry)}>
+                                <UIButton size="sm" leadingIcon={<Download className="size-3.5" />} loading={busyId === entry.id} onClick={() => handleInstallOfficial(entry)}>
                                     {t("canvas.plugins.install")}
-                                </Button>
+                                </UIButton>
                             ),
                         );
                     })}
@@ -275,7 +283,9 @@ export function CanvasPluginManagerModal({ open, onClose }: { open: boolean; onC
         </div>
     );
 
-    const localTab = <div className="thin-scrollbar max-h-[52vh] space-y-2 overflow-auto">{localPlugins.map((record) => row(record.id, <Puzzle className="size-4" />, record.name, record.version, record.description || record.url, installedControls(record)))}</div>;
+    const localTab = (
+        <div className="thin-scrollbar max-h-[52vh] space-y-2 overflow-auto">{localPlugins.map((record) => row(record.id, <Puzzle className="size-4" />, record.name, record.version, record.description || record.url, installedControls(record)))}</div>
+    );
 
     const formatPayload = (payload?: unknown): string => {
         if (payload == null) return "";
@@ -296,40 +306,46 @@ export function CanvasPluginManagerModal({ open, onClose }: { open: boolean; onC
     const thirdPartyTab = (
         <div className="space-y-3">
             <div className="flex items-center gap-2 text-xs" style={{ color: theme.node.muted }}>
-                <Switch size="small" checked={sandbox} onChange={setSandbox} />
+                <UISwitch checked={sandbox} onCheckedChange={setSandbox} />
                 <span title={t("canvas.plugins.sandboxHint")}>{t("canvas.plugins.sandbox")}</span>
             </div>
             <div className="flex gap-2">
-                <Input placeholder={t("canvas.plugins.urlPlaceholder")} value={url} onChange={(event) => setUrl(event.target.value)} onPressEnter={handleInstallUrl} allowClear />
-                <Button type="primary" loading={installing} onClick={handleInstallUrl} icon={<Puzzle className="size-4" />}>
+                <UIInput placeholder={t("canvas.plugins.urlPlaceholder")} value={url} onChange={(event) => setUrl(event.target.value)} onKeyDown={(event) => event.key === "Enter" && void handleInstallUrl()} />
+                <UIButton leadingIcon={<Puzzle className="size-4" />} loading={installing} onClick={handleInstallUrl}>
                     {t("canvas.plugins.install")}
-                </Button>
+                </UIButton>
             </div>
-            <div className="thin-scrollbar max-h-[42vh] space-y-2 overflow-auto">{thirdPartyPlugins.length === 0 ? emptyHint(t("canvas.plugins.noThirdParty")) : thirdPartyPlugins.map((record) => row(record.id, <Puzzle className="size-4" />, record.name, record.version, record.description || record.url, installedControls(record)))}</div>
+            <div className="thin-scrollbar max-h-[42vh] space-y-2 overflow-auto">
+                {thirdPartyPlugins.length === 0
+                    ? emptyHint(t("canvas.plugins.noThirdParty"))
+                    : thirdPartyPlugins.map((record) => row(record.id, <Puzzle className="size-4" />, record.name, record.version, record.description || record.url, installedControls(record)))}
+            </div>
             <div className="space-y-1.5 rounded-lg border px-3 py-2" style={{ borderColor: theme.node.stroke, background: theme.node.fill }}>
                 <div className="flex items-center justify-between">
-                    <span className="text-xs font-medium" style={{ color: theme.node.text }}>{t("canvas.plugins.events")}</span>
+                    <span className="text-xs font-medium" style={{ color: theme.node.text }}>
+                        {t("canvas.plugins.events")}
+                    </span>
                     {events.length > 0 && (
-                        <Button type="text" size="small" onClick={() => setEvents([])}>
+                        <UIButton size="xs" variant="ghost" onClick={() => setEvents([])}>
                             {t("canvas.plugins.eventsClear")}
-                        </Button>
+                        </UIButton>
                     )}
                 </div>
                 <div className="thin-scrollbar max-h-[16vh] space-y-1 overflow-auto">
-                    {events.length === 0 ? (
-                        emptyHint(t("canvas.plugins.eventsEmpty"))
-                    ) : (
-                        events
-                            .slice()
-                            .reverse()
-                            .map((e) => (
-                                <div key={e.key} className="rounded-md border px-2 py-1 text-xs" style={{ borderColor: theme.node.stroke, color: theme.node.muted }}>
-                                    <span className="font-medium" style={{ color: theme.node.text }}>{recordById.get(e.pluginId)?.name ?? e.pluginId}</span>
-                                    <span> · {e.event.type}</span>
-                                    <span>{formatPayload(e.event.payload)}</span>
-                                </div>
-                            ))
-                    )}
+                    {events.length === 0
+                        ? emptyHint(t("canvas.plugins.eventsEmpty"))
+                        : events
+                              .slice()
+                              .reverse()
+                              .map((e) => (
+                                  <div key={e.key} className="rounded-md border px-2 py-1 text-xs" style={{ borderColor: theme.node.stroke, color: theme.node.muted }}>
+                                      <span className="font-medium" style={{ color: theme.node.text }}>
+                                          {recordById.get(e.pluginId)?.name ?? e.pluginId}
+                                      </span>
+                                      <span> · {e.event.type}</span>
+                                      <span>{formatPayload(e.event.payload)}</span>
+                                  </div>
+                              ))}
                 </div>
             </div>
         </div>
@@ -337,35 +353,33 @@ export function CanvasPluginManagerModal({ open, onClose }: { open: boolean; onC
 
     const scriptTab = (
         <div className="space-y-3">
-            <div className="text-xs" style={{ color: theme.node.muted }}>{t("canvas.plugins.scriptDescription")}</div>
-            <div className="flex gap-2">
-                <Input placeholder={t("canvas.plugins.scriptUrl")} value={scriptUrl} onChange={(event) => setScriptUrl(event.target.value)} allowClear />
-                <Button disabled={!scriptUrl.trim()} onClick={() => void loadExample(scriptUrl.trim())} icon={<Download className="size-4" />}>
-                    {t("canvas.plugins.scriptLoadUrl")}
-                </Button>
+            <div className="text-xs" style={{ color: theme.node.muted }}>
+                {t("canvas.plugins.scriptDescription")}
             </div>
-            <Input placeholder={t("canvas.plugins.scriptName")} value={scriptName} onChange={(event) => setScriptName(event.target.value)} />
-            <Input.TextArea
-                placeholder={t("canvas.plugins.scriptSourcePlaceholder")}
-                value={scriptSource}
-                onChange={(event) => setScriptSource(event.target.value)}
-                autoSize={{ minRows: 8, maxRows: 16 }}
-                style={{ fontFamily: "monospace" }}
-            />
+            <div className="flex gap-2">
+                <UIInput placeholder={t("canvas.plugins.scriptUrl")} value={scriptUrl} onChange={(event) => setScriptUrl(event.target.value)} />
+                <UIButton variant="soft" disabled={!scriptUrl.trim()} onClick={() => void loadExample(scriptUrl.trim())} leadingIcon={<Download className="size-4" />}>
+                    {t("canvas.plugins.scriptLoadUrl")}
+                </UIButton>
+            </div>
+            <UIInput placeholder={t("canvas.plugins.scriptName")} value={scriptName} onChange={(event) => setScriptName(event.target.value)} />
+            <UITextarea placeholder={t("canvas.plugins.scriptSourcePlaceholder")} value={scriptSource} onChange={(event) => setScriptSource(event.target.value)} rows={8} className="font-mono" />
             <div>
-                <div className="mb-1 text-xs" style={{ color: theme.node.muted }}>{t("canvas.plugins.scriptCapabilities")}</div>
+                <div className="mb-1 text-xs" style={{ color: theme.node.muted }}>
+                    {t("canvas.plugins.scriptCapabilities")}
+                </div>
                 <Checkbox.Group value={scriptCaps} onChange={(value) => setScriptCaps(value as string[])} options={SCRIPT_CAPABILITY_OPTIONS} />
             </div>
             <div className="flex flex-wrap gap-2">
                 {scriptExamples.map((example) => (
-                    <Button key={example.url} size="small" onClick={() => void loadExample(example.url)}>
+                    <UIButton key={example.url} size="xs" variant="soft" onClick={() => void loadExample(example.url)}>
                         {example.label}
-                    </Button>
+                    </UIButton>
                 ))}
             </div>
-            <Button type="primary" block loading={scriptRunning} onClick={handleRunScript} icon={<Puzzle className="size-4" />}>
+            <UIButton block loading={scriptRunning} onClick={handleRunScript} leadingIcon={<Puzzle className="size-4" />}>
                 {t("canvas.plugins.scriptRun")}
-            </Button>
+            </UIButton>
             <div className="rounded-lg border px-3 py-2 text-xs" style={{ borderColor: theme.node.stroke, background: theme.node.fill, color: theme.node.muted }}>
                 {t("canvas.plugins.scriptHint")}
             </div>
@@ -375,38 +389,40 @@ export function CanvasPluginManagerModal({ open, onClose }: { open: boolean; onC
     const panels = useSandboxPanelStore((s) => s.panels);
     const panelTab = (
         <div className="thin-scrollbar max-h-[52vh] space-y-2 overflow-auto">
-            {Object.keys(panels).length === 0 ? (
-                emptyHint(t("canvas.plugins.panelEmpty"))
-            ) : (
-                Object.entries(panels).map(([pluginId, view]) => {
-                    const name = recordById.get(pluginId)?.name ?? pluginId;
-                    return (
-                        <div key={pluginId} className="rounded-lg border px-3 py-2" style={{ borderColor: theme.node.stroke, background: theme.node.fill }}>
-                            <div className="text-sm font-medium" style={{ color: theme.node.text }}>{view.title || name}</div>
-                            {view.description ? <div className="mt-0.5 text-xs" style={{ color: theme.node.muted }}>{view.description}</div> : null}
-                            {view.image ? (
-                                <img src={view.image} alt={view.title || name} className="mt-2 max-h-44 rounded-lg border" style={{ borderColor: theme.node.stroke }} />
-                            ) : null}
-                            {view.actions && view.actions.length > 0 ? (
-                                <div className="mt-2 flex flex-wrap gap-2">
-                                    {view.actions.map((a) => (
-                                        <Button
-                                            key={a.id}
-                                            size="small"
-                                            type={a.kind === "primary" ? "primary" : "default"}
-                                            onClick={() => {
-                                                void getIframePlugin(pluginId)?.sandbox.call("onPanelAction", { actionId: a.id });
-                                            }}
-                                        >
-                                            {a.label}
-                                        </Button>
-                                    ))}
-                                </div>
-                            ) : null}
-                        </div>
-                    );
-                })
-            )}
+            {Object.keys(panels).length === 0
+                ? emptyHint(t("canvas.plugins.panelEmpty"))
+                : Object.entries(panels).map(([pluginId, view]) => {
+                      const name = recordById.get(pluginId)?.name ?? pluginId;
+                      return (
+                          <div key={pluginId} className="rounded-lg border px-3 py-2" style={{ borderColor: theme.node.stroke, background: theme.node.fill }}>
+                              <div className="text-sm font-medium" style={{ color: theme.node.text }}>
+                                  {view.title || name}
+                              </div>
+                              {view.description ? (
+                                  <div className="mt-0.5 text-xs" style={{ color: theme.node.muted }}>
+                                      {view.description}
+                                  </div>
+                              ) : null}
+                              {view.image ? <img src={view.image} alt={view.title || name} className="mt-2 max-h-44 rounded-lg border" style={{ borderColor: theme.node.stroke }} /> : null}
+                              {view.actions && view.actions.length > 0 ? (
+                                  <div className="mt-2 flex flex-wrap gap-2">
+                                      {view.actions.map((a) => (
+                                          <UIButton
+                                              key={a.id}
+                                              size="sm"
+                                              variant={a.kind === "primary" ? "primary" : "soft"}
+                                              onClick={() => {
+                                                  void getIframePlugin(pluginId)?.sandbox.call("onPanelAction", { actionId: a.id });
+                                              }}
+                                          >
+                                              {a.label}
+                                          </UIButton>
+                                      ))}
+                                  </div>
+                              ) : null}
+                          </div>
+                      );
+                  })}
         </div>
     );
 
@@ -419,14 +435,18 @@ export function CanvasPluginManagerModal({ open, onClose }: { open: boolean; onC
     ];
 
     return (
-        <Modal title={t("canvas.plugins.title")} open={open} onCancel={onClose} footer={null} centered width={640}>
-            <div className="space-y-3">
-                <div className="flex items-start gap-2 rounded-lg border px-3 py-2 text-xs leading-5" style={{ borderColor: "#f59e0b55", background: "#f59e0b14", color: theme.node.text }}>
-                    <AlertTriangle className="mt-0.5 size-4 shrink-0 text-amber-500" />
-                    <span>{t("canvas.plugins.warning")}</span>
+        <Dialog open={open} onOpenChange={(next) => !next && onClose()}>
+            <DialogContent className="max-w-[640px]" aria-describedby={undefined}>
+                <DialogHeader>
+                    <DialogTitle>{t("canvas.plugins.title")}</DialogTitle>
+                </DialogHeader>
+                <div className="space-y-3">
+                    <UICallout tone="warn" icon={<AlertTriangle />}>
+                        {t("canvas.plugins.warning")}
+                    </UICallout>
+                    <Tabs defaultActiveKey="official" items={tabs} />
                 </div>
-                <Tabs defaultActiveKey="official" items={tabs} />
-            </div>
-        </Modal>
+            </DialogContent>
+        </Dialog>
     );
 }
