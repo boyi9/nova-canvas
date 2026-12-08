@@ -1,8 +1,10 @@
-import { App, Button, Select, Switch, Tag } from "antd";
+import { App, Select } from "antd";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Eye, Pencil, Plus, RefreshCw, Trash2 } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
+
+import { UIButton, UISwitch, UITag } from "@/components/ui";
 
 import { PromptSourceEditorDrawer } from "./prompt-source-editor-drawer";
 import { PromptSourceContentModal } from "./prompt-source-content-modal";
@@ -33,11 +35,7 @@ export function ConfigPromptSources() {
     const intervalOptions = PROMPT_SOURCE_INTERVALS.map((value) => ({ value, label: t(`config.promptSources.intervals.${intervalKey(value)}`) }));
 
     const invalidatePrompts = async () => {
-        await Promise.all([
-            queryClient.invalidateQueries({ queryKey: ["prompts"] }),
-            queryClient.invalidateQueries({ queryKey: ["side-panel-prompts"] }),
-            queryClient.invalidateQueries({ queryKey: STATUS_QUERY_KEY }),
-        ]);
+        await Promise.all([queryClient.invalidateQueries({ queryKey: ["prompts"] }), queryClient.invalidateQueries({ queryKey: ["side-panel-prompts"] }), queryClient.invalidateQueries({ queryKey: STATUS_QUERY_KEY })]);
     };
 
     const handleSave = (source: PromptSource) => {
@@ -91,9 +89,9 @@ export function ConfigPromptSources() {
     return (
         <div>
             <div className="mb-4 flex flex-wrap items-center justify-end gap-3">
-                <Button type="primary" icon={<Plus className="size-4" />} onClick={() => setEditingSource(addSource())}>
+                <UIButton leadingIcon={<Plus className="size-4" />} onClick={() => setEditingSource(addSource())}>
                     {t("config.promptSources.add")}
-                </Button>
+                </UIButton>
             </div>
 
             <div className="space-y-2">
@@ -101,30 +99,52 @@ export function ConfigPromptSources() {
                     const status = statusQuery.data?.[source.id];
                     return (
                         <div key={source.id} className="flex flex-wrap items-center gap-3 rounded-lg border border-border px-4 py-3 dark:border-border">
-                            <Switch size="small" checked={source.enabled} onChange={(checked) => { toggleSource(source.id, checked); void invalidatePrompts(); }} />
+                            <UISwitch
+                                checked={source.enabled}
+                                onCheckedChange={(checked) => {
+                                    toggleSource(source.id, checked);
+                                    void invalidatePrompts();
+                                }}
+                            />
                             <div className="min-w-[220px] flex-1">
                                 <div className="flex min-w-0 items-center gap-2">
                                     <span className="truncate text-sm font-semibold">{source.name}</span>
-                                    {source.builtIn ? <Tag className="m-0 shrink-0 text-[10px]">{t("config.promptSources.builtIn")}</Tag> : null}
+                                    {source.builtIn ? <UITag className="shrink-0">{t("config.promptSources.builtIn")}</UITag> : null}
                                 </div>
                                 <div className="mt-1 flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
                                     <a className="max-w-full truncate hover:text-foreground hover:underline dark:hover:text-foreground" href={source.homepage || source.url} target="_blank" rel="noreferrer">
                                         {source.homepage || source.url}
                                     </a>
                                     <span className="tabular-nums">{t("config.promptSources.itemCount", { count: status?.count ?? 0 })}</span>
-                                    {status?.lastError ? <Tag color="error" className="m-0 text-[10px]" title={status.lastError}>{t("config.promptSources.failed")}</Tag> : status?.lastSuccessAt ? <Tag color="success" className="m-0 text-[10px]">{t("config.promptSources.healthy")}</Tag> : <Tag className="m-0 text-[10px]">{t("config.promptSources.unsynced")}</Tag>}
+                                    {status?.lastError ? (
+                                        <UITag tone="danger" title={status.lastError}>
+                                            {t("config.promptSources.failed")}
+                                        </UITag>
+                                    ) : status?.lastSuccessAt ? (
+                                        <UITag tone="ok">{t("config.promptSources.healthy")}</UITag>
+                                    ) : (
+                                        <UITag>{t("config.promptSources.unsynced")}</UITag>
+                                    )}
                                     <span>{status?.lastSuccessAt ? t("config.promptSources.lastSuccess", { time: formatTime(status.lastSuccessAt, i18n.resolvedLanguage) }) : t("config.promptSources.neverFetched")}</span>
                                 </div>
                             </div>
                             <div className="ml-auto flex flex-wrap justify-end gap-2">
-                                <Button size="small" icon={<Eye className="size-3.5" />} onClick={() => setViewingId(source.id)}>
+                                <UIButton size="sm" variant="soft" leadingIcon={<Eye className="size-3.5" />} onClick={() => setViewingId(source.id)}>
                                     {t("config.promptSources.view")}
-                                </Button>
-                                <Button size="small" icon={<RefreshCw className="size-3.5" />} loading={refreshingId === source.id} onClick={() => void handleRefreshOne(source)}>
+                                </UIButton>
+                                <UIButton size="sm" variant="soft" leadingIcon={<RefreshCw className="size-3.5" />} loading={refreshingId === source.id} onClick={() => void handleRefreshOne(source)}>
                                     {t("config.promptSources.refresh")}
-                                </Button>
-                                {!source.builtIn ? <Button size="small" icon={<Pencil className="size-3.5" />} onClick={() => setEditingSource(source)}>{t("config.promptSources.edit")}</Button> : null}
-                                {!source.builtIn ? <Button size="small" danger icon={<Trash2 className="size-3.5" />} onClick={() => handleDelete(source)}>{t("common.delete")}</Button> : null}
+                                </UIButton>
+                                {!source.builtIn ? (
+                                    <UIButton size="sm" variant="soft" leadingIcon={<Pencil className="size-3.5" />} onClick={() => setEditingSource(source)}>
+                                        {t("config.promptSources.edit")}
+                                    </UIButton>
+                                ) : null}
+                                {!source.builtIn ? (
+                                    <UIButton size="sm" variant="destructive" leadingIcon={<Trash2 className="size-3.5" />} onClick={() => handleDelete(source)}>
+                                        {t("common.delete")}
+                                    </UIButton>
+                                ) : null}
                             </div>
                         </div>
                     );
@@ -138,9 +158,9 @@ export function ConfigPromptSources() {
                         <span className="text-xs text-muted-foreground">{t("config.promptSources.interval")}</span>
                         <Select size="small" className="w-36" value={schedule.intervalMinutes} options={intervalOptions} onChange={(value) => updateSchedule("intervalMinutes", value)} />
                     </div>
-                    <Button size="small" type="primary" icon={<RefreshCw className="size-3.5" />} loading={refreshingAll} onClick={() => void handleRefreshAll()}>
+                    <UIButton size="sm" leadingIcon={<RefreshCw className="size-3.5" />} loading={refreshingAll} onClick={() => void handleRefreshAll()}>
                         {t("config.promptSources.refreshAll")}
-                    </Button>
+                    </UIButton>
                     <span className="text-xs text-muted-foreground">{schedule.lastFetchedAt ? t("config.promptSources.lastFetched", { time: formatTime(schedule.lastFetchedAt, i18n.resolvedLanguage) }) : t("config.promptSources.neverScheduled")}</span>
                 </div>
                 <div className="mt-2 text-xs text-muted-foreground">{t("config.promptSources.scheduleDescription")}</div>

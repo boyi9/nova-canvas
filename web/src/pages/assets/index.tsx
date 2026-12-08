@@ -1,4 +1,4 @@
-import { Copy, Download, PencilLine, Search, Trash2, Upload } from "lucide-react";
+﻿import { Copy, Download, PencilLine, Search, Trash2, Upload } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { App, Button, Card, Drawer, Empty, Form, Image, Input, Pagination, Select, Space, Tag, Typography } from "antd";
 import { saveAs } from "file-saver";
@@ -325,9 +325,9 @@ export default function AssetsPage() {
                             ) : (
                                 <Form.Item label={t("assets.fields.imageContent")} required>
                                     <div className="rounded-lg border border-dashed border-border p-4 dark:border-border">
-                                        <Button icon={<Upload className="size-4" />} onClick={() => imageInputRef.current?.click()}>
+                                        <UIButton leadingIcon={<Upload className="size-4" />} onClick={() => imageInputRef.current?.click()}>
                                             {t("assets.selectImageFile")}
-                                        </Button>
+                                        </UIButton>
                                         {imageDraft ? (
                                             <Typography.Text type="secondary" className="ml-3 text-xs">
                                                 {imageDraft.width}x{imageDraft.height} · {formatBytes(imageDraft.bytes)}
@@ -467,27 +467,27 @@ function AssetCard({ asset, onOpen, onEdit, onCopy, onDownload, onDelete }: { as
                 </div>
             </button>
             <div className="flex items-center gap-2 px-4 pb-4">
-                <Button size="small" onClick={onOpen}>
+                <UIButton size="sm" variant="soft" onClick={onOpen}>
                     {t("common.view")}
-                </Button>
+                </UIButton>
                 {asset.kind !== "video" ? (
-                    <Button size="small" icon={<PencilLine className="size-3.5" />} onClick={onEdit}>
+                    <UIButton size="sm" variant="soft" leadingIcon={<PencilLine className="size-3.5" />} onClick={onEdit}>
                         {t("common.edit")}
-                    </Button>
+                    </UIButton>
                 ) : null}
                 {asset.kind === "text" ? (
-                    <Button size="small" icon={<Copy className="size-3.5" />} onClick={() => void onCopy(asset)}>
+                    <UIButton size="sm" variant="soft" leadingIcon={<Copy className="size-3.5" />} onClick={() => void onCopy(asset)}>
                         {t("common.copy")}
-                    </Button>
+                    </UIButton>
                 ) : null}
                 {asset.kind === "image" || asset.kind === "video" ? (
-                    <Button size="small" icon={<Download className="size-3.5" />} onClick={() => onDownload(asset)}>
+                    <UIButton size="sm" variant="soft" leadingIcon={<Download className="size-3.5" />} onClick={() => onDownload(asset)}>
                         {t("common.download")}
-                    </Button>
+                    </UIButton>
                 ) : null}
-                <Button size="small" danger icon={<Trash2 className="size-3.5" />} onClick={onDelete}>
+                <UIButton size="sm" variant="destructive" leadingIcon={<Trash2 className="size-3.5" />} onClick={onDelete}>
                     {t("common.delete")}
-                </Button>
+                </UIButton>
             </div>
         </Card>
     );
@@ -540,14 +540,14 @@ function AssetDrawer({ asset, onClose, onCopy, onDownload }: { asset: Asset | nu
                     ) : null}
                     <Space>
                         {asset.kind === "text" ? (
-                            <Button type="primary" icon={<Copy className="size-4" />} onClick={() => onCopy(asset)}>
+                            <UIButton leadingIcon={<Copy className="size-4" />} onClick={() => onCopy(asset)}>
                                 {t("assets.copyText")}
-                            </Button>
+                            </UIButton>
                         ) : null}
                         {asset.kind === "image" || asset.kind === "video" ? (
-                            <Button type="primary" icon={<Download className="size-4" />} onClick={() => onDownload(asset)}>
+                            <UIButton leadingIcon={<Download className="size-4" />} onClick={() => onDownload(asset)}>
                                 {asset.kind === "video" ? t("assets.downloadVideo") : t("assets.downloadImage")}
-                            </Button>
+                            </UIButton>
                         ) : null}
                     </Space>
                 </div>
