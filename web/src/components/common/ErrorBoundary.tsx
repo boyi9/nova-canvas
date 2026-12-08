@@ -1,5 +1,5 @@
 import { Component, ErrorInfo, ReactNode } from "react";
-import { Alert, Button, Card, Modal, Typography } from "antd";
+import { Alert, Button, Card, Typography } from "antd";
 import { Bug, RefreshCw, Home, Copy, AlertOctagon } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
@@ -17,12 +17,7 @@ interface ErrorBoundaryState {
 }
 
 // 类组件不能调用 Hook：把需要 t() 的错误 UI 抽成函数组件
-function ErrorBoundaryFallback({ error, errorInfo, showDetails, onRetry }: {
-    error: Error | null;
-    errorInfo: ErrorInfo | null;
-    showDetails: boolean;
-    onRetry: () => void;
-}) {
+function ErrorBoundaryFallback({ error, errorInfo, showDetails, onRetry }: { error: Error | null; errorInfo: ErrorInfo | null; showDetails: boolean; onRetry: () => void }) {
     const { t } = useTranslation();
 
     const handleCopyError = (): void => {
@@ -36,12 +31,11 @@ function ErrorBoundaryFallback({ error, errorInfo, showDetails, onRetry }: {
     };
 
     return (
-        <Card
-            style={{ maxWidth: 600, margin: "40px auto", boxShadow: "0 8px 32px rgba(0,0,0,0.12)" }}
-            bordered={false}
-        >
+        <Card style={{ maxWidth: 600, margin: "40px auto", boxShadow: "0 8px 32px rgba(0,0,0,0.12)" }} bordered={false}>
             <div style={{ padding: 32, textAlign: "center" }}>
-                <div style={{ fontSize: 48, marginBottom: 16 }}><AlertOctagon className="size-12 text-destructive" /></div>
+                <div style={{ fontSize: 48, marginBottom: 16 }}>
+                    <AlertOctagon className="size-12 text-destructive" />
+                </div>
                 <Typography.Title level={3} style={{ marginBottom: 8 }}>
                     {t("errorBoundary.title", "组件渲染出错了")}
                 </Typography.Title>
@@ -50,12 +44,7 @@ function ErrorBoundaryFallback({ error, errorInfo, showDetails, onRetry }: {
                 </Typography.Text>
 
                 <div style={{ display: "flex", gap: 12, justifyContent: "center", marginBottom: 24 }}>
-                    <Button
-                        type="primary"
-                        icon={<RefreshCw />}
-                        onClick={onRetry}
-                        size="large"
-                    >
+                    <Button type="primary" icon={<RefreshCw />} onClick={onRetry} size="large">
                         {t("errorBoundary.retry", "重试")}
                     </Button>
                     <Button icon={<Home />} onClick={handleGoHome} size="large">
@@ -87,9 +76,7 @@ function ErrorBoundaryFallback({ error, errorInfo, showDetails, onRetry }: {
                         message={t("errorBoundary.componentStack", "组件堆栈")}
                         description={
                             <div style={{ textAlign: "left", maxHeight: 200, overflow: "auto" }}>
-                                <pre style={{ margin: 0, fontSize: 11, whiteSpace: "pre-wrap", wordBreak: "break-word" }}>
-                                    {errorInfo.componentStack}
-                                </pre>
+                                <pre style={{ margin: 0, fontSize: 11, whiteSpace: "pre-wrap", wordBreak: "break-word" }}>{errorInfo.componentStack}</pre>
                             </div>
                         }
                         showIcon
@@ -97,12 +84,7 @@ function ErrorBoundaryFallback({ error, errorInfo, showDetails, onRetry }: {
                 )}
 
                 <div style={{ marginTop: 16 }}>
-                    <Button
-                        icon={<Copy />}
-                        onClick={handleCopyError}
-                        type="dashed"
-                        size="small"
-                    >
+                    <Button icon={<Copy />} onClick={handleCopyError} type="dashed" size="small">
                         {t("errorBoundary.copyError", "复制错误信息")}
                     </Button>
                 </div>
@@ -142,14 +124,7 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
         if (hasError) {
             if (fallback) return fallback;
 
-            return (
-                <ErrorBoundaryFallback
-                    error={error}
-                    errorInfo={errorInfo}
-                    showDetails={showDetails}
-                    onRetry={this.handleRetry}
-                />
-            );
+            return <ErrorBoundaryFallback error={error} errorInfo={errorInfo} showDetails={showDetails} onRetry={this.handleRetry} />;
         }
 
         return this.props.children;
@@ -157,10 +132,7 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
 }
 
 // 高阶组件：包裹页面级组件
-export function withErrorBoundary<P extends object>(
-    Component: React.ComponentType<P>,
-    errorBoundaryProps?: Omit<ErrorBoundaryProps, "children">
-): React.FC<P> {
+export function withErrorBoundary<P extends object>(Component: React.ComponentType<P>, errorBoundaryProps?: Omit<ErrorBoundaryProps, "children">): React.FC<P> {
     return (props: P) => (
         <ErrorBoundary {...errorBoundaryProps}>
             <Component {...props} />

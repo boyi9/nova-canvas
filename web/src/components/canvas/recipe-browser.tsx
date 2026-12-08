@@ -1,8 +1,9 @@
 import { useEffect, useState } from "react";
 import { Download, Upload } from "lucide-react";
-import { Button, Input, List, Modal, Spin, message } from "antd";
+import { List, Spin, message } from "antd";
 import { useTranslation } from "react-i18next";
 
+import { Dialog, DialogContent, DialogHeader, DialogTitle, UIButton, UIInput } from "@/components/ui";
 import { applyRecipe, listRecipes, saveRecipe, type Recipe } from "@/services/nova/api";
 import { canvasToRecipeGraph, extractVariables, instantiateRecipeGraph, type RecipeVariable } from "@/lib/canvas/recipe-adapter";
 import type { CanvasConnection, CanvasNodeData } from "@/types/canvas";
@@ -108,83 +109,66 @@ export function RecipeBrowser({ open, onClose, onApplyGraph, getSnapshot }: Reci
     };
 
     return (
-        <Modal open={open} onCancel={onClose} footer={null} title={t("canvas.recipe")} width={560} destroyOnClose>
-            <div className="space-y-4">
-                {activeRecipe ? (
-                    <div className="space-y-3">
-                        <div className="flex items-center justify-between">
-                            <div className="text-sm font-medium">{activeRecipe.name}</div>
-                            <Button type="link" onClick={() => setActiveRecipe(null)}>
-                                {t("canvas.recipeBack")}
-                            </Button>
-                        </div>
-                        <div className="space-y-2">
-                            {(activeRecipe.variables ?? []).map((variable: RecipeVariable) => (
-                                <div key={variable.name} className="flex flex-col gap-1">
-                                    <span className="text-xs opacity-60">{`{{${variable.name}}}`}</span>
-                                    <Input
-                                        value={values[variable.name] ?? ""}
-                                        onChange={(event) => setValues((prev) => ({ ...prev, [variable.name]: event.target.value }))}
-                                        placeholder={variable.description || variable.name}
-                                    />
-                                </div>
-                            ))}
-                        </div>
-                        <Button type="primary" block icon={<Download className="size-4" />} onClick={confirmApply}>
-                            {t("canvas.recipeConfirmApply")}
-                        </Button>
-                    </div>
-                ) : (
-                    <>
-                        <div className="flex items-center gap-2">
-                            <Input
-                                value={name}
-                                onChange={(event) => setName(event.target.value)}
-                                placeholder={t("canvas.recipeNamePlaceholder")}
-                                onPressEnter={handleSave}
-                            />
-                            <Button type="primary" icon={<Upload className="size-4" />} loading={saving} onClick={handleSave}>
-                                {t("canvas.recipeSave")}
-                            </Button>
-                        </div>
-                        {loading ? (
-                            <div className="grid place-items-center py-10">
-                                <Spin />
+        <Dialog open={open} onOpenChange={(next) => !next && onClose()}>
+            <DialogContent className="max-w-[560px]" aria-describedby={undefined}>
+                <DialogHeader>
+                    <DialogTitle>{t("canvas.recipe")}</DialogTitle>
+                </DialogHeader>
+                <div className="space-y-4">
+                    {activeRecipe ? (
+                        <div className="space-y-3">
+                            <div className="flex items-center justify-between">
+                                <div className="text-sm font-medium">{activeRecipe.name}</div>
+                                <UIButton size="xs" variant="ghost" onClick={() => setActiveRecipe(null)}>
+                                    {t("canvas.recipeBack")}
+                                </UIButton>
                             </div>
-                        ) : recipes.length === 0 ? (
-                            <div className="py-10 text-center text-sm opacity-60">{t("canvas.recipeEmpty")}</div>
-                        ) : (
-                            <List
-                                dataSource={recipes}
-                                renderItem={(recipe) => (
-                                    <List.Item
-                                        actions={[
-                                            <Button
-                                                key="apply"
-                                                type="link"
-                                                icon={<Download className="size-4" />}
-                                                onClick={() => beginApply(recipe)}
-                                            >
-                                                {t("canvas.recipeApply")}
-                                            </Button>,
-                                        ]}
-                                    >
-                                        <List.Item.Meta
-                                            title={recipe.name}
-                                            description={
-                                                recipe.description ||
-                                                (recipe.variables && recipe.variables.length
-                                                    ? recipe.variables.map((variable) => `{{${variable.name}}}`).join(" ")
-                                                    : "")
-                                            }
-                                        />
-                                    </List.Item>
-                                )}
-                            />
-                        )}
-                    </>
-                )}
-            </div>
-        </Modal>
+                            <div className="space-y-2">
+                                {(activeRecipe.variables ?? []).map((variable: RecipeVariable) => (
+                                    <div key={variable.name} className="flex flex-col gap-1">
+                                        <span className="text-xs opacity-60">{`{{${variable.name}}}`}</span>
+                                        <UIInput value={values[variable.name] ?? ""} onChange={(event) => setValues((prev) => ({ ...prev, [variable.name]: event.target.value }))} placeholder={variable.description || variable.name} />
+                                    </div>
+                                ))}
+                            </div>
+                            <UIButton block leadingIcon={<Download className="size-4" />} onClick={confirmApply}>
+                                {t("canvas.recipeConfirmApply")}
+                            </UIButton>
+                        </div>
+                    ) : (
+                        <>
+                            <div className="flex items-center gap-2">
+                                <UIInput value={name} onChange={(event) => setName(event.target.value)} placeholder={t("canvas.recipeNamePlaceholder")} onKeyDown={(event) => event.key === "Enter" && handleSave()} />
+                                <UIButton loading={saving} leadingIcon={<Upload className="size-4" />} onClick={handleSave}>
+                                    {t("canvas.recipeSave")}
+                                </UIButton>
+                            </div>
+                            {loading ? (
+                                <div className="grid place-items-center py-10">
+                                    <Spin />
+                                </div>
+                            ) : recipes.length === 0 ? (
+                                <div className="py-10 text-center text-sm opacity-60">{t("canvas.recipeEmpty")}</div>
+                            ) : (
+                                <List
+                                    dataSource={recipes}
+                                    renderItem={(recipe) => (
+                                        <List.Item
+                                            actions={[
+                                                <UIButton key="apply" size="xs" variant="ghost" leadingIcon={<Download className="size-3.5" />} onClick={() => beginApply(recipe)}>
+                                                    {t("canvas.recipeApply")}
+                                                </UIButton>,
+                                            ]}
+                                        >
+                                            <List.Item.Meta title={recipe.name} description={recipe.description || (recipe.variables && recipe.variables.length ? recipe.variables.map((variable) => `{{${variable.name}}}`).join(" ") : "")} />
+                                        </List.Item>
+                                    )}
+                                />
+                            )}
+                        </>
+                    )}
+                </div>
+            </DialogContent>
+        </Dialog>
     );
 }

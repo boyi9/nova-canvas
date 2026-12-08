@@ -1,8 +1,10 @@
 import { Copy, Download, PencilLine, Search, Trash2, Upload } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { App, Button, Card, Drawer, Empty, Form, Image, Input, Modal, Pagination, Select, Space, Tag, Typography } from "antd";
+import { App, Button, Card, Drawer, Empty, Form, Image, Input, Pagination, Select, Space, Tag, Typography } from "antd";
 import { saveAs } from "file-saver";
 import { useTranslation } from "react-i18next";
+
+import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle, UIButton } from "@/components/ui";
 
 import { useCopyText } from "@/hooks/use-copy-text";
 import { formatBytes, readFileAsDataUrl } from "@/lib/image-utils";
@@ -245,11 +247,7 @@ export default function AssetsPage() {
                                 >
                                     {t("assets.import")}
                                 </button>
-                                <button
-                                    type="button"
-                                    className="cursor-pointer text-sm font-medium text-foreground underline-offset-4 hover:underline focus-visible:outline-none focus-visible:underline dark:text-muted-foreground"
-                                    onClick={openCreate}
-                                >
+                                <button type="button" className="cursor-pointer text-sm font-medium text-foreground underline-offset-4 hover:underline focus-visible:outline-none focus-visible:underline dark:text-muted-foreground" onClick={openCreate}>
                                     {t("assets.add")}
                                 </button>
                             </div>
@@ -282,119 +280,143 @@ export default function AssetsPage() {
                 </div>
             </main>
 
-            <Modal title={editingAsset ? t("assets.edit") : t("assets.add")} open={isAssetOpen} width={980} onCancel={() => setIsAssetOpen(false)} onOk={() => void saveAsset()} okText={t("common.save")} cancelText={t("common.cancel")} destroyOnHidden>
-                <div className="grid gap-6 pt-1 lg:grid-cols-[minmax(0,1fr)_320px]">
-                    <Form form={form} layout="vertical" requiredMark={false} initialValues={{ kind: "text", tags: [] }}>
-                        <Form.Item name="kind" label={t("assets.type")}>
-                            <Select
-                                options={[
-                                    { label: t("assets.kinds.text"), value: "text" },
-                                    { label: t("assets.kinds.image"), value: "image" },
-                                ]}
-                                onChange={(value) => setFormKind(value)}
-                            />
-                        </Form.Item>
-                        <Form.Item name="title" label={t("assets.fields.title")} rules={[{ required: true, message: t("assets.fields.titleRequired") }]}>
-                            <Input size="large" placeholder={t("assets.fields.titlePlaceholder")} />
-                        </Form.Item>
-                        <Form.Item name="coverUrl" label={t("assets.fields.coverUrl")}>
-                            <Space.Compact className="w-full">
-                                <Input placeholder={t("assets.fields.coverPlaceholder")} />
-                                <Button icon={<Upload className="size-3.5" />} onClick={() => coverInputRef.current?.click()}>
-                                    {t("common.upload")}
-                                </Button>
-                            </Space.Compact>
-                        </Form.Item>
-                        <Form.Item name="tags" label={t("assets.fields.tags")}>
-                            <Select mode="tags" tokenSeparators={[",", "，"]} placeholder={t("assets.fields.tagsPlaceholder")} />
-                        </Form.Item>
-                        <div className="grid gap-4 sm:grid-cols-2">
-                            <Form.Item name="source" label={t("assets.fields.source")}>
-                                <Input placeholder={t("assets.fields.sourcePlaceholder")} />
+            <Dialog open={isAssetOpen} onOpenChange={(next) => !next && setIsAssetOpen(false)}>
+                <DialogContent className="max-w-[980px]" aria-describedby={undefined}>
+                    <DialogHeader>
+                        <DialogTitle>{editingAsset ? t("assets.edit") : t("assets.add")}</DialogTitle>
+                    </DialogHeader>
+                    <div className="grid gap-6 pt-1 lg:grid-cols-[minmax(0,1fr)_320px]">
+                        <Form form={form} layout="vertical" requiredMark={false} initialValues={{ kind: "text", tags: [] }}>
+                            <Form.Item name="kind" label={t("assets.type")}>
+                                <Select
+                                    options={[
+                                        { label: t("assets.kinds.text"), value: "text" },
+                                        { label: t("assets.kinds.image"), value: "image" },
+                                    ]}
+                                    onChange={(value) => setFormKind(value)}
+                                />
                             </Form.Item>
-                            <Form.Item name="note" label={t("assets.fields.note")}>
-                                <Input placeholder={t("assets.fields.optional")} />
+                            <Form.Item name="title" label={t("assets.fields.title")} rules={[{ required: true, message: t("assets.fields.titleRequired") }]}>
+                                <Input size="large" placeholder={t("assets.fields.titlePlaceholder")} />
                             </Form.Item>
-                        </div>
-                        {formKind === "text" ? (
-                            <Form.Item name="content" label={t("assets.fields.textContent")} rules={[{ required: true, message: t("assets.fields.textRequired") }]}>
-                                <Input.TextArea rows={8} placeholder={t("assets.fields.textPlaceholder")} />
-                            </Form.Item>
-                        ) : (
-                            <Form.Item label={t("assets.fields.imageContent")} required>
-                                <div className="rounded-lg border border-dashed border-border p-4 dark:border-border">
-                                    <Button icon={<Upload className="size-4" />} onClick={() => imageInputRef.current?.click()}>
-                                        {t("assets.selectImageFile")}
+                            <Form.Item name="coverUrl" label={t("assets.fields.coverUrl")}>
+                                <Space.Compact className="w-full">
+                                    <Input placeholder={t("assets.fields.coverPlaceholder")} />
+                                    <Button icon={<Upload className="size-3.5" />} onClick={() => coverInputRef.current?.click()}>
+                                        {t("common.upload")}
                                     </Button>
-                                    {imageDraft ? (
-                                        <Typography.Text type="secondary" className="ml-3 text-xs">
-                                            {imageDraft.width}x{imageDraft.height} · {formatBytes(imageDraft.bytes)}
-                                        </Typography.Text>
-                                    ) : (
-                                        <Typography.Text type="secondary" className="ml-3 text-xs">
-                                            {t("assets.noImageSelected")}
-                                        </Typography.Text>
-                                    )}
-                                </div>
+                                </Space.Compact>
                             </Form.Item>
-                        )}
-                    </Form>
-                    <div className="rounded-xl border border-border bg-background p-4 dark:border-border dark:bg-background">
-                        <Typography.Text strong>{t("assets.preview")}</Typography.Text>
-                        <div className="mt-3 overflow-hidden rounded-lg border border-border bg-background dark:border-border">
-                            {coverUrl || imageDraft?.dataUrl ? (
-                                <img src={coverUrl || imageDraft?.dataUrl} alt="" className="aspect-[4/3] w-full object-cover" />
+                            <Form.Item name="tags" label={t("assets.fields.tags")}>
+                                <Select mode="tags" tokenSeparators={[",", "，"]} placeholder={t("assets.fields.tagsPlaceholder")} />
+                            </Form.Item>
+                            <div className="grid gap-4 sm:grid-cols-2">
+                                <Form.Item name="source" label={t("assets.fields.source")}>
+                                    <Input placeholder={t("assets.fields.sourcePlaceholder")} />
+                                </Form.Item>
+                                <Form.Item name="note" label={t("assets.fields.note")}>
+                                    <Input placeholder={t("assets.fields.optional")} />
+                                </Form.Item>
+                            </div>
+                            {formKind === "text" ? (
+                                <Form.Item name="content" label={t("assets.fields.textContent")} rules={[{ required: true, message: t("assets.fields.textRequired") }]}>
+                                    <Input.TextArea rows={8} placeholder={t("assets.fields.textPlaceholder")} />
+                                </Form.Item>
                             ) : (
-                                <div className="flex aspect-[4/3] items-center justify-center bg-muted p-5 text-center text-sm text-muted-foreground dark:bg-card">{content || t("assets.noCover")}</div>
+                                <Form.Item label={t("assets.fields.imageContent")} required>
+                                    <div className="rounded-lg border border-dashed border-border p-4 dark:border-border">
+                                        <Button icon={<Upload className="size-4" />} onClick={() => imageInputRef.current?.click()}>
+                                            {t("assets.selectImageFile")}
+                                        </Button>
+                                        {imageDraft ? (
+                                            <Typography.Text type="secondary" className="ml-3 text-xs">
+                                                {imageDraft.width}x{imageDraft.height} · {formatBytes(imageDraft.bytes)}
+                                            </Typography.Text>
+                                        ) : (
+                                            <Typography.Text type="secondary" className="ml-3 text-xs">
+                                                {t("assets.noImageSelected")}
+                                            </Typography.Text>
+                                        )}
+                                    </div>
+                                </Form.Item>
                             )}
-                            <div className="p-4">
-                                <Typography.Text strong ellipsis className="block">
-                                    {title || t("assets.untitled")}
-                                </Typography.Text>
-                                <div className="mt-2 flex flex-wrap gap-1.5">
-                                    {tags.length ? (
-                                        tags.map((tag) => (
-                                            <Tag key={tag} className="m-0">
-                                                {tag}
-                                            </Tag>
-                                        ))
-                                    ) : (
-                                        <Tag className="m-0">{t("assets.untagged")}</Tag>
-                                    )}
+                        </Form>
+                        <div className="rounded-xl border border-border bg-background p-4 dark:border-border dark:bg-background">
+                            <Typography.Text strong>{t("assets.preview")}</Typography.Text>
+                            <div className="mt-3 overflow-hidden rounded-lg border border-border bg-background dark:border-border">
+                                {coverUrl || imageDraft?.dataUrl ? (
+                                    <img src={coverUrl || imageDraft?.dataUrl} alt="" className="aspect-[4/3] w-full object-cover" />
+                                ) : (
+                                    <div className="flex aspect-[4/3] items-center justify-center bg-muted p-5 text-center text-sm text-muted-foreground dark:bg-card">{content || t("assets.noCover")}</div>
+                                )}
+                                <div className="p-4">
+                                    <Typography.Text strong ellipsis className="block">
+                                        {title || t("assets.untitled")}
+                                    </Typography.Text>
+                                    <div className="mt-2 flex flex-wrap gap-1.5">
+                                        {tags.length ? (
+                                            tags.map((tag) => (
+                                                <Tag key={tag} className="m-0">
+                                                    {tag}
+                                                </Tag>
+                                            ))
+                                        ) : (
+                                            <Tag className="m-0">{t("assets.untagged")}</Tag>
+                                        )}
+                                    </div>
                                 </div>
                             </div>
                         </div>
                     </div>
-                </div>
-                <input
-                    ref={coverInputRef}
-                    type="file"
-                    accept="image/*"
-                    className="hidden"
-                    onChange={(event) => {
-                        void readCoverFile(event.target.files?.[0]);
-                        event.target.value = "";
-                    }}
-                />
-                <input
-                    ref={imageInputRef}
-                    type="file"
-                    accept="image/*"
-                    className="hidden"
-                    onChange={(event) => {
-                        void readImageFile(event.target.files?.[0]);
-                        event.target.value = "";
-                    }}
-                />
-            </Modal>
+                    <input
+                        ref={coverInputRef}
+                        type="file"
+                        accept="image/*"
+                        className="hidden"
+                        onChange={(event) => {
+                            void readCoverFile(event.target.files?.[0]);
+                            event.target.value = "";
+                        }}
+                    />
+                    <input
+                        ref={imageInputRef}
+                        type="file"
+                        accept="image/*"
+                        className="hidden"
+                        onChange={(event) => {
+                            void readImageFile(event.target.files?.[0]);
+                            event.target.value = "";
+                        }}
+                    />
+                    <DialogFooter>
+                        <UIButton variant="soft" onClick={() => setIsAssetOpen(false)}>
+                            {t("common.cancel")}
+                        </UIButton>
+                        <UIButton onClick={() => void saveAsset()}>{t("common.save")}</UIButton>
+                    </DialogFooter>
+                </DialogContent>
+            </Dialog>
 
             <AssetDrawer asset={previewAsset} onClose={() => setPreviewAsset(null)} onCopy={copyAssetText} onDownload={downloadImage} />
 
             <input ref={assetInputRef} type="file" accept="application/zip,.zip" className="hidden" onChange={(event) => void importAssetZip(event.target.files?.[0])} />
 
-            <Modal title={t("assets.deleteTitle")} open={Boolean(deletingAsset)} onCancel={() => setDeletingAsset(null)} onOk={confirmDelete} okText={t("common.delete")} okButtonProps={{ danger: true }} cancelText={t("common.cancel")}>
-                {t("assets.deleteConfirm", { name: deletingAsset?.title })}
-            </Modal>
+            <Dialog open={Boolean(deletingAsset)} onOpenChange={(next) => !next && setDeletingAsset(null)}>
+                <DialogContent aria-describedby={undefined}>
+                    <DialogHeader>
+                        <DialogTitle>{t("assets.deleteTitle")}</DialogTitle>
+                    </DialogHeader>
+                    <p className="text-sm text-muted-foreground">{t("assets.deleteConfirm", { name: deletingAsset?.title })}</p>
+                    <DialogFooter>
+                        <UIButton variant="soft" onClick={() => setDeletingAsset(null)}>
+                            {t("common.cancel")}
+                        </UIButton>
+                        <UIButton variant="destructive" onClick={confirmDelete}>
+                            {t("common.delete")}
+                        </UIButton>
+                    </DialogFooter>
+                </DialogContent>
+            </Dialog>
         </div>
     );
 }
@@ -413,7 +435,9 @@ function AssetCard({ asset, onOpen, onEdit, onCopy, onDownload, onDelete }: { as
                     {cover ? (
                         <img src={cover} alt={asset.title} className="aspect-[4/3] w-full object-cover" />
                     ) : (
-                        <div className="flex aspect-[4/3] items-center justify-center bg-muted p-5 text-center text-sm leading-6 text-muted-foreground dark:bg-card dark:text-muted-foreground">{asset.kind === "text" ? asset.data.content : t("assets.noCover")}</div>
+                        <div className="flex aspect-[4/3] items-center justify-center bg-muted p-5 text-center text-sm leading-6 text-muted-foreground dark:bg-card dark:text-muted-foreground">
+                            {asset.kind === "text" ? asset.data.content : t("assets.noCover")}
+                        </div>
                     )}
                 </button>
             }
@@ -479,7 +503,9 @@ function AssetDrawer({ asset, onClose, onCopy, onDownload }: { asset: Asset | nu
                     {cover ? (
                         <Image src={cover} alt={asset.title} className="rounded-lg" />
                     ) : (
-                        <div className="rounded-lg border border-border bg-background p-5 text-sm leading-6 text-muted-foreground dark:border-border dark:bg-card dark:text-muted-foreground">{asset.kind === "text" ? asset.data.content : t("assets.noCover")}</div>
+                        <div className="rounded-lg border border-border bg-background p-5 text-sm leading-6 text-muted-foreground dark:border-border dark:bg-card dark:text-muted-foreground">
+                            {asset.kind === "text" ? asset.data.content : t("assets.noCover")}
+                        </div>
                     )}
                     <div>
                         <Typography.Title level={4} className="!mb-2">

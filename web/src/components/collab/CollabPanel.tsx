@@ -1,19 +1,9 @@
 import { useCallback, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
-import {
-    AlertTriangle,
-    CalendarClock,
-    ClipboardCheck,
-    Copy,
-    History,
-    Loader2,
-    Share2,
-    Trash2,
-    Users,
-    X,
-} from "lucide-react";
+import { AlertTriangle, CalendarClock, ClipboardCheck, Copy, History, Loader2, Share2, Trash2, Users, X } from "lucide-react";
 import { Button, Input, Modal, Select, Tabs } from "antd";
 import { message } from "antd";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, UIInput } from "@/components/ui";
 
 import { cn } from "@/lib/utils";
 import {
@@ -176,441 +166,371 @@ export function CollabPanel({ projectId, open, onClose, getCanvasData }: CollabP
     ];
 
     return (
-        <Modal open={open} onCancel={onClose} footer={null} width={880} centered title={t("collab.title")}>
-            <Tabs
-                activeKey={tab}
-                onChange={(k) => setTab(k as TabKey)}
-                items={TABS.map(({ key, icon: Icon }) => ({
-                    key,
-                    label: (
-                        <span className="flex items-center gap-1.5">
-                            <Icon className="size-3.5" />
-                            {t(`collab.${key}.title`)}
-                        </span>
-                    ),
-                }))}
-            />
+        <Dialog open={open} onOpenChange={(next) => !next && onClose()}>
+            <DialogContent className="max-w-[880px]" aria-describedby={undefined}>
+                <DialogHeader>
+                    <DialogTitle>{t("collab.title")}</DialogTitle>
+                </DialogHeader>
+                <Tabs
+                    activeKey={tab}
+                    onChange={(k) => setTab(k as TabKey)}
+                    items={TABS.map(({ key, icon: Icon }) => ({
+                        key,
+                        label: (
+                            <span className="flex items-center gap-1.5">
+                                <Icon className="size-3.5" />
+                                {t(`collab.${key}.title`)}
+                            </span>
+                        ),
+                    }))}
+                />
 
-            {loading ? (
-                <div className="flex items-center justify-center py-16 text-sm text-muted-foreground">
-                    <Loader2 className="mr-2 size-4 animate-spin" />
-                    {t("collab.loading")}
-                </div>
-            ) : (
-                <>
-                    {/* ── 成员 ── */}
-                    {tab === "members" && (
-                        <div className="space-y-3">
-                            <div className="flex gap-2">
-                                <Input
-                                    placeholder={t("collab.members.userId")}
-                                    value={newMemberId}
-                                    onChange={(e) => setNewMemberId(e.target.value)}
-                                />
-                                <Select
-                                    value={newMemberRole}
-                                    onChange={setNewMemberRole}
-                                    options={roleOptions}
-                                    style={{ width: 120 }}
-                                />
-                                <Button
-                                    type="primary"
-                                    disabled={!newMemberId.trim() || !isOwner}
-                                    title={isOwner ? undefined : t("collab.members.noPermission")}
-                                    onClick={() =>
-                                        guard(async () => {
-                                            await addMember(projectId!, newMemberId.trim(), newMemberRole);
-                                            setNewMemberId("");
-                                        })
-                                    }
-                                >
-                                    {t("collab.members.add")}
-                                </Button>
-                            </div>
-                            {members.length === 0 ? (
-                                <p className="py-8 text-center text-sm text-muted-foreground">{t("collab.empty")}</p>
-                            ) : (
-                                members.map((m) => {
-                                    const isSelf = !!me && m.user_id === me.user_id;
-                                    const roleBadge =
-                                        m.role === "owner"
-                                            ? "bg-warning/15 text-warning"
-                                            : m.role === "editor"
-                                              ? "bg-info/15 text-info"
-                                              : "bg-muted text-muted-foreground";
-                                    // 移除成员属红线（member:manage），仅 owner 可操作，且不能移除自己
-                                    const canRemove = isOwner && !isSelf;
-                                    return (
-                                        <div key={m.user_id} className="flex items-center justify-between rounded-lg border border-border px-3 py-2">
-                                            <div className="flex items-center gap-2">
-                                                <span className="font-medium">{m.user_id}</span>
-                                                {isSelf && (
-                                                    <span className="rounded-full bg-brand/15 px-2 py-0.5 text-xs text-brand">
-                                                        {t("collab.you")}
-                                                    </span>
-                                                )}
-                                                <span className={cn("rounded-full px-2 py-0.5 text-xs", roleBadge)}>
-                                                    {t(`collab.members.${m.role}`)}
-                                                </span>
-                                            </div>
-                                            <Button
-                                                size="small"
-                                                type="text"
-                                                aria-label={`${t("collab.members.remove")} ${m.user_id}`}
-                                                disabled={!canRemove}
-                                                title={isSelf ? t("collab.members.removeSelfHint") : undefined}
-                                                onClick={() =>
-                                                    Modal.confirm({
-                                                        title: t("collab.members.removeConfirm", { name: m.user_id }),
-                                                        okText: t("collab.members.remove"),
-                                                        okButtonProps: { danger: true },
-                                                        cancelText: t("collab.approval.cancel"),
-                                                        onOk: () => guard(() => removeMember(projectId!, m.user_id)),
-                                                    })
-                                                }
-                                            >
-                                                <Trash2 className="size-3.5" />
-                                            </Button>
-                                        </div>
-                                    );
-                                })
-                            )}
-                        </div>
-                    )}
-
-                    {/* ── 分享 ── */}
-                    {tab === "share" && (
-                        <div className="space-y-3">
-                            <div className="flex items-center gap-2 rounded-lg bg-warning/10 px-3 py-2 text-xs text-warning">
-                                <AlertTriangle className="size-3.5 shrink-0" />
-                                {t("collab.share.publicHint")}
-                            </div>
-                            <Button
-                                type="primary"
-                                disabled={!isOwner}
-                                title={isOwner ? undefined : t("collab.share.noPermission")}
-                                onClick={() =>
-                                    guard(async () => {
-                                        const r = await createShare(projectId!, "viewer");
-                                        const url = `${location.origin}${r.url}`;
-                                        await copyText(url, url);
-                                    })
-                                }
-                            >
-                                {t("collab.share.create")}
-                            </Button>
-                            {shares.length === 0 ? (
-                                <p className="py-8 text-center text-sm text-muted-foreground">{t("collab.empty")}</p>
-                            ) : (
-                                shares.map((s) => {
-                                    const expired = s.expires_at !== null && s.expires_at * 1000 < now;
-                                    const dead = s.revoked || expired;
-                                    const fullUrl = `${location.origin}/share/${s.share_id}`;
-                                    return (
-                                        <div key={s.share_id} className="flex items-center justify-between gap-3 rounded-lg border border-border px-3 py-2">
-                                            <div className="min-w-0 flex-1">
-                                                <code className="block truncate text-xs text-muted-foreground">{fullUrl}</code>
-                                                <span className="text-xs text-muted-foreground">
-                                                    {dead ? (s.revoked ? t("collab.share.revoked") : t("collab.share.expired")) : t("collab.share.views", { count: s.view_count })}
-                                                </span>
-                                            </div>
-                                            <div className="flex shrink-0 gap-1">
+                {loading ? (
+                    <div className="flex items-center justify-center py-16 text-sm text-muted-foreground">
+                        <Loader2 className="mr-2 size-4 animate-spin" />
+                        {t("collab.loading")}
+                    </div>
+                ) : (
+                    <>
+                        {/* ── 成员 ── */}
+                        {tab === "members" && (
+                            <div className="space-y-3">
+                                <div className="flex gap-2">
+                                    <Input placeholder={t("collab.members.userId")} value={newMemberId} onChange={(e) => setNewMemberId(e.target.value)} />
+                                    <Select value={newMemberRole} onChange={setNewMemberRole} options={roleOptions} style={{ width: 120 }} />
+                                    <Button
+                                        type="primary"
+                                        disabled={!newMemberId.trim() || !isOwner}
+                                        title={isOwner ? undefined : t("collab.members.noPermission")}
+                                        onClick={() =>
+                                            guard(async () => {
+                                                await addMember(projectId!, newMemberId.trim(), newMemberRole);
+                                                setNewMemberId("");
+                                            })
+                                        }
+                                    >
+                                        {t("collab.members.add")}
+                                    </Button>
+                                </div>
+                                {members.length === 0 ? (
+                                    <p className="py-8 text-center text-sm text-muted-foreground">{t("collab.empty")}</p>
+                                ) : (
+                                    members.map((m) => {
+                                        const isSelf = !!me && m.user_id === me.user_id;
+                                        const roleBadge = m.role === "owner" ? "bg-warning/15 text-warning" : m.role === "editor" ? "bg-info/15 text-info" : "bg-muted text-muted-foreground";
+                                        // 移除成员属红线（member:manage），仅 owner 可操作，且不能移除自己
+                                        const canRemove = isOwner && !isSelf;
+                                        return (
+                                            <div key={m.user_id} className="flex items-center justify-between rounded-lg border border-border px-3 py-2">
+                                                <div className="flex items-center gap-2">
+                                                    <span className="font-medium">{m.user_id}</span>
+                                                    {isSelf && <span className="rounded-full bg-brand/15 px-2 py-0.5 text-xs text-brand">{t("collab.you")}</span>}
+                                                    <span className={cn("rounded-full px-2 py-0.5 text-xs", roleBadge)}>{t(`collab.members.${m.role}`)}</span>
+                                                </div>
                                                 <Button
                                                     size="small"
                                                     type="text"
-                                                    aria-label={`${t("collab.share.copy")} ${fullUrl}`}
-                                                    disabled={dead}
-                                                    onClick={() => void copyText(fullUrl)}
-                                                >
-                                                    <Copy className="size-3.5" />
-                                                </Button>
-                                                <Button
-                                                    size="small"
-                                                    type="text"
-                                                    aria-label={`${t("collab.share.revoke")} ${s.share_id}`}
-                                                    disabled={s.revoked || !isOwner}
-                                                    title={isOwner ? undefined : t("collab.share.noPermission")}
-                                                    onClick={() => guard(() => revokeShare(projectId!, s.share_id))}
-                                                >
-                                                    <X className="size-3.5" />
-                                                </Button>
-                                            </div>
-                                        </div>
-                                    );
-                                })
-                            )}
-                        </div>
-                    )}
-
-                    {/* ── 版本 ── */}
-                    {tab === "version" && (
-                        <div className="space-y-3">
-                            <div className="flex gap-2">
-                                <Input
-                                    placeholder={t("collab.version.notePlaceholder")}
-                                    value={versionNote}
-                                    onChange={(e) => setVersionNote(e.target.value)}
-                                />
-                                <Button
-                                    type="primary"
-                                    disabled={!isEditorOrAbove}
-                                    title={isEditorOrAbove ? undefined : t("collab.version.noPermission")}
-                                    onClick={() =>
-                                        guard(async () => {
-                                            await createVersion(projectId!, getCanvasData?.() ?? "[]", versionNote);
-                                            setVersionNote("");
-                                        })
-                                    }
-                                >
-                                    {t("collab.version.create")}
-                                </Button>
-                            </div>
-                            {versions.length === 0 ? (
-                                <p className="py-8 text-center text-sm text-muted-foreground">{t("collab.empty")}</p>
-                            ) : (
-                                versions.map((v) => (
-                                    <div key={v.version_id} className="flex items-center justify-between rounded-lg border border-border px-3 py-2">
-                                        <div className="min-w-0">
-                                            <span className="font-medium">{v.label}</span>
-                                            {v.note ? <span className="ml-2 text-xs text-muted-foreground">{v.note}</span> : null}
-                                            <div className="text-xs text-muted-foreground">
-                                                {v.created_by} · {fmtTime(v.created_at)}
-                                            </div>
-                                        </div>
-                                        <Button
-                                            size="small"
-                                            disabled={!isOwner}
-                                            title={isOwner ? undefined : t("collab.version.noPermission")}
-                                            onClick={() =>
-                                                Modal.confirm({
-                                                    title: t("collab.version.restoreConfirm"),
-                                                    okText: t("collab.version.restore"),
-                                                    cancelText: t("collab.approval.cancel"),
-                                                    onOk: () =>
-                                                        guard(
-                                                            () => rollbackVersion(projectId!, v.version_id),
-                                                            t("collab.version.rollbackDone", { label: v.label }),
-                                                        ),
-                                                })
-                                            }
-                                        >
-                                            {t("collab.version.restore")}
-                                        </Button>
-                                    </div>
-                                ))
-                            )}
-                        </div>
-                    )}
-
-                    {/* ── 审批 ── */}
-                    {tab === "approval" && (
-                        <div className="space-y-3">
-                            <div className="flex gap-2">
-                                <Input
-                                    placeholder={t("collab.approval.subject")}
-                                    value={approvalTitle}
-                                    onChange={(e) => setApprovalTitle(e.target.value)}
-                                />
-                                <Button
-                                    type="primary"
-                                    disabled={!approvalTitle.trim() || !isEditorOrAbove}
-                                    title={isEditorOrAbove ? undefined : t("collab.approval.noPermission")}
-                                    onClick={() =>
-                                        guard(async () => {
-                                            await submitApproval(projectId!, approvalTitle.trim());
-                                            setApprovalTitle("");
-                                        })
-                                    }
-                                >
-                                    {t("collab.approval.submit")}
-                                </Button>
-                            </div>
-                            {approvals.length === 0 ? (
-                                <p className="py-8 text-center text-sm text-muted-foreground">{t("collab.empty")}</p>
-                            ) : (
-                                approvals.map((a) => (
-                                    <div key={a.request_id} className="rounded-lg border border-border px-3 py-2">
-                                        <div className="flex items-center justify-between gap-2">
-                                            <span className="font-medium">{a.title}</span>
-                                            <span
-                                                className={cn(
-                                                    "rounded-full px-2 py-0.5 text-xs",
-                                                    a.status === "approved" && "bg-success/15 text-success",
-                                                    a.status === "rejected" && "bg-destructive/15 text-destructive",
-                                                    a.status === "pending" && "bg-warning/15 text-warning",
-                                                    a.status === "canceled" && "bg-muted text-muted-foreground",
-                                                )}
-                                            >
-                                                {t(`collab.approval.${a.status}`)}
-                                            </span>
-                                        </div>
-                                        <div className="mt-1 text-xs text-muted-foreground">
-                                            {t("collab.approval.by")}: {a.requested_by} · {fmtTime(a.created_at)}
-                                        </div>
-                                        {a.status === "pending" ? (
-                                            <div className="mt-2 space-y-2">
-                                                <Input
-                                                    placeholder={t("collab.approval.comment")}
-                                                    value={approvalComments[a.request_id] ?? ""}
-                                                    onChange={(e) =>
-                                                        setApprovalComments((prev) => ({
-                                                            ...prev,
-                                                            [a.request_id]: e.target.value,
-                                                        }))
+                                                    aria-label={`${t("collab.members.remove")} ${m.user_id}`}
+                                                    disabled={!canRemove}
+                                                    title={isSelf ? t("collab.members.removeSelfHint") : undefined}
+                                                    onClick={() =>
+                                                        Modal.confirm({
+                                                            title: t("collab.members.removeConfirm", { name: m.user_id }),
+                                                            okText: t("collab.members.remove"),
+                                                            okButtonProps: { danger: true },
+                                                            cancelText: t("collab.approval.cancel"),
+                                                            onOk: () => guard(() => removeMember(projectId!, m.user_id)),
+                                                        })
                                                     }
-                                                />
-                                                <div className="flex gap-2">
-                                                    <Button
-                                                        size="small"
-                                                        type="primary"
-                                                        disabled={!isOwner}
-                                                        title={isOwner ? undefined : t("collab.approval.noPermission")}
-                                                        onClick={() =>
-                                                            guard(() =>
-                                                                decideApproval(
-                                                                    projectId!,
-                                                                    a.request_id,
-                                                                    true,
-                                                                    approvalComments[a.request_id] ?? "",
-                                                                ),
-                                                            )
-                                                        }
-                                                    >
-                                                        {t("collab.approval.approve")}
-                                                    </Button>
-                                                    <Button
-                                                        size="small"
-                                                        disabled={!isOwner}
-                                                        title={isOwner ? undefined : t("collab.approval.noPermission")}
-                                                        onClick={() =>
-                                                            guard(() =>
-                                                                decideApproval(
-                                                                    projectId!,
-                                                                    a.request_id,
-                                                                    false,
-                                                                    approvalComments[a.request_id] ?? "",
-                                                                ),
-                                                            )
-                                                        }
-                                                    >
-                                                        {t("collab.approval.reject")}
+                                                >
+                                                    <Trash2 className="size-3.5" />
+                                                </Button>
+                                            </div>
+                                        );
+                                    })
+                                )}
+                            </div>
+                        )}
+
+                        {/* ── 分享 ── */}
+                        {tab === "share" && (
+                            <div className="space-y-3">
+                                <div className="flex items-center gap-2 rounded-lg bg-warning/10 px-3 py-2 text-xs text-warning">
+                                    <AlertTriangle className="size-3.5 shrink-0" />
+                                    {t("collab.share.publicHint")}
+                                </div>
+                                <Button
+                                    type="primary"
+                                    disabled={!isOwner}
+                                    title={isOwner ? undefined : t("collab.share.noPermission")}
+                                    onClick={() =>
+                                        guard(async () => {
+                                            const r = await createShare(projectId!, "viewer");
+                                            const url = `${location.origin}${r.url}`;
+                                            await copyText(url, url);
+                                        })
+                                    }
+                                >
+                                    {t("collab.share.create")}
+                                </Button>
+                                {shares.length === 0 ? (
+                                    <p className="py-8 text-center text-sm text-muted-foreground">{t("collab.empty")}</p>
+                                ) : (
+                                    shares.map((s) => {
+                                        const expired = s.expires_at !== null && s.expires_at * 1000 < now;
+                                        const dead = s.revoked || expired;
+                                        const fullUrl = `${location.origin}/share/${s.share_id}`;
+                                        return (
+                                            <div key={s.share_id} className="flex items-center justify-between gap-3 rounded-lg border border-border px-3 py-2">
+                                                <div className="min-w-0 flex-1">
+                                                    <code className="block truncate text-xs text-muted-foreground">{fullUrl}</code>
+                                                    <span className="text-xs text-muted-foreground">{dead ? (s.revoked ? t("collab.share.revoked") : t("collab.share.expired")) : t("collab.share.views", { count: s.view_count })}</span>
+                                                </div>
+                                                <div className="flex shrink-0 gap-1">
+                                                    <Button size="small" type="text" aria-label={`${t("collab.share.copy")} ${fullUrl}`} disabled={dead} onClick={() => void copyText(fullUrl)}>
+                                                        <Copy className="size-3.5" />
                                                     </Button>
                                                     <Button
                                                         size="small"
                                                         type="text"
-                                                        disabled={!isEditorOrAbove}
-                                                        title={isEditorOrAbove ? undefined : t("collab.approval.noPermission")}
-                                                        onClick={() => guard(() => cancelApproval(projectId!, a.request_id))}
+                                                        aria-label={`${t("collab.share.revoke")} ${s.share_id}`}
+                                                        disabled={s.revoked || !isOwner}
+                                                        title={isOwner ? undefined : t("collab.share.noPermission")}
+                                                        onClick={() => guard(() => revokeShare(projectId!, s.share_id))}
                                                     >
-                                                        {t("collab.approval.cancel")}
+                                                        <X className="size-3.5" />
                                                     </Button>
                                                 </div>
                                             </div>
-                                        ) : null}
-                                    </div>
-                                ))
-                            )}
-                        </div>
-                    )}
+                                        );
+                                    })
+                                )}
+                            </div>
+                        )}
 
-                    {/* ── 排期 ── */}
-                    {tab === "schedule" && (
-                        <div className="space-y-3">
-                            <div className="flex items-center gap-2 rounded-lg bg-warning/10 px-3 py-2 text-xs text-warning">
-                                <AlertTriangle className="size-3.5 shrink-0" />
-                                {t("collab.schedule.redLineHint")}
-                            </div>
-                            <div className="flex flex-wrap gap-2">
-                                <Select
-                                    value={scheduleChannel}
-                                    onChange={setScheduleChannel}
-                                    style={{ width: 150 }}
-                                    options={CHANNELS.map((c) => ({ value: c, label: t(`collab.channels.${c}`) }))}
-                                />
-                                <Input
-                                    type="datetime-local"
-                                    value={scheduleAt}
-                                    onChange={(e) => setScheduleAt(e.target.value)}
-                                    style={{ width: 220 }}
-                                />
-                                <Button
-                                    type="primary"
-                                    disabled={!scheduleAt || !isOwner}
-                                    title={isOwner ? undefined : t("collab.schedule.noPermission")}
-                                    onClick={() =>
-                                        guard(async () => {
-                                            const ts = new Date(scheduleAt).getTime() / 1000;
-                                            await createSchedule(projectId!, scheduleChannel, ts);
-                                            setScheduleAt("");
-                                        })
-                                    }
-                                >
-                                    {t("collab.schedule.create")}
-                                </Button>
-                            </div>
-                            {schedules.length === 0 ? (
-                                <p className="py-8 text-center text-sm text-muted-foreground">{t("collab.empty")}</p>
-                            ) : (
-                                schedules.map((s) => (
-                                    <div key={s.schedule_id} className="flex items-center justify-between rounded-lg border border-border px-3 py-2">
-                                        <div>
-                                            <span className="font-medium">{t(`collab.channels.${s.channel}`)}</span>
-                                            <div className="text-xs text-muted-foreground">{fmtTime(s.scheduled_at)}</div>
+                        {/* ── 版本 ── */}
+                        {tab === "version" && (
+                            <div className="space-y-3">
+                                <div className="flex gap-2">
+                                    <Input placeholder={t("collab.version.notePlaceholder")} value={versionNote} onChange={(e) => setVersionNote(e.target.value)} />
+                                    <Button
+                                        type="primary"
+                                        disabled={!isEditorOrAbove}
+                                        title={isEditorOrAbove ? undefined : t("collab.version.noPermission")}
+                                        onClick={() =>
+                                            guard(async () => {
+                                                await createVersion(projectId!, getCanvasData?.() ?? "[]", versionNote);
+                                                setVersionNote("");
+                                            })
+                                        }
+                                    >
+                                        {t("collab.version.create")}
+                                    </Button>
+                                </div>
+                                {versions.length === 0 ? (
+                                    <p className="py-8 text-center text-sm text-muted-foreground">{t("collab.empty")}</p>
+                                ) : (
+                                    versions.map((v) => (
+                                        <div key={v.version_id} className="flex items-center justify-between rounded-lg border border-border px-3 py-2">
+                                            <div className="min-w-0">
+                                                <span className="font-medium">{v.label}</span>
+                                                {v.note ? <span className="ml-2 text-xs text-muted-foreground">{v.note}</span> : null}
+                                                <div className="text-xs text-muted-foreground">
+                                                    {v.created_by} · {fmtTime(v.created_at)}
+                                                </div>
+                                            </div>
+                                            <Button
+                                                size="small"
+                                                disabled={!isOwner}
+                                                title={isOwner ? undefined : t("collab.version.noPermission")}
+                                                onClick={() =>
+                                                    Modal.confirm({
+                                                        title: t("collab.version.restoreConfirm"),
+                                                        okText: t("collab.version.restore"),
+                                                        cancelText: t("collab.approval.cancel"),
+                                                        onOk: () => guard(() => rollbackVersion(projectId!, v.version_id), t("collab.version.rollbackDone", { label: v.label })),
+                                                    })
+                                                }
+                                            >
+                                                {t("collab.version.restore")}
+                                            </Button>
                                         </div>
-                                        <div className="flex items-center gap-2">
-                                            <span className="rounded-full bg-muted px-2 py-0.5 text-xs text-muted-foreground">
-                                                {t(`collab.schedule.${s.status}`)}
-                                            </span>
-                                            {s.status === "pending" ? (
-                                                <Button
-                                                    size="small"
-                                                    type="text"
-                                                    disabled={!isOwner}
-                                                    title={isOwner ? undefined : t("collab.schedule.noPermission")}
-                                                    onClick={() =>
-                                                        Modal.confirm({
-                                                            title: t("collab.schedule.cancelConfirm"),
-                                                            okText: t("collab.schedule.cancel"),
-                                                            cancelText: t("collab.approval.cancel"),
-                                                            onOk: () => guard(() => cancelSchedule(projectId!, s.schedule_id)),
-                                                        })
-                                                    }
+                                    ))
+                                )}
+                            </div>
+                        )}
+
+                        {/* ── 审批 ── */}
+                        {tab === "approval" && (
+                            <div className="space-y-3">
+                                <div className="flex gap-2">
+                                    <Input placeholder={t("collab.approval.subject")} value={approvalTitle} onChange={(e) => setApprovalTitle(e.target.value)} />
+                                    <Button
+                                        type="primary"
+                                        disabled={!approvalTitle.trim() || !isEditorOrAbove}
+                                        title={isEditorOrAbove ? undefined : t("collab.approval.noPermission")}
+                                        onClick={() =>
+                                            guard(async () => {
+                                                await submitApproval(projectId!, approvalTitle.trim());
+                                                setApprovalTitle("");
+                                            })
+                                        }
+                                    >
+                                        {t("collab.approval.submit")}
+                                    </Button>
+                                </div>
+                                {approvals.length === 0 ? (
+                                    <p className="py-8 text-center text-sm text-muted-foreground">{t("collab.empty")}</p>
+                                ) : (
+                                    approvals.map((a) => (
+                                        <div key={a.request_id} className="rounded-lg border border-border px-3 py-2">
+                                            <div className="flex items-center justify-between gap-2">
+                                                <span className="font-medium">{a.title}</span>
+                                                <span
+                                                    className={cn(
+                                                        "rounded-full px-2 py-0.5 text-xs",
+                                                        a.status === "approved" && "bg-success/15 text-success",
+                                                        a.status === "rejected" && "bg-destructive/15 text-destructive",
+                                                        a.status === "pending" && "bg-warning/15 text-warning",
+                                                        a.status === "canceled" && "bg-muted text-muted-foreground",
+                                                    )}
                                                 >
-                                                    {t("collab.schedule.cancel")}
-                                                </Button>
+                                                    {t(`collab.approval.${a.status}`)}
+                                                </span>
+                                            </div>
+                                            <div className="mt-1 text-xs text-muted-foreground">
+                                                {t("collab.approval.by")}: {a.requested_by} · {fmtTime(a.created_at)}
+                                            </div>
+                                            {a.status === "pending" ? (
+                                                <div className="mt-2 space-y-2">
+                                                    <Input
+                                                        placeholder={t("collab.approval.comment")}
+                                                        value={approvalComments[a.request_id] ?? ""}
+                                                        onChange={(e) =>
+                                                            setApprovalComments((prev) => ({
+                                                                ...prev,
+                                                                [a.request_id]: e.target.value,
+                                                            }))
+                                                        }
+                                                    />
+                                                    <div className="flex gap-2">
+                                                        <Button
+                                                            size="small"
+                                                            type="primary"
+                                                            disabled={!isOwner}
+                                                            title={isOwner ? undefined : t("collab.approval.noPermission")}
+                                                            onClick={() => guard(() => decideApproval(projectId!, a.request_id, true, approvalComments[a.request_id] ?? ""))}
+                                                        >
+                                                            {t("collab.approval.approve")}
+                                                        </Button>
+                                                        <Button
+                                                            size="small"
+                                                            disabled={!isOwner}
+                                                            title={isOwner ? undefined : t("collab.approval.noPermission")}
+                                                            onClick={() => guard(() => decideApproval(projectId!, a.request_id, false, approvalComments[a.request_id] ?? ""))}
+                                                        >
+                                                            {t("collab.approval.reject")}
+                                                        </Button>
+                                                        <Button
+                                                            size="small"
+                                                            type="text"
+                                                            disabled={!isEditorOrAbove}
+                                                            title={isEditorOrAbove ? undefined : t("collab.approval.noPermission")}
+                                                            onClick={() => guard(() => cancelApproval(projectId!, a.request_id))}
+                                                        >
+                                                            {t("collab.approval.cancel")}
+                                                        </Button>
+                                                    </div>
+                                                </div>
                                             ) : null}
                                         </div>
-                                    </div>
-                                ))
-                            )}
-                        </div>
-                    )}
-                </>
-            )}
+                                    ))
+                                )}
+                            </div>
+                        )}
 
-            {error ? (
-                <div className="mt-2 flex items-center justify-between rounded bg-destructive/10 px-3 py-2 text-xs text-destructive">
-                    {error}
-                    <Button size="small" type="text" onClick={() => void load()}>
-                        {t("collab.retry")}
-                    </Button>
-                </div>
-            ) : null}
+                        {/* ── 排期 ── */}
+                        {tab === "schedule" && (
+                            <div className="space-y-3">
+                                <div className="flex items-center gap-2 rounded-lg bg-warning/10 px-3 py-2 text-xs text-warning">
+                                    <AlertTriangle className="size-3.5 shrink-0" />
+                                    {t("collab.schedule.redLineHint")}
+                                </div>
+                                <div className="flex flex-wrap gap-2">
+                                    <Select value={scheduleChannel} onChange={setScheduleChannel} style={{ width: 150 }} options={CHANNELS.map((c) => ({ value: c, label: t(`collab.channels.${c}`) }))} />
+                                    <Input type="datetime-local" value={scheduleAt} onChange={(e) => setScheduleAt(e.target.value)} style={{ width: 220 }} />
+                                    <Button
+                                        type="primary"
+                                        disabled={!scheduleAt || !isOwner}
+                                        title={isOwner ? undefined : t("collab.schedule.noPermission")}
+                                        onClick={() =>
+                                            guard(async () => {
+                                                const ts = new Date(scheduleAt).getTime() / 1000;
+                                                await createSchedule(projectId!, scheduleChannel, ts);
+                                                setScheduleAt("");
+                                            })
+                                        }
+                                    >
+                                        {t("collab.schedule.create")}
+                                    </Button>
+                                </div>
+                                {schedules.length === 0 ? (
+                                    <p className="py-8 text-center text-sm text-muted-foreground">{t("collab.empty")}</p>
+                                ) : (
+                                    schedules.map((s) => (
+                                        <div key={s.schedule_id} className="flex items-center justify-between rounded-lg border border-border px-3 py-2">
+                                            <div>
+                                                <span className="font-medium">{t(`collab.channels.${s.channel}`)}</span>
+                                                <div className="text-xs text-muted-foreground">{fmtTime(s.scheduled_at)}</div>
+                                            </div>
+                                            <div className="flex items-center gap-2">
+                                                <span className="rounded-full bg-muted px-2 py-0.5 text-xs text-muted-foreground">{t(`collab.schedule.${s.status}`)}</span>
+                                                {s.status === "pending" ? (
+                                                    <Button
+                                                        size="small"
+                                                        type="text"
+                                                        disabled={!isOwner}
+                                                        title={isOwner ? undefined : t("collab.schedule.noPermission")}
+                                                        onClick={() =>
+                                                            Modal.confirm({
+                                                                title: t("collab.schedule.cancelConfirm"),
+                                                                okText: t("collab.schedule.cancel"),
+                                                                cancelText: t("collab.approval.cancel"),
+                                                                onOk: () => guard(() => cancelSchedule(projectId!, s.schedule_id)),
+                                                            })
+                                                        }
+                                                    >
+                                                        {t("collab.schedule.cancel")}
+                                                    </Button>
+                                                ) : null}
+                                            </div>
+                                        </div>
+                                    ))
+                                )}
+                            </div>
+                        )}
+                    </>
+                )}
 
-            <Modal
-                open={!!fallbackCopy}
-                onCancel={() => setFallbackCopy(null)}
-                footer={null}
-                centered
-                title={t("collab.copyFallbackTitle")}
-            >
-                <p className="mb-2 text-xs text-muted-foreground">{t("collab.copyFallbackHint")}</p>
-                <Input
-                    readOnly
-                    value={fallbackCopy?.text ?? ""}
-                    onFocus={(e) => e.target.select()}
-                />
-            </Modal>
-        </Modal>
+                {error ? (
+                    <div className="mt-2 flex items-center justify-between rounded bg-destructive/10 px-3 py-2 text-xs text-destructive">
+                        {error}
+                        <Button size="small" type="text" onClick={() => void load()}>
+                            {t("collab.retry")}
+                        </Button>
+                    </div>
+                ) : null}
+
+                <Dialog open={!!fallbackCopy} onOpenChange={(next) => !next && setFallbackCopy(null)}>
+                    <DialogContent aria-describedby={undefined}>
+                        <DialogHeader>
+                            <DialogTitle>{t("collab.copyFallbackTitle")}</DialogTitle>
+                        </DialogHeader>
+                        <p className="mb-2 text-xs text-muted-foreground">{t("collab.copyFallbackHint")}</p>
+                        <UIInput readOnly value={fallbackCopy?.text ?? ""} onFocus={(e) => e.target.select()} />
+                    </DialogContent>
+                </Dialog>
+            </DialogContent>
+        </Dialog>
     );
 }

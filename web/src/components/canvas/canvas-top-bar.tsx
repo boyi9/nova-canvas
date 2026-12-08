@@ -1,9 +1,40 @@
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import { useMediaQuery } from "@/lib/responsive";
-import { BookMarked, BookOpen, Bot, Clapperboard, Crown, Download, FileImage, Film, Home, Images, Library, Link2, Menu, PanelLeftClose, PanelLeftOpen, Play, Plus, Presentation, Redo2, Rows3, ShieldCheck, ShoppingBag, Sparkles, Split, Terminal, Trash2, Undo2, Upload, Users } from "lucide-react";
-import { Button, Dropdown, Modal, Tooltip } from "antd";
+import {
+    BookMarked,
+    BookOpen,
+    Bot,
+    Clapperboard,
+    Crown,
+    Download,
+    FileImage,
+    Film,
+    Home,
+    Images,
+    Library,
+    Link2,
+    Menu,
+    PanelLeftClose,
+    PanelLeftOpen,
+    Play,
+    Plus,
+    Presentation,
+    Redo2,
+    Rows3,
+    ShieldCheck,
+    ShoppingBag,
+    Sparkles,
+    Split,
+    Terminal,
+    Trash2,
+    Undo2,
+    Upload,
+    Users,
+} from "lucide-react";
+import { Button, Dropdown, Tooltip } from "antd";
 import { useTranslation } from "react-i18next";
 
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui";
 import { UserStatusActions } from "@/components/layout/user-status-actions";
 import { canvasThemes } from "@/lib/canvas-theme";
 import { useCanvasSidePanelStore } from "@/stores/use-canvas-side-panel-store";
@@ -210,9 +241,9 @@ export function CanvasTopBar({
                         icon={<BookMarked className="size-4" />}
                         onClick={onOpenRecipes}
                         aria-label={t("canvas.recipe")}
-                        >
-                            <BarLabel>{t("canvas.recipe")}</BarLabel>
-                        </Button>
+                    >
+                        <BarLabel>{t("canvas.recipe")}</BarLabel>
+                    </Button>
                     <Tooltip title={t("canvas.runWorkflow")}>
                         <Button
                             type="text"
@@ -380,23 +411,28 @@ export function CanvasTopBar({
                     </Tooltip>
                 </div>
             </div>
-            <Modal title={t("canvas.shortcuts")} open={shortcutsOpen} onCancel={() => setShortcutsOpen(false)} footer={null} centered>
-                <div className="space-y-2 border-t pt-4 text-sm" style={{ borderColor: theme.node.stroke }}>
-                    <Shortcut keys={["Ctrl / Space", t("canvas.shortcut.drag")]} value={t("canvas.shortcut.toggleTool")} />
-                    <Shortcut keys={[t("canvas.shortcut.wheel")]} value={t("canvas.shortcut.zoom")} />
-                    <Shortcut keys={[t("canvas.shortcut.zoomSlider")]} value={t("canvas.shortcut.preciseZoom")} />
-                    <Shortcut keys={[t("canvas.shortcut.drag")]} value={t("canvas.shortcut.boxSelect")} />
-                    <Shortcut keys={["Shift / Cmd", t("canvas.shortcut.click")]} value={t("canvas.shortcut.addSelection")} />
-                    <Shortcut keys={["Ctrl / Cmd", "A"]} value={t("canvas.shortcut.selectAll")} />
-                    <Shortcut keys={["Ctrl / Cmd", "C / V"]} value={t("canvas.shortcut.copyPaste")} />
-                    <Shortcut keys={["Ctrl / Cmd", "Z"]} value={t("canvas.undo")} />
-                    <Shortcut keys={["Ctrl / Cmd", "Shift", "Z"]} value={t("canvas.redo")} />
-                    <Shortcut keys={["Ctrl / Cmd", "Y"]} value={t("canvas.redo")} />
-                    <Shortcut keys={["Delete / Backspace"]} value={t("canvas.shortcut.delete")} />
-                    <Shortcut keys={["Esc"]} value={t("canvas.shortcut.escape")} />
-                    <Shortcut keys={[t("canvas.shortcut.dropMedia")]} value={t("canvas.shortcut.upload")} />
-                </div>
-            </Modal>
+            <Dialog open={shortcutsOpen} onOpenChange={(next) => !next && setShortcutsOpen(false)}>
+                <DialogContent aria-describedby={undefined}>
+                    <DialogHeader>
+                        <DialogTitle>{t("canvas.shortcuts")}</DialogTitle>
+                    </DialogHeader>
+                    <div className="space-y-2 border-t pt-4 text-sm" style={{ borderColor: theme.node.stroke }}>
+                        <Shortcut keys={["Ctrl / Space", t("canvas.shortcut.drag")]} value={t("canvas.shortcut.toggleTool")} />
+                        <Shortcut keys={[t("canvas.shortcut.wheel")]} value={t("canvas.shortcut.zoom")} />
+                        <Shortcut keys={[t("canvas.shortcut.zoomSlider")]} value={t("canvas.shortcut.preciseZoom")} />
+                        <Shortcut keys={[t("canvas.shortcut.drag")]} value={t("canvas.shortcut.boxSelect")} />
+                        <Shortcut keys={["Shift / Cmd", t("canvas.shortcut.click")]} value={t("canvas.shortcut.addSelection")} />
+                        <Shortcut keys={["Ctrl / Cmd", "A"]} value={t("canvas.shortcut.selectAll")} />
+                        <Shortcut keys={["Ctrl / Cmd", "C / V"]} value={t("canvas.shortcut.copyPaste")} />
+                        <Shortcut keys={["Ctrl / Cmd", "Z"]} value={t("canvas.undo")} />
+                        <Shortcut keys={["Ctrl / Cmd", "Shift", "Z"]} value={t("canvas.redo")} />
+                        <Shortcut keys={["Ctrl / Cmd", "Y"]} value={t("canvas.redo")} />
+                        <Shortcut keys={["Delete / Backspace"]} value={t("canvas.shortcut.delete")} />
+                        <Shortcut keys={["Esc"]} value={t("canvas.shortcut.escape")} />
+                        <Shortcut keys={[t("canvas.shortcut.dropMedia")]} value={t("canvas.shortcut.upload")} />
+                    </div>
+                </DialogContent>
+            </Dialog>
         </CompactContext.Provider>
     );
 }

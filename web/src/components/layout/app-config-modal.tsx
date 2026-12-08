@@ -1,4 +1,5 @@
-import { App, Button, Form, Input, Modal, Progress, Select, Tabs, Tooltip } from "antd";
+import { App, Button, Form, Input, Progress, Select, Tabs, Tooltip } from "antd";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui";
 import type { TFunction } from "i18next";
 import { Cloud, Download, Pencil, Plus, RefreshCw, Trash2, Upload, Wifi } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
@@ -13,7 +14,18 @@ import { exportAppConfig, importAppConfig } from "@/services/config-file";
 import { syncAppDataToWebdav, type AppSyncDomainKey, type AppSyncProgressEvent } from "@/services/app-sync";
 import { testWebdavConnection, WEBDAV_MANIFEST_FILE_NAME } from "@/services/webdav-sync";
 import { audioFormatOptions, audioVoiceOptions, normalizeAudioSpeedValue } from "@/lib/audio-generation";
-import { createModelChannel, modelOptionsFromChannels, normalizeModelOptionValue, selectableModelsByCapability, useConfigStore, type AiConfig, type ApiCallFormat, type ConfigTabKey, type ModelCapability, type ModelChannel } from "@/stores/use-config-store";
+import {
+    createModelChannel,
+    modelOptionsFromChannels,
+    normalizeModelOptionValue,
+    selectableModelsByCapability,
+    useConfigStore,
+    type AiConfig,
+    type ApiCallFormat,
+    type ConfigTabKey,
+    type ModelCapability,
+    type ModelChannel,
+} from "@/stores/use-config-store";
 
 type ModelGroup = {
     capability: ModelCapability;
@@ -260,7 +272,15 @@ export function AppConfigPanel({ showDoneButton = false, initialTab = "channels"
                                 <Form.Item label={t("config.preferences.systemPrompt")} className="mb-4">
                                     <Input.TextArea rows={4} value={config.systemPrompt} placeholder={t("config.preferences.systemPromptPlaceholder")} onChange={(event) => updateConfig("systemPrompt", event.target.value)} />
                                 </Form.Item>
-                                <Form.Item label={t("config.preferences.joyaiServerUrl")} extra={<Tooltip title={t("config.preferences.joyaiServerUrlDesc")}><Wifi className="size-3.5" /></Tooltip>} className="mb-0">
+                                <Form.Item
+                                    label={t("config.preferences.joyaiServerUrl")}
+                                    extra={
+                                        <Tooltip title={t("config.preferences.joyaiServerUrlDesc")}>
+                                            <Wifi className="size-3.5" />
+                                        </Tooltip>
+                                    }
+                                    className="mb-0"
+                                >
                                     <Input value={config.joyaiServerUrl} placeholder="ws://localhost:8080" onChange={(event) => updateConfig("joyaiServerUrl", event.target.value)} />
                                 </Form.Item>
                             </Form>
@@ -340,22 +360,17 @@ export function AppConfigModal() {
     const configTab = useConfigStore((state) => state.configTab);
     const setConfigDialogOpen = useConfigStore((state) => state.setConfigDialogOpen);
     return (
-        <Modal
-            title={
-                <div>
-                    <div className="text-lg font-semibold">{t("config.title")}</div>
-                    <div className="mt-1 text-xs font-normal text-muted-foreground">{t("config.modalDescription")}</div>
+        <Dialog open={isConfigOpen} onOpenChange={(next) => !next && setConfigDialogOpen(false)}>
+            <DialogContent className="max-w-[980px]">
+                <DialogHeader>
+                    <DialogTitle className="text-lg font-semibold">{t("config.title")}</DialogTitle>
+                    <DialogDescription className="text-xs">{t("config.modalDescription")}</DialogDescription>
+                </DialogHeader>
+                <div className="thin-scrollbar max-h-[72vh] overflow-y-auto pr-3">
+                    <AppConfigPanel showDoneButton initialTab={configTab} />
                 </div>
-            }
-            open={isConfigOpen}
-            width={980}
-            centered
-            onCancel={() => setConfigDialogOpen(false)}
-            styles={{ body: { maxHeight: "72vh", overflowY: "auto", paddingRight: 12 } }}
-            footer={null}
-        >
-            <AppConfigPanel showDoneButton initialTab={configTab} />
-        </Modal>
+            </DialogContent>
+        </Dialog>
     );
 }
 
