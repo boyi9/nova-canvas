@@ -139,6 +139,30 @@ jobs:
           retention-days: 7
           if-no-files-found: ignore
 
+  # 通用组件库复用率：可复现度量 + ratchet 门禁。
+  # --min 是当前“地板”，迁移推进后逐步上调直至 80；任何时候不得低于地板。
+  ui-reuse:
+    name: UI Reuse Report
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/setup-web
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          pnpm-version: ${{ env.PNPM_VERSION }}
+      - name: Measure & enforce reuse floor
+        working-directory: web
+        run: node scripts/measure-ui-reuse.mjs --min=1 --json=ui-reuse-report.json
+      - name: Upload reuse report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ui-reuse-report
+          path: web/ui-reuse-report.json
+          retention-days: 14
+          if-no-files-found: ignore
+
   commit-lint:
     name: Commit Messages
     runs-on: ubuntu-latest
@@ -189,7 +213,7 @@ jobs:
   ci-success:
     name: CI success
     if: always()
-    needs: [typecheck, lint, test, backend, build, canvas-e2e, commit-lint]
+    needs: [typecheck, lint, test, backend, build, canvas-e2e, ui-reuse, commit-lint]
     runs-on: ubuntu-latest
     steps:
       - name: Verify all jobs passed
@@ -200,6 +224,7 @@ jobs:
           echo "backend:   ${{ needs.backend.result }}"
           echo "build:     ${{ needs.build.result }}"
           echo "canvas-e2e: ${{ needs.canvas-e2e.result }}"
+          echo "ui-reuse: ${{ needs.ui-reuse.result }}"
           echo "commits:   ${{ needs.commit-lint.result }}"
           if [ "${{ needs.typecheck.result }}" != "success" ] || \
              [ "${{ needs.lint.result }}" != "success" ] || \
@@ -207,6 +232,7 @@ jobs:
              [ "${{ needs.backend.result }}" != "success" ] || \
              [ "${{ needs.build.result }}" != "success" ] || \
              [ "${{ needs.canvas-e2e.result }}" != "success" ] || \
+             [ "${{ needs.ui-reuse.result }}" != "success" ] || \
              [ "${{ needs.commit-lint.result }}" != "success" ]; then
             echo "::error::CI failed - see the job logs above."
             exit 1
