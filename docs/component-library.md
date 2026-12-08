@@ -82,17 +82,17 @@
 - 判定：解析每个文件的 import 来源——组件从 `@/components/ui` 引入计为「复用」，从 `antd` 引入或裸标签计为「未复用」。
 - 整体复用率 = 5 个可量化分类的 `shared / (shared + legacy)`。
 
-### 3.1 当前基线（2026-12-08 批次 5 迁移后实测）
+### 3.1 当前基线（2026-12-08 批次 6 迁移后实测）
 
 | 分类 | 复用 | 未复用(antd/原生) | 总数 | 复用率 |
 | --- | --- | --- | --- | --- |
-| buttons | 57 | 416 | 473 | 12.1% |
+| buttons | 62 | 413 | 475 | 13.1% |
 | forms | 86 | 157 | 243 | 35.4% |
-| modals | 27 | 22 | 49 | 55.1% |
+| modals | 34 | 16 | 50 | 68% |
 | dropdowns | 0 | 4 | 4 | 0% |
 | colors | 0 | 4 | 4 | 0% |
 | property-panel（新增采纳） | 0 | — | — | 采纳计数 0 |
-| **整体** | **170** | **603** | **773** | **22%** |
+| **整体** | **182** | **594** | **776** | **23.5%** |
 
 - 批次 1：`canvas-compliance-modal`、`prompt-library`、`prompt-detail-dialog`、`prompt-select-dialog`、`version-release-modal`、`membership-onboarding`（2 处）、`ai-provider-chat` —— 8 处 `Modal→Dialog`，并顺带迁移同文件的 Button/Input/Select/TextArea/Tag。
 - 批次 2：`hit-fission`、`video-generator`、`batch-hero-image`、`ecommerce-full-flow`、`script-runner`、`scenario-studio` —— 6 处 `Modal→Dialog` + antd `Select/Input/TextArea/Button/Tag` 全量转库组件（Radix Select 为子树结构，一个下拉 = `Select/SelectTrigger/SelectContent/SelectItem×N` 多个标签实例，切换后实例计数被天然放大、总数分母也随之增长；口径偏乐观但均为真实采纳，后续批次可考虑按控件实例归一化）。
@@ -100,13 +100,15 @@
 
 - 批次 4（配置/选择器族）：`model-script-editor`、`asset-picker-modal`、`model-select-modal`、`canvas-node-hover-toolbar`（节点信息弹窗） —— 4 处 `Modal→Dialog`；`Input→UIInput`（allowClear/onPressEnter 用 leadingIcon/onKeyDown 等价实现）、`Checkbox→UICheckbox+label`、独立 `Button→UIButton`；globals.css 中 `.canvas-node-info-modal` 的 antd 内部选择器样式随迁移删除。
 
-- 批次 5（复合弹窗专项）：`canvas-plugin-manager-modal`（Button→UIButton×11、Switch→UISwitch×2、Input→UIInput×3、TextArea→UITextarea、警告块→UICallout、Modal→Dialog；保留 Popconfirm 子 Button、Checkbox.Group、Tabs）、`canvas-image-toolbar-settings-modal`（Modal→Dialog、装饰性 Form 壳拆除、Checkbox.Group→UICheckbox 网格、Switch→UISwitch、Button→UIButton×2、Tag→UITag）。预览滚动条的定制 range input 保留（thumb 比例样式无 UISlider 等价物，如实计 legacy）。
+- 批次 5（复合弹窗专项）：`canvas-plugin-manager-modal`（Button→UIButton×11、Switch→UISwitch×2、Input→UIInput×3、TextArea→UITextarea、警告块→UICallout、Modal→Dialog；保留 Popconfirm 子 Button、Checkbox.Group、Tabs）、`canvas-image-toolbar-settings-modal`（Modal→Dialog、装饰性 Form 壳拆除、Checkbox.Group→UICheckbox 网格、Switch→UISwitch、Button→UIButton、Tag→UITag）。预览滚动条的定制 range input 保留（thumb 比例样式无 UISlider 等价物，如实计 legacy）。
 
-**结论：应用侧组件复用率当前为 22%（批次 5 后），距 ≥80% 仍需迁移剩余集中地：** `pages/canvas/project.tsx`（6+ 处 Modal + `modal.confirm` + 大量 Button，单文件最大收益）、`app-config-modal`（Form/Tabs）、`CollabPanel`、`VideoEditor` 与 image/video/prompts/assets 页面存量控件、以及散布各页的 antd Button（416 个，占总数 54%，是到 80% 的决定性战场）。该指标不是“组件不存在”，而是“存量页面尚未迁移”——按批次推进中。
+- 批次 6（project.tsx 专项，画布主文件 3654 行）：6 处 `Modal→Dialog`（workflowRun 工作流结果 / superResolve / imageDetails 预览 / 清空画布确认 / 合规报告 / VideoEditor 容器）；`modal.confirm` 停止生成确认改为 `stopConfirmId` 状态驱动的共享 Dialog（原命令式 API 不在度量口径内，新增后弹窗 shared+1，总数 49→50）；页脚 3 处 antd `Button→UIButton`。合规报告的 amber 硬编码色转 `--nova-warn` 令牌。验证：稳定 E2E 34/34（project.tsx 为该测试主战场）。
+
+**结论：应用侧组件复用率当前为 23.5%（批次 6 后），距 ≥80% 仍需迁移剩余集中地：** 弹窗 legacy 剩 16 处，分布在 `pages/assets`(2)、`CollabPanel`(2)、`agent-skills-view`(2)、`pages/video`、`pages/image`、`VideoEditor`、`scene-workbench`、`prompt-source-content-modal`、`app-config-modal`、`recipe-browser`、`canvas-top-bar`、`canvas-node-prompt-panel`、`agent-chat-message` 各 1（`ErrorBoundary` 仅 import 无声明式使用，可顺手清理）；但真正的大头是散布各页的 antd Button（413 个，占总数 53%，是到 80% 的决定性战场），其次是 forms 的 157（含画布组件里的手写原生 input）。该指标不是“组件不存在”，而是“存量页面尚未迁移”——按批次推进中。
 
 ### 3.2 迁移到 ≥80% 的计划
 
-1. 已在 CI 加入 `UI Reuse Report` job（`node scripts/measure-ui-reuse.mjs --min=20`，随批次推进上调），作为**只增不减的棘轮**：任何删除/绕开复用导致低于地板的 PR 会被拦下。
+1. 已在 CI 加入 `UI Reuse Report` job（`node scripts/measure-ui-reuse.mjs --min=22`，随批次推进上调），作为**只增不减的棘轮**：任何删除/绕开复用导致低于地板的 PR 会被拦下。
 2. 按风险从低到高迁移：① 错误/空状态等无像素验收的独立页；② 弹窗 `Modal→Dialog`；③ 表单 `Input/Switch/Checkbox→UI*`；④ 高频 `Button→UIButton`（保留 loading/danger/size 映射）；⑤ 属性/样式面板（`ShapeStylePanel` 等重复色板逻辑收敛到 `UIColorPicker`）。
 3. 每迁完一批，上调 `--min` 与本文基线，直到整体 ≥80%，再把 `UI Reuse Report` 的 `--min` 设为 80 作为硬门禁。
 
@@ -125,5 +127,5 @@
 | 六大类 + 反馈组件存在且可用（含按钮矩阵/soft·ok·warn·block/input success/tag/callout/progress/skeleton/UISlider） | 单测 `ui-components.test.tsx` | 13/13 |
 | 展示页真实交互（含表单校验/弹窗计数/下拉选择/颜色/属性面板/反馈区可见） | `e2e/component-library.spec.ts` | 1/1 |
 | 令牌采纳与弹窗迁移未破坏已验收行为（画布/选择/状态/高级交互 + 画布内 Dialog 冒烟） | 稳定 E2E 子集 | 34/34 |
-| 复用率可度量、可回归拦截 | `measure-ui-reuse.mjs` + CI 棘轮 | 生效（22%，地板 20） |
+| 复用率可度量、可回归拦截 | `measure-ui-reuse.mjs` + CI 棘轮 | 生效（23.5%，地板 22） |
 | 类型 / 静态检查 / 构建 | `typecheck` / `lint:ci` / `build` | 通过 |

@@ -20,9 +20,10 @@ import { cropDataUrl, splitDataUrl, upscaleDataUrl } from "@/lib/canvas/canvas-i
 import { fitNodeSize, nodeSizeFromRatio } from "@/lib/canvas/canvas-node-size";
 import { clientToWorld, createInitialViewport, fitViewportToBounds, getVisibleWorldRect, isUntouchedViewport, resizeViewport, sanitizeViewport, screenDeltaToWorld, setZoomAtScreenPoint } from "@/lib/canvas/viewport";
 import { normalizeWorldRect, selectionAfterClick, selectionAfterMarquee } from "@/lib/canvas/selection";
-import { App, Button, List, Modal, Spin } from "antd";
+import { App, List, Spin } from "antd";
 import { NODE_DEFAULT_SIZE, getNodeSpec } from "@/constant/canvas";
 import { ActiveConnectionPath, ConnectionPath } from "@/components/canvas/canvas-connections";
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, UIButton } from "@/components/ui";
 import { analyzeAutoLinks } from "@/lib/canvas/auto-link";
 import { exportJianYingDraft } from "@/lib/canvas/video-draft-compiler";
 import { scanCanvasCompliance, type CanvasComplianceReport } from "@/lib/canvas/canvas-compliance";
@@ -165,7 +166,7 @@ export default function CanvasPage() {
 }
 
 function NovaCanvasPage() {
-    const { message, modal } = App.useApp();
+    const { message } = App.useApp();
     const { t } = useTranslation();
     // Subscribe to the registry version so plugin registration changes rerender the canvas.
     const nodeRegistryVersion = useNodeRegistryVersion((state) => state.version);
@@ -252,6 +253,7 @@ function NovaCanvasPage() {
     const [backgroundMode, setBackgroundMode] = useState<CanvasBackgroundMode>("lines");
     const [showImageInfo, setShowImageInfo] = useState(false);
     const [clearConfirmOpen, setClearConfirmOpen] = useState(false);
+    const [stopConfirmId, setStopConfirmId] = useState<string | null>(null);
     const [complianceReport, setComplianceReport] = useState<CanvasComplianceReport | null>(null);
     const [assetPickerOpen, setAssetPickerOpen] = useState(false);
     const [projectLoaded, setProjectLoaded] = useState(false);
@@ -398,19 +400,9 @@ function NovaCanvasPage() {
         [t],
     );
 
-    const confirmStopGeneration = useCallback(
-        (nodeId: string) => {
-            modal.confirm({
-                title: t("canvas.projectPage.stopTitle"),
-                content: t("canvas.projectPage.stopDescription"),
-                okText: t("canvas.projectPage.stop"),
-                cancelText: t("canvas.projectPage.continue"),
-                okButtonProps: { danger: true },
-                onOk: () => stopGenerationByRunningId(nodeId),
-            });
-        },
-        [modal, stopGenerationByRunningId, t],
-    );
+    const confirmStopGeneration = useCallback((nodeId: string) => {
+        setStopConfirmId(nodeId);
+    }, []);
 
     useEffect(() => {
         if (!hydrated) return;
@@ -3227,37 +3219,42 @@ function NovaCanvasPage() {
 
                 <MembershipModal open={membershipOpen} onClose={() => setMembershipOpen(false)} />
 
-                <Modal open={workflowRun.open} onCancel={() => setWorkflowRun((state) => ({ ...state, open: false }))} footer={null} title={t("canvas.runWorkflow")} width={640} destroyOnClose>
-                    {workflowRun.loading ? (
-                        <div className="grid place-items-center py-10">
-                            <Spin />
-                        </div>
-                    ) : workflowRun.error ? (
-                        <div className="py-6 text-sm text-red-500">{workflowRun.error}</div>
-                    ) : (
-                        <List
-                            dataSource={nodesRef.current}
-                            renderItem={(node) => {
-                                const result = workflowRun.results?.[node.id];
-                                return (
-                                    <List.Item>
-                                        <div className="w-full">
-                                            <div className="flex items-center justify-between gap-2">
-                                                <span className="truncate font-medium">{node.title || node.type}</span>
-                                                <span className="shrink-0 text-xs opacity-50">{node.type}</span>
+                <Dialog open={workflowRun.open} onOpenChange={(next) => !next && setWorkflowRun((state) => ({ ...state, open: false }))}>
+                    <DialogContent className="max-w-[640px]" aria-describedby={undefined}>
+                        <DialogHeader>
+                            <DialogTitle>{t("canvas.runWorkflow")}</DialogTitle>
+                        </DialogHeader>
+                        {workflowRun.loading ? (
+                            <div className="grid place-items-center py-10">
+                                <Spin />
+                            </div>
+                        ) : workflowRun.error ? (
+                            <div className="py-6 text-sm text-destructive">{workflowRun.error}</div>
+                        ) : (
+                            <List
+                                dataSource={nodesRef.current}
+                                renderItem={(node) => {
+                                    const result = workflowRun.results?.[node.id];
+                                    return (
+                                        <List.Item>
+                                            <div className="w-full">
+                                                <div className="flex items-center justify-between gap-2">
+                                                    <span className="truncate font-medium">{node.title || node.type}</span>
+                                                    <span className="shrink-0 text-xs opacity-50">{node.type}</span>
+                                                </div>
+                                                {result?.error ? (
+                                                    <div className="mt-1 text-xs text-destructive">{result.error}</div>
+                                                ) : (
+                                                    <pre className="mt-1 max-h-40 overflow-auto rounded bg-muted p-2 text-xs">{JSON.stringify(result?.output ?? {}, null, 2)}</pre>
+                                                )}
                                             </div>
-                                            {result?.error ? (
-                                                <div className="mt-1 text-xs text-red-500">{result.error}</div>
-                                            ) : (
-                                                <pre className="mt-1 max-h-40 overflow-auto rounded bg-black/5 p-2 text-xs dark:bg-white/10">{JSON.stringify(result?.output ?? {}, null, 2)}</pre>
-                                            )}
-                                        </div>
-                                    </List.Item>
-                                );
-                            }}
-                        />
-                    )}
-                </Modal>
+                                        </List.Item>
+                                    );
+                                }}
+                            />
+                        )}
+                    </DialogContent>
+                </Dialog>
 
                 <NovaCanvas
                     containerRef={containerRef}
@@ -3531,122 +3528,143 @@ function NovaCanvasPage() {
                     <CanvasNodeUpscaleDialog dataUrl={upscaleNode.metadata.content} open={Boolean(upscaleNode)} onClose={() => setUpscaleNodeId(null)} onConfirm={(params) => void upscaleImageNode(upscaleNode!, params)} />
                 ) : null}
 
-                <Modal title={t("canvas.projectPage.superResolve")} open={Boolean(superResolveNode?.metadata?.content)} centered footer={null} onCancel={() => setSuperResolveNodeId(null)}>
-                    <div className="py-8 text-center text-base font-medium">{t("canvas.projectPage.notImplemented")}</div>
-                </Modal>
+                <Dialog open={Boolean(superResolveNode?.metadata?.content)} onOpenChange={(next) => !next && setSuperResolveNodeId(null)}>
+                    <DialogContent aria-describedby={undefined}>
+                        <DialogHeader>
+                            <DialogTitle>{t("canvas.projectPage.superResolve")}</DialogTitle>
+                        </DialogHeader>
+                        <div className="py-8 text-center text-base font-medium">{t("canvas.projectPage.notImplemented")}</div>
+                    </DialogContent>
+                </Dialog>
 
                 {angleNode?.metadata?.content ? <CanvasNodeAngleDialog dataUrl={angleNode.metadata.content} open={Boolean(angleNode)} onClose={() => setAngleNodeId(null)} onConfirm={(params) => void generateAngleNode(angleNode!, params)} /> : null}
 
-                <Modal
-                    title={t("canvas.projectPage.imageDetails")}
-                    open={Boolean(previewNode?.metadata?.content)}
-                    centered
-                    onCancel={() => setPreviewNodeId(null)}
-                    footer={null}
-                    width="auto"
-                    styles={{ body: { padding: 0, display: "flex", justifyContent: "center", alignItems: "center", maxHeight: "80vh" } }}
-                >
-                    {previewNode?.metadata?.content ? <img src={previewNode.metadata.content} alt={previewNode.title || t("assets.kinds.image")} style={{ maxWidth: "100%", maxHeight: "80vh", objectFit: "contain" }} /> : null}
-                </Modal>
+                <Dialog open={Boolean(previewNode?.metadata?.content)} onOpenChange={(next) => !next && setPreviewNodeId(null)}>
+                    <DialogContent className="w-auto max-w-[80vw]" aria-describedby={undefined}>
+                        <DialogHeader>
+                            <DialogTitle>{t("canvas.projectPage.imageDetails")}</DialogTitle>
+                        </DialogHeader>
+                        {previewNode?.metadata?.content ? <img src={previewNode.metadata.content} alt={previewNode.title || t("assets.kinds.image")} className="mx-auto max-h-[80vh] w-auto max-w-full object-contain" /> : null}
+                    </DialogContent>
+                </Dialog>
 
-                <Modal
-                    title={t("canvas.projectPage.clearTitle")}
-                    open={clearConfirmOpen}
-                    centered
-                    onCancel={() => setClearConfirmOpen(false)}
-                    footer={
-                        <>
-                            <Button onClick={() => setClearConfirmOpen(false)}>{t("common.cancel")}</Button>
-                            <Button danger type="primary" onClick={clearCanvas}>
+                <Dialog open={clearConfirmOpen} onOpenChange={(next) => !next && setClearConfirmOpen(false)}>
+                    <DialogContent aria-describedby={undefined}>
+                        <DialogHeader>
+                            <DialogTitle>{t("canvas.projectPage.clearTitle")}</DialogTitle>
+                        </DialogHeader>
+                        <p className="text-sm opacity-60">{t("canvas.projectPage.clearDescription")}</p>
+                        <DialogFooter>
+                            <UIButton variant="soft" onClick={() => setClearConfirmOpen(false)}>
+                                {t("common.cancel")}
+                            </UIButton>
+                            <UIButton variant="destructive" onClick={clearCanvas}>
                                 {t("canvas.projectPage.clear")}
-                            </Button>
-                        </>
-                    }
-                >
-                    <p className="text-sm opacity-60">{t("canvas.projectPage.clearDescription")}</p>
-                </Modal>
+                            </UIButton>
+                        </DialogFooter>
+                    </DialogContent>
+                </Dialog>
 
-                <Modal
-                    title={t("canvas.compliance")}
-                    open={complianceReport !== null}
-                    centered
-                    footer={
-                        <Button type="primary" onClick={() => setComplianceReport(null)}>
-                            {t("canvas.complianceClose")}
-                        </Button>
-                    }
-                    onCancel={() => setComplianceReport(null)}
-                    width={640}
-                >
-                    {complianceReport ? (
-                        complianceReport.totalViolations ? (
-                            <div className="space-y-4">
-                                <p className="text-sm font-medium text-amber-600">{t("canvas.complianceSummary", { count: complianceReport.totalViolations, score: complianceReport.score })}</p>
-                                <div className="max-h-[60vh] space-y-3 overflow-auto pr-1">
-                                    {complianceReport.nodes.map((node) => (
-                                        <div key={node.nodeId} className="rounded-lg border p-3" style={{ borderColor: "rgba(120,113,108,.28)" }}>
-                                            <div className="mb-2 text-sm font-semibold">
-                                                {node.title || node.nodeId} <span className="opacity-50">· {node.type}</span>
+                <Dialog open={stopConfirmId !== null} onOpenChange={(next) => !next && setStopConfirmId(null)}>
+                    <DialogContent>
+                        <DialogHeader>
+                            <DialogTitle>{t("canvas.projectPage.stopTitle")}</DialogTitle>
+                            <DialogDescription>{t("canvas.projectPage.stopDescription")}</DialogDescription>
+                        </DialogHeader>
+                        <DialogFooter>
+                            <UIButton variant="soft" onClick={() => setStopConfirmId(null)}>
+                                {t("canvas.projectPage.continue")}
+                            </UIButton>
+                            <UIButton
+                                variant="destructive"
+                                onClick={() => {
+                                    if (stopConfirmId) stopGenerationByRunningId(stopConfirmId);
+                                    setStopConfirmId(null);
+                                }}
+                            >
+                                {t("canvas.projectPage.stop")}
+                            </UIButton>
+                        </DialogFooter>
+                    </DialogContent>
+                </Dialog>
+
+                <Dialog open={complianceReport !== null} onOpenChange={(next) => !next && setComplianceReport(null)}>
+                    <DialogContent className="max-w-[640px]" aria-describedby={undefined}>
+                        <DialogHeader>
+                            <DialogTitle>{t("canvas.compliance")}</DialogTitle>
+                        </DialogHeader>
+                        {complianceReport ? (
+                            complianceReport.totalViolations ? (
+                                <div className="space-y-4">
+                                    <p className="text-sm font-medium text-[var(--nova-warn)]">{t("canvas.complianceSummary", { count: complianceReport.totalViolations, score: complianceReport.score })}</p>
+                                    <div className="max-h-[60vh] space-y-3 overflow-auto pr-1">
+                                        {complianceReport.nodes.map((node) => (
+                                            <div key={node.nodeId} className="rounded-lg border border-border p-3">
+                                                <div className="mb-2 text-sm font-semibold">
+                                                    {node.title || node.nodeId} <span className="opacity-50">· {node.type}</span>
+                                                </div>
+                                                <ul className="space-y-1.5 text-xs">
+                                                    {node.violations.map((violation, index) => (
+                                                        <li key={`${violation.field}-${violation.keyword}-${index}`} className="leading-relaxed">
+                                                            <span className="mr-1 rounded bg-[var(--nova-warn-dim)] px-1.5 py-0.5 text-[var(--nova-warn)]">{violation.keyword}</span>
+                                                            <span className="opacity-60">[{violation.category}]</span> {violation.suggestion}
+                                                            <span className="opacity-40">
+                                                                {" "}
+                                                                · {t("canvas.complianceField")}: {violation.field}
+                                                            </span>
+                                                        </li>
+                                                    ))}
+                                                </ul>
                                             </div>
-                                            <ul className="space-y-1.5 text-xs">
-                                                {node.violations.map((violation, index) => (
-                                                    <li key={`${violation.field}-${violation.keyword}-${index}`} className="leading-relaxed">
-                                                        <span className="mr-1 rounded bg-amber-100 px-1.5 py-0.5 text-amber-700">{violation.keyword}</span>
-                                                        <span className="opacity-60">[{violation.category}]</span> {violation.suggestion}
-                                                        <span className="opacity-40">
-                                                            {" "}
-                                                            · {t("canvas.complianceField")}: {violation.field}
-                                                        </span>
-                                                    </li>
-                                                ))}
-                                            </ul>
-                                        </div>
-                                    ))}
+                                        ))}
+                                    </div>
                                 </div>
-                            </div>
-                        ) : (
-                            <p className="text-sm opacity-60">{t("canvas.complianceClean")}</p>
-                        )
-                    ) : null}
-                </Modal>
+                            ) : (
+                                <p className="text-sm opacity-60">{t("canvas.complianceClean")}</p>
+                            )
+                        ) : null}
+                        <DialogFooter>
+                            <UIButton onClick={() => setComplianceReport(null)}>{t("canvas.complianceClose")}</UIButton>
+                        </DialogFooter>
+                    </DialogContent>
+                </Dialog>
 
                 <AssetPickerModal open={assetPickerOpen} onInsert={handleAssetInsert} onClose={() => setAssetPickerOpen(false)} />
                 {videoEditorOpen.open && videoEditorOpen.nodeId && (
-                    <Modal
-                        title={t("videoEditor.title")}
-                        open={videoEditorOpen.open}
-                        width={1200}
-                        centered={false}
-                        onCancel={() => setVideoEditorOpen({ open: false, nodeId: null })}
-                        footer={null}
-                        styles={{ body: { maxHeight: "85vh", overflowY: "auto", paddingRight: 12 } }}
-                    >
-                        <VideoEditor
-                            sourceVideoUrl={nodes.find((n) => n.id === videoEditorOpen.nodeId)?.metadata?.content || ""}
-                            duration={Number(effectiveConfig.videoSeconds) || 15}
-                            serverUrl={config.joyaiServerUrl || "ws://localhost:8080"}
-                            onEditComplete={(blob, frames) => {
-                                const nodeId = videoEditorOpen.nodeId;
-                                if (!nodeId) return;
-                                setNodes((prev) =>
-                                    prev.map((node) => {
-                                        if (node.id !== nodeId) return node;
-                                        return {
-                                            ...node,
-                                            metadata: {
-                                                ...node.metadata,
-                                                content: URL.createObjectURL(blob),
-                                                status: NODE_STATUS_SUCCESS,
-                                                editedFrames: frames.length,
-                                            },
-                                        };
-                                    }),
-                                );
-                                message.success(t("videoEditor.editComplete", { count: frames.length }));
-                            }}
-                            onError={(err) => message.error(err.message)}
-                        />
-                    </Modal>
+                    <Dialog open={videoEditorOpen.open} onOpenChange={(next) => !next && setVideoEditorOpen({ open: false, nodeId: null })}>
+                        <DialogContent className="max-w-[1200px]" aria-describedby={undefined}>
+                            <DialogHeader>
+                                <DialogTitle>{t("videoEditor.title")}</DialogTitle>
+                            </DialogHeader>
+                            <div className="thin-scrollbar max-h-[85vh] overflow-y-auto pr-3">
+                                <VideoEditor
+                                    sourceVideoUrl={nodes.find((n) => n.id === videoEditorOpen.nodeId)?.metadata?.content || ""}
+                                    duration={Number(effectiveConfig.videoSeconds) || 15}
+                                    serverUrl={config.joyaiServerUrl || "ws://localhost:8080"}
+                                    onEditComplete={(blob, frames) => {
+                                        const nodeId = videoEditorOpen.nodeId;
+                                        if (!nodeId) return;
+                                        setNodes((prev) =>
+                                            prev.map((node) => {
+                                                if (node.id !== nodeId) return node;
+                                                return {
+                                                    ...node,
+                                                    metadata: {
+                                                        ...node.metadata,
+                                                        content: URL.createObjectURL(blob),
+                                                        status: NODE_STATUS_SUCCESS,
+                                                        editedFrames: frames.length,
+                                                    },
+                                                };
+                                            }),
+                                        );
+                                        message.success(t("videoEditor.editComplete", { count: frames.length }));
+                                    }}
+                                    onError={(err) => message.error(err.message)}
+                                />
+                            </div>
+                        </DialogContent>
+                    </Dialog>
                 )}
             </section>
         </main>
