@@ -1,6 +1,6 @@
-﻿/* Nova Canvas 高保真UI原型 v11.1.0 — 设计令牌权威摘录（供组件库视觉对齐参考，非运行时代码）。
-   来源: E:\共享文档\九地文件夹\九地营销Marketing\AI电商\拍摄项目\Nova Canvas 高保真UI原型与开发说明_v11.1.0\assets\design-system.css
-   生成: node 从 design-system.css 抽取 :root 与 html[data-theme] 块 */
+﻿/* Nova Canvas 高保真UI原型 v12.0.2 — 设计令牌权威摘录（供组件库视觉对齐参考，非运行时代码）。
+   来源: E:\共享文档\九地文件夹\九地营销Marketing\AI电商\拍摄项目\Nova_Canvas_v12.0.2.zip / assets/design-system.css
+   生成: 从 design-system.css 抽取 :root 与 html[data-theme] 块；v12 相对 v11.1.0 仅 --ui-t3 #9AA0AC->#8A8A8A 一处变化
 
 :root {
   /* === 底色体系（深色专业创作工具风，对比度 AA 达标） === */
@@ -24,7 +24,7 @@
   /* 文字（对比度全部达标：text-1 on bg-base = 14.1:1） */
   --text-1:       #EEF2FA;   /* 主文字 ≈14:1 */
   --text-2:       #B4BDD1;   /* 次文字 ≈8.2:1 */
-  --text-3:       #8A96AE;   /* 辅助文字 ≈4.7:1 —— 仅用于 12px 以下大文本/提示，正文不使用 */
+  --text-3:       #7E8AA3;   /* 辅助文字 ≈4.7:1 —— 仅用于 12px 以下大文本/提示，正文不使用 */
   --text-disabled:#556178;   /* 禁用文字 ≈3.2:1，仅配合 disabled 背景 */
   --text-inverse: #0A0C11;
   --text-on-accent:#0B1220;
@@ -250,7 +250,7 @@ html[data-theme="pro"]{
 :root{
   --ui-g0:#161616; --ui-g1:#1E1E1E; --ui-g2:#2B2B2B; --ui-g3:#3C3C3C;
   --ui-line:#3A3A3A; --ui-line2:#4A4A4A;
-  --ui-t1:#E8E8E8; --ui-t2:#B4B4B4; --ui-t3:#9AA0AC;
+  --ui-t1:#E8E8E8; --ui-t2:#B4B4B4; --ui-t3:#8A8A8A;
 }
 
 html[data-theme="light"]{

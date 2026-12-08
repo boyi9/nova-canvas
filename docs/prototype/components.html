@@ -1,25 +1,21 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
-
-
-
-
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-eval' 'sha256-fhPsuxLWerifU7pVB8w6FLVqizdbmksr57M38sdUZPk=' 'sha256-R434B3fTFdN5HE7EbiLpRnCQ4kZL2wAR/z/5gSZ+iSg='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self' data:; connect-src 'self' ws: wss: https:; media-src 'self' blob:; worker-src 'self'; frame-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <script>(function(){try{var t=localStorage.getItem("nova-theme");if(t!=="light"&&t!=="pro")t="dark";document.documentElement.setAttribute("data-theme",t);}catch(e){document.documentElement.setAttribute("data-theme","dark");}})();</script>
 <meta name="theme-color" content="#0A0C11">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>组件库 · Nova v11.1.0 - Nova Canvas</title>
+<title>Nova v11.3.4</title>
     <meta name="description" content="Nova Canvas · AI时代全媒体数字营销中台——实拍原生素材为基底，AI智能粗剪自动完成87%重复劳动，让科技服务真实创作。">
-    <meta property="og:title" content="组件库 · Nova Canvas v10.9.0">
+    <meta property="og:title" content="Nova Canvas · AI时代全媒体数字营销中台 v>
     <meta property="og:type" content="website">
     <link rel="dns-prefetch" href="//cdn.jsdelivr.net">
     <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
     <meta name="theme-color" content="#0A0C11">
     <meta name="format-detection" content="telephone=no">
-    <link rel="preload" href="assets/v9.61-styles.min.css?v=11.1.0-fix10" as="style">
-        <link rel="stylesheet" href="assets/v9.61-styles.min.css?v=11.1.0-fix10">
+    <link rel="preload" href="assets/v9.61-styles.min.css?v=10.5" as="style">
+    <link rel="preload" href="assets/icons.svg" as="image" type="image/svg+xml">
+    <link rel="stylesheet" href="assets/v9.61-styles.min.css?v=10.5">
 <style>
   body{overflow:auto}
   .page{max-width:1280px;margin:0 auto;padding:40px 32px 80px}
@@ -33,35 +29,8 @@
   .sec-desc{color:var(--text-2);font-size:var(--f3);margin-bottom:20px;max-width:780px;line-height:1.7}
 </style>
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="assets/icons.svg" type="image/svg+xml">
 <style>.v948-flow-bar,.v949-goto-compliance,.qv-quicknav,#novaLegacyBar{display:none!important;pointer-events:none!important;visibility:hidden!important;}</style>
-<link rel="stylesheet" href="assets/global-purge.css?v=11.1.0-fix10">
-<script src="assets/nova-sw-guard.js" defer></script>
-<script async src="assets/nova-lazy-loader.js?v=11.1.0-fix10" defer></script>
-    <script>window.__NOVA_DEFERRED__=['assets/nova-inline-fallback.js',"assets/v9.75-p2-fixes.js", "assets/v9.76-p3-fixes.js", "assets/nova-iframe-bridge.js", "assets/v9.78-p2-fixes.js", "assets/v9.81-fixes.js", "assets/v10.0-ai-disclosure.js", "assets/v10.0-p1-fixes.js", "assets/v10.0-p2-p3-fixes.js", "assets/v10.3-ai-disclosure.js", "assets/v10.3-p1-fixes.js", "assets/v10.3-p2-p3-fixes.js", "assets/v10.6.1-ai-disclosure.js", "assets/v10.6.1-p1-fixes.js", "assets/v10.6.1-p2-p3-fixes.js", "assets/nova-feedback.js", "assets/nova-hub-fix.js", "assets/v10.0-adapter.js", "assets/workspace.js", "assets/plugin-sdk.js"];</script>
-<style id="v111-comp-a11y">
-.btn-primary{background:#1F5FBF!important;color:#FFFFFF!important}
-</style>
-<style id="v111-light-components">
-html[data-theme="light"] .field-error{color:#B42318!important}
-</style>
-<style id="v111-light-auto">
-html[data-theme="light"] #main > div.demo-block:nth-of-type(3) > div.demo-row:nth-of-type(6) > button.btn.btn-warn:nth-of-type(2){color:#7D8390!important;opacity:1!important}
-html[data-theme="light"] #main > div.demo-block:nth-of-type(3) > div.demo-row:nth-of-type(6) > button.btn.btn-ok:nth-of-type(3){color:#7D8390!important;opacity:1!important}
-html[data-theme="light"] #main > div.demo-block:nth-of-type(4) > div.grid.g2:nth-of-type(2) > div.field:nth-of-type(2) > input.input{color:#7D8390!important;opacity:1!important}
-html[data-theme="light"] #main > div.demo-block:nth-of-type(4) > div.grid.g2:nth-of-type(2) > div.field:nth-of-type(3) > input.input{color:#7D8390!important;opacity:1!important}
-html[data-theme="light"] #main > div.demo-block:nth-of-type(4) > div.grid.g2:nth-of-type(2) > div.field:nth-of-type(5) > input.input.error{color:#7D8390!important;opacity:1!important}
-html[data-theme="light"] #main > div.demo-block:nth-of-type(4) > div.grid.g2:nth-of-type(2) > div.field:nth-of-type(6) > input.input.success{color:#7D8390!important;opacity:1!important}
-html[data-theme="light"] #ok-h{color:#6D7588!important;opacity:1!important}
-html[data-theme="light"] #main > div.demo-block:nth-of-type(5) > div.demo-row:nth-of-type(2) > span.tag.tag-video:nth-of-type(8){color:#2C69CB!important;opacity:1!important}
-html[data-theme="light"] #main > div.demo-block:nth-of-type(5) > div.demo-row:nth-of-type(2) > span.tag.tag-audio:nth-of-type(9){color:#09804E!important;opacity:1!important}
-html[data-theme="light"] #main > div.demo-block:nth-of-type(6) > div.flex-col:nth-of-type(2) > div.callout.callout-warn:nth-of-type(2) > div{color:#7A725A!important;opacity:1!important}
-html[data-theme="light"] #main > div.demo-block:nth-of-type(6) > div.flex-col:nth-of-type(2) > div.callout.callout-warn:nth-of-type(2) > div > b{color:#7A725A!important;opacity:1!important}
-html[data-theme="light"] #main > div.demo-block:nth-of-type(6) > div.flex-col:nth-of-type(2) > div.callout.callout-danger:nth-of-type(3) > div{color:#8A676F!important;opacity:1!important}
-html[data-theme="light"] #main > div.demo-block:nth-of-type(6) > div.flex-col:nth-of-type(2) > div.callout.callout-danger:nth-of-type(3) > div > b{color:#8A676F!important;opacity:1!important}
-html[data-theme="light"] #main > div.demo-block:nth-of-type(6) > div.flex-col:nth-of-type(2) > div.callout.callout-ok:nth-of-type(4) > div{color:#557970!important;opacity:1!important}
-html[data-theme="light"] #main > div.demo-block:nth-of-type(6) > div.flex-col:nth-of-type(2) > div.callout.callout-ok:nth-of-type(4) > div > b{color:#557970!important;opacity:1!important}
-</style>
+<link rel="stylesheet" href="assets/global-purge.css?v=10.6.1">
 </head>
 <body>
 <div id="nova-icon-sprite-host" style="display:none" aria-hidden="true"><!-- SVG 图标 sprite：统一 24x24 viewBox，stroke 1.75；使用 <svg class="i"><use href="#i-xxx"/> 引用 -->
@@ -596,18 +565,18 @@ html[data-theme="light"] #main > div.demo-block:nth-of-type(6) > div.flex-col:nt
   <span class="item">SLA ≥99.5%</span>
   <span class="item"><kbd class="kbd">?</kbd> 快捷键</span>
 </footer>
-    <script defer src="assets/v9.61-app.min.js?v=11.1.0-fix10"></script>
-<!-- lazy(defer): assets/v9.75-p2-fixes.js -->
-<!-- lazy(defer): assets/v9.76-p3-fixes.js -->
-<!-- lazy(defer): assets/nova-iframe-bridge.js -->
-<!-- lazy(defer): assets/v9.78-p2-fixes.js -->
-<!-- lazy(defer): assets/v9.81-fixes.js -->
-<!-- lazy(defer): assets/v10.0-ai-disclosure.js -->
-<!-- lazy(defer): assets/v10.0-p1-fixes.js -->
-  <!-- lazy(defer): assets/v10.0-p2-p3-fixes.js -->
+    <script defer src="assets/v9.61-app.min.js?v=10.5"></script>
+<script src="assets/v9.75-p2-fixes.js?v=10.5"></script>
+<script src="assets/v9.76-p3-fixes.js?v=10.5" defer></script>
+<script src="assets/nova-iframe-bridge.js?v=10.5"></script>
+<script src="assets/v9.78-p2-fixes.js?v=10.5" defer></script>
+<script src="assets/v9.81-fixes.js?v=10.5" defer></script>
+<script src="assets/v11.3.4-ai-disclosure.js?v=10.5" defer></script>
+<script src="assets/v11.3.4-fixes.js?v=10.5" defer></script>
+  <script src="assets/v11.3.4-p3-fixes.js?v=10.5" defer></script>
 <div class="statusbar" role="contentinfo" aria-label="状态栏">
   <div class="statusbar-left">
-    <span class="ver-pill" aria-label="版本号">v11.1.0</span>
+    <span class="ver-pill" aria-label="版本号">v11.3.4</span>
     <span class="status-item"><span class="status-dot" aria-hidden="true"></span>就绪</span>
     <span class="status-item" id="statusbar-context">创作工作台</span>
   </div>
@@ -619,6 +588,6 @@ html[data-theme="light"] #main > div.demo-block:nth-of-type(6) > div.flex-col:nt
     <span class="env-tag" aria-label="环境">DEV</span>
   </div>
 </div>
-<!-- lazy(defer): assets/nova-feedback.js -->
-</body>
+<script src="assets/nova-feedback.js?v=10.5" defer></script>
+<script src="assets/v12.0-menu-addon.js"></script></body>
 </html>

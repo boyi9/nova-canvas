@@ -1,0 +1,99 @@
+/* ============================================
+   Nova Canvas v10.6.1 全局净化层
+   功能：隐藏所有重复元素、修复滚动、修复协同画布布局
+   纯CSS方案，无JS/DOM操作，绝对不会产生新冲突
+   ============================================ */
+
+/* 1. 全局隐藏所有旧版红色"紧急熔断"按钮（v9.x遗留），只保留原生紫色紧急暂停 */
+.neb-btn,
+button.neb-btn,
+[class*="emergency-fuse"],
+#neb-btn,
+div[class*="neb-"]:not(.nova-emergency) {
+  display: none !important;
+  visibility: hidden !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+  position: absolute !important;
+  left: -9999px !important;
+  top: -9999px !important;
+  width: 0 !important;
+  height: 0 !important;
+  overflow: hidden !important;
+}
+
+/* 2. 全局隐藏重复顶栏：只保留每个页面的第一套原生顶栏，第二套重复的全部隐藏 */
+/* 规则：如果页面出现2组及以上顶栏操作区，从第2组开始隐藏 */
+header.app-topbar ~ header.app-topbar,
+.top-actions ~ .top-actions,
+.topbar-right ~ .topbar-right,
+[class*="topbar"] [class*="user-block"]:nth-of-type(n+2),
+[class*="topbar"] [class*="violation-badge"]:nth-of-type(n+2),
+[class*="topbar"] [class*="search-box"]:nth-of-type(n+2),
+[class*="topbar"] [class*="icon-group"]:nth-of-type(n+2),
+[class*="topbar"] .avatar:nth-of-type(n+2),
+/* 画布类页面（p2/p3/p4）：如果顶栏出现第2个紧急暂停按钮，隐藏第2个 */
+canvas-page .nova-emergency-btn:nth-of-type(n+2),
+.page-canvas .nova-emergency-btn:nth-of-type(n+2),
+[class*="canvas"] .nova-emergency-btn:nth-of-type(n+2),
+/* 全局：如果同页面出现2个及以上紧急暂停按钮，隐藏后面的 */
+.nova-emergency-btn ~ .nova-emergency-btn {
+  display: none !important;
+}
+
+/* 3. 协同画布页（p2）隐藏主站左侧导航栏，画布占满全宽 */
+body.page-p2 .app-sidebar,
+body.page-canvas .app-sidebar,
+body[data-page="p2"] .sidebar-nav,
+.p2-canvas-page .main-sidebar:not(.canvas-sidebar) {
+  display: none !important;
+}
+body.page-p2 .main-content,
+body.page-canvas .main-content {
+  margin-left: 0 !important;
+  width: 100% !important;
+}
+
+/* 4. 全局修复所有页面滚动问题 */
+html, body {
+  overflow-y: auto !important;
+  overflow-x: hidden !important;
+  height: auto !important;
+  min-height: 100vh !important;
+}
+/* 修复媒体编辑器/融合工作区页面滚不动 */
+.legacy-page .body,
+.media-editor-page .workspace,
+.fusion-workspace .main-container,
+.knowledge-page .content-area,
+.ai-war-room .main-area,
+.one-click-film .page-body {
+  overflow-y: auto !important;
+  height: auto !important;
+  min-height: calc(100vh - 56px) !important;
+}
+/* 去掉导致滚动条消失的max-height限制 */
+body.overflow-hidden,
+html.overflow-hidden {
+  overflow: auto !important;
+}
+
+/* 5. 修复重复内容：页面内容区被误注入的零散用户块/徽章隐藏 */
+.main-content .top-actions,
+.page-body .avatar-block,
+.content-area .violation-badge-floating {
+  display: none !important;
+}
+
+/* 6. 统一顶栏右侧间距，避免组件重叠 */
+.app-topbar .top-right,
+.topbar-right-group {
+  gap: 12px !important;
+  align-items: center !important;
+}
+
+/* 7. 行业场景中心SVML模板页：移除"空缺?!"占位，补全默认布局 */
+.svml-template-page .empty-placeholder,
+.industry-page [class*="empty"]:not(.empty-state) {
+  display: none !important;
+}

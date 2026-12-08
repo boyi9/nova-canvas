@@ -1,29 +1,33 @@
 # 通用组件库文档
 
-> 对齐原型 `components.html` 的六大类控件：按钮、表单、弹窗、下拉菜单、颜色选择器、属性面板。
+> 对齐原型 `components.html`（v12.0.2，见 `docs/prototype/`）的六大类控件：按钮、表单、弹窗、下拉菜单、颜色选择器、属性面板，另含标签/键帽/提示块/进度/骨架。
 > 代码位置：`web/src/components/ui/`；展示页：`/components`。
+> 视觉基线：app 令牌已采纳原型 v12.0.2（`web/src/styles/prototype-tokens.css` + ADR 017）。
 
 ## 1. 组件清单与 API
 
 ### 1.1 按钮 `UIButton`（`ui/button.tsx`）
 
+对齐原型 `.btn` 矩阵（7 态 × 6 变体 × 5 尺寸 + block）。
+
 | Prop | 类型 | 说明 |
 | --- | --- | --- |
-| `variant` | `primary \| secondary \| outline \| ghost \| destructive` | 视觉风格，默认 `primary` |
-| `size` | `sm \| default \| lg \| icon` | 尺寸，默认 `default` |
-| `loading` | `boolean` | 显示 spinner 并禁用 |
+| `variant` | `primary \| secondary \| outline \| ghost \| destructive \| soft \| ok \| warn \| danger` | 视觉风格，默认 `primary`。`soft`=面板底、`ok/warn/danger`=dim 底语义色（原型 `.btn-ok/.btn-warn/.btn-danger`） |
+| `size` | `xs \| sm \| default \| lg \| xl \| icon` | 高度 22/26/32/44/52，对齐原型栅格，默认 `default` |
+| `loading` | `boolean` | 显示 spinner 并禁用（`aria-busy`） |
+| `block` | `boolean` | 撑满容器宽度（原型 `.btn-block`） |
 | `leadingIcon` / `trailingIcon` | `ReactNode` | 前后图标 |
 | `...ButtonHTMLAttributes` | — | 原生按钮属性透传 |
 
-导出 `buttonVariants` 供 `cva` 复用。
+状态：default / hover（accent-hi）/ active（`translate-y-px`）/ focus-visible（`--nova-line-focus` 环）/ disabled（`opacity-50`）/ loading / danger。导出 `buttonVariants` 供 `cva` 复用。
 
 ### 1.2 表单（`ui/form.tsx`）
 
 | 组件 | 说明 |
 | --- | --- |
 | `UILabel` | Radix Label 封装 |
-| `UIInput` | 支持 `leadingIcon` / `trailingIcon` / `invalid` |
-| `UITextarea` | `invalid` 状态样式 |
+| `UIInput` | `leadingIcon` / `trailingIcon` / `invalid` / `success`（原型 `.input` 6 态） |
+| `UITextarea` | `invalid` / `success` 状态样式 |
 | `UISwitch` | Radix Switch 封装 |
 | `UICheckbox` | 统一 focus / accent 的原生 checkbox |
 | `FormField` | 标签+必填星号+错误/提示，自动把 `id`/`aria-invalid`/`aria-required` 注入唯一子控件 |
@@ -48,6 +52,18 @@
 ### 1.7 选择器 `Select`（`ui/select.tsx`）
 
 既有 shadcn/Radix Select，统一从 `@/components/ui` 再导出。
+
+### 1.8 标签与反馈（`ui/feedback.tsx`）
+
+对齐原型 §4（标签/键帽）与 §5（反馈）：
+
+| 组件 | 说明 |
+| --- | --- |
+| `UITag` | `tone`: `default \| accent \| ok \| warn \| danger \| info \| purple`（dim 底 + 语义描边，原型 `.tag-*`） |
+| `UIKbd` | 键帽（原型 `.kbd`） |
+| `UICallout` | 提示块：`tone` + `title` + `icon`（原型 `.callout`） |
+| `UIProgress` | `value` 0-100 自动夹紧，`role="progressbar"` + `aria-valuenow`，`tone` 语义色 |
+| `UISkeleton` | `shape`: `line \| rect \| circle`，`lines` 行数；`motion-safe:animate-pulse`，reduced-motion 自动静止 |
 
 ## 2. 使用规则
 
@@ -87,17 +103,18 @@
 
 ## 4. 视觉 1:1 校验
 
-- 参照物：高保真原型 v11.1.0 已归档入仓库 `docs/prototype/`（`components.html` 原件 + `design-tokens.css` 权威令牌摘录 + `README.md` 说明），来源见该目录 README。
-- 机制：`pnpm test:visual`（`playwright.visual.config.ts`，用例 `e2e/visual/component-library.spec.ts`）；默认功能 E2E 通过 `testIgnore: ['**/visual/**']` 排除，互不影响。
-- 步骤：① `pnpm test:visual:update` 生成当前实现基线；② 渲染原型基线——注意 `docs/prototype/components.html` 未随附其 CSS 资源，需按 `docs/prototype/README.md`“使用注意”在完整原型目录渲染（或补齐资源后渲染），成品截图放入 `__screenshots__`；③ `pnpm test:visual`（严格 1:1 时 `maxDiffPixelRatio:0`）得到像素 diff。
-- **当前状态：参照物已具备，但尚不能签署 1:1 通过。** 原因不是缺文件，而是两套设计系统的系统性偏差：原型是 dark-first（`--bg-base #0A0C11`、accent `#5B9BFF`、primary `#6C5CE7`），现有 app 是 light + AntD + Tailwind(oklch)（`--primary oklch(0.205)` 近黑中性）。逐像素 diff 在“是否全局采用原型令牌”这一产品/设计决策落定前必然发散——把 app 整体改色会回归此前已按当前主题验收的画布/状态/选择页面，故未盲改。
-- 差距明细（按钮 7 态/5 尺寸/soft·ok·warn、输入 success 态、tag/callout/progress/skeleton 等）见 `docs/prototype/README.md` 与 `design-tokens.css`。功能与结构层面的验证见下。
+- 参照物：原型 v12.0.2 归档于 `docs/prototype/`（`components.html` + 令牌摘录 + 其引用的 `assets/*.css`，**仓库内可直接 `file://` 渲染出有样式基线**）。
+- 采纳状态（ADR 017）：app 语义令牌已映射到原型 v12.0.2——`styles/prototype-tokens.css`（`--nova-*` 双主题）+ globals/tokens/AntD 三处桥接；app 默认主题 dark 与原型一致。组件层已对齐按钮矩阵（7 态 × soft/ok/warn/danger × xs–xl/block）、输入 success、tag/kbd/callout/progress/skeleton。
+- 机制：`pnpm test:visual`（`playwright.visual.config.ts`，用例 `e2e/visual/component-library.spec.ts`，含 `components-feedback` 分区）；默认功能 E2E 通过 `testIgnore: ['**/visual/**']` 排除，互不影响。
+- 步骤：① `pnpm test:visual:update` 生成当前实现基线（防自身回退）；② 同视口渲染 `docs/prototype/components.html` 作为 1:1 对照基线；③ `pnpm test:visual`（严格模式 `maxDiffPixelRatio:0`）。
+- **剩余 1:1 差距（明说）**：令牌层已对齐；像素级仍有来源——`globals.css` utilities 历史硬编码 stone 色、各页面局部写死色值、存量 AntD 控件未迁移（见 §3 复用率 1.8%）。这些按迁移批次收敛，每批跑 `test:visual` 防回退。
 
 ## 5. 已验证部分（本轮通过）
 
 | 项 | 方式 | 结果 |
 | --- | --- | --- |
-| 六大类组件存在且可用 | 单测 `ui-components.test.tsx` | 7/7 |
-| 展示页真实交互（含表单校验/弹窗计数/下拉选择/颜色/属性面板） | `e2e/component-library.spec.ts` | 1/1 |
-| 复用率可度量、可回归拦截 | `measure-ui-reuse.mjs` + CI 棘轮 | 生效 |
+| 六大类 + 反馈组件存在且可用（含按钮矩阵/soft·ok·warn·block/input success/tag/callout/progress/skeleton） | 单测 `ui-components.test.tsx` | 12/12 |
+| 展示页真实交互（含表单校验/弹窗计数/下拉选择/颜色/属性面板/反馈区可见） | `e2e/component-library.spec.ts` | 1/1 |
+| 令牌采纳未破坏已验收行为（画布/选择/状态/高级交互） | 稳定 E2E 子集 | 33/33 |
+| 复用率可度量、可回归拦截 | `measure-ui-reuse.mjs` + CI 棘轮 | 生效（1.8%，迁移批次推进） |
 | 类型 / 静态检查 / 构建 | `typecheck` / `lint:ci` / `build` | 通过 |
