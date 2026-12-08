@@ -35,7 +35,7 @@
 
 ### 1.3 弹窗（`ui/dialog.tsx`）
 
-`Dialog` / `DialogTrigger` / `DialogContent` / `DialogHeader` / `DialogTitle` / `DialogDescription` / `DialogFooter` / `DialogClose`，基于 Radix Dialog，Portal 渲染，统一遮罩与动画。
+`Dialog` / `DialogTrigger` / `DialogContent` / `DialogHeader` / `DialogTitle` / `DialogDescription` / `DialogFooter` / `DialogClose`，基于 Radix Dialog，Portal 渲染，统一遮罩与动画。`DialogContent` 默认**点击遮罩关闭**（对齐 antd `maskClosable=true`，可用 `closeOnOverlayClick={false}` 关闭该行为）。
 
 ### 1.4 下拉菜单（`ui/dropdown-menu.tsx`）
 
@@ -81,17 +81,19 @@
 - 判定：解析每个文件的 import 来源——组件从 `@/components/ui` 引入计为「复用」，从 `antd` 引入或裸标签计为「未复用」。
 - 整体复用率 = 5 个可量化分类的 `shared / (shared + legacy)`。
 
-### 3.1 当前基线（2026-12-08 实测）
+### 3.1 当前基线（2026-12-08 批次 1 迁移后实测）
 
 | 分类 | 复用 | 未复用(antd/原生) | 总数 | 复用率 |
 | --- | --- | --- | --- | --- |
-| buttons | 0 | 473 | 473 | 0% |
-| forms | 13 | 195 | 208 | 6.3% |
-| modals | 0 | 49 | 49 | 0% |
+| buttons | 8 | 465 | 473 | 1.7% |
+| forms | 20 | 191 | 211 | 9.5% |
+| modals | 8 | 41 | 49 | 16.3% |
 | dropdowns | 0 | 4 | 4 | 0% |
 | colors | 0 | 4 | 4 | 0% |
 | property-panel（新增采纳） | 0 | — | — | 采纳计数 0 |
-| **整体** | **13** | **725** | **738** | **1.8%** |
+| **整体** | **36** | **705** | **741** | **4.9%** |
+
+批次 1（已完成）：`canvas-compliance-modal`、`prompt-library`、`prompt-detail-dialog`、`prompt-select-dialog`、`version-release-modal`、`membership-onboarding`（2 处）、`ai-provider-chat` —— 8 处 `Modal→Dialog`，并顺带迁移同文件的 Button/Input/Select/TextArea/Tag。
 
 **结论：应用侧组件复用率当前为 1.8%，未达到 ≥80% 的目标。** 原因是既有应用早于本组件库、以 AntD 为主，库目前仅被展示页和少量既有 `Select` 使用。该指标不是“组件不存在”，而是“存量页面尚未迁移”。
 

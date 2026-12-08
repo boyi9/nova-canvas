@@ -1,9 +1,10 @@
 import { Search } from "lucide-react";
 import { type UIEvent, useEffect, useState } from "react";
-import { App, Empty, Input, Modal, Spin, Tag } from "antd";
+import { App, Empty, Spin, Tag } from "antd";
 import { useTranslation } from "react-i18next";
 
 import { ALL_PROMPTS_OPTION } from "@/services/api/prompts";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, UIInput } from "@/components/ui";
 import { cn } from "@/lib/utils";
 import { PromptCard } from "./prompt-card";
 import { usePromptList } from "./use-prompt-list";
@@ -34,51 +35,56 @@ export function PromptSelectDialog({ open, onOpenChange, onSelect }: { open: boo
     };
 
     return (
-        <Modal title={t("prompts.library")} open={open} onCancel={() => onOpenChange(false)} footer={null} width={880} centered>
-            <div className="grid h-[62dvh] min-h-0 gap-5 sm:grid-cols-[200px_minmax(0,1fr)]" data-canvas-no-zoom onWheelCapture={(event) => event.stopPropagation()}>
-                <aside className="thin-scrollbar min-h-0 overflow-y-auto border-r border-border pr-4 dark:border-border">
-                    <div className="mb-2 text-xs font-semibold uppercase tracking-widest text-muted-foreground dark:text-muted-foreground">{t("prompts.category")}</div>
-                    <div className="flex flex-wrap gap-1.5">
-                        {promptCategories.map((category) => (
-                            <Tag.CheckableTag key={category} checked={selectedCategory === category} className={cn("prompt-filter-tag", selectedCategory === category && "is-active")} onChange={() => setSelectedCategory(category)}>
-                                {category === ALL_PROMPTS_OPTION ? t("common.all") : category}
-                            </Tag.CheckableTag>
-                        ))}
-                    </div>
-                    <div className="mb-2 mt-5 text-xs font-semibold uppercase tracking-widest text-muted-foreground dark:text-muted-foreground">{t("prompts.tags")}</div>
-                    <div className="flex flex-wrap gap-1.5">
-                        {promptTags.map((tag) => {
-                            const active = tag === ALL_PROMPTS_OPTION ? selectedTags.length === 0 : selectedTags.includes(tag);
-                            return (
-                                <Tag.CheckableTag key={tag} checked={active} className={cn("prompt-filter-tag", active && "is-active")} onChange={() => toggleTag(tag)}>
-                                    {tag === ALL_PROMPTS_OPTION ? t("common.all") : tag}
+        <Dialog open={open} onOpenChange={(next) => !next && onOpenChange(false)}>
+            <DialogContent className="max-w-[880px]" aria-describedby={undefined}>
+                <DialogHeader>
+                    <DialogTitle>{t("prompts.library")}</DialogTitle>
+                </DialogHeader>
+                <div className="grid h-[62dvh] min-h-0 gap-5 sm:grid-cols-[200px_minmax(0,1fr)]" data-canvas-no-zoom onWheelCapture={(event) => event.stopPropagation()}>
+                    <aside className="thin-scrollbar min-h-0 overflow-y-auto border-r border-border pr-4 dark:border-border">
+                        <div className="mb-2 text-xs font-semibold uppercase tracking-widest text-muted-foreground dark:text-muted-foreground">{t("prompts.category")}</div>
+                        <div className="flex flex-wrap gap-1.5">
+                            {promptCategories.map((category) => (
+                                <Tag.CheckableTag key={category} checked={selectedCategory === category} className={cn("prompt-filter-tag", selectedCategory === category && "is-active")} onChange={() => setSelectedCategory(category)}>
+                                    {category === ALL_PROMPTS_OPTION ? t("common.all") : category}
                                 </Tag.CheckableTag>
-                            );
-                        })}
-                    </div>
-                </aside>
-                <section className="flex min-h-0 min-w-0 flex-col">
-                    <Input size="large" prefix={<Search className="size-4 text-muted-foreground" />} value={keyword} onChange={(event) => setKeyword(event.target.value)} placeholder={t("prompts.searchTitle")} />
-                    <div className="thin-scrollbar mt-4 min-h-0 flex-1 overflow-y-auto pr-2" data-canvas-no-zoom onScroll={handleListScroll} onWheelCapture={(event) => event.stopPropagation()}>
-                        {query.isLoading ? (
-                            <div className="flex h-40 items-center justify-center">
-                                <Spin />
-                            </div>
-                        ) : null}
-                        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
-                            {items.map((item) => (
-                                <PromptCard key={item.id} item={item} onOpen={() => selectPrompt(item.prompt)} onCopy={() => selectPrompt(item.prompt)} compact />
                             ))}
                         </div>
-                        {!query.isLoading && items.length === 0 ? <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description={t("prompts.empty")} className="py-8" /> : null}
-                        {query.isFetchingNextPage ? (
-                            <div className="py-4 text-center">
-                                <Spin size="small" />
+                        <div className="mb-2 mt-5 text-xs font-semibold uppercase tracking-widest text-muted-foreground dark:text-muted-foreground">{t("prompts.tags")}</div>
+                        <div className="flex flex-wrap gap-1.5">
+                            {promptTags.map((tag) => {
+                                const active = tag === ALL_PROMPTS_OPTION ? selectedTags.length === 0 : selectedTags.includes(tag);
+                                return (
+                                    <Tag.CheckableTag key={tag} checked={active} className={cn("prompt-filter-tag", active && "is-active")} onChange={() => toggleTag(tag)}>
+                                        {tag === ALL_PROMPTS_OPTION ? t("common.all") : tag}
+                                    </Tag.CheckableTag>
+                                );
+                            })}
+                        </div>
+                    </aside>
+                    <section className="flex min-h-0 min-w-0 flex-col">
+                        <UIInput leadingIcon={<Search className="size-4 text-muted-foreground" />} className="h-10" value={keyword} onChange={(event) => setKeyword(event.target.value)} placeholder={t("prompts.searchTitle")} />
+                        <div className="thin-scrollbar mt-4 min-h-0 flex-1 overflow-y-auto pr-2" data-canvas-no-zoom onScroll={handleListScroll} onWheelCapture={(event) => event.stopPropagation()}>
+                            {query.isLoading ? (
+                                <div className="flex h-40 items-center justify-center">
+                                    <Spin />
+                                </div>
+                            ) : null}
+                            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
+                                {items.map((item) => (
+                                    <PromptCard key={item.id} item={item} onOpen={() => selectPrompt(item.prompt)} onCopy={() => selectPrompt(item.prompt)} compact />
+                                ))}
                             </div>
-                        ) : null}
-                    </div>
-                </section>
-            </div>
-        </Modal>
+                            {!query.isLoading && items.length === 0 ? <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description={t("prompts.empty")} className="py-8" /> : null}
+                            {query.isFetchingNextPage ? (
+                                <div className="py-4 text-center">
+                                    <Spin size="small" />
+                                </div>
+                            ) : null}
+                        </div>
+                    </section>
+                </div>
+            </DialogContent>
+        </Dialog>
     );
 }

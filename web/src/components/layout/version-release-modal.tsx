@@ -1,14 +1,16 @@
 import type { CSSProperties } from "react";
-import { Modal, Tag, Timeline } from "antd";
+import { Timeline } from "antd";
 import type { TFunction } from "i18next";
 import { useTranslation } from "react-i18next";
+
+import { Dialog, DialogContent, DialogHeader, DialogTitle, UITag, type UITagTone } from "@/components/ui";
 import { useVersionCheck } from "@/hooks/use-version-check";
 import { APP_VERSION } from "@/constant/env";
 
-function getTagColor(type: string) {
-    if (type === "新增" || type === "Added") return "green";
-    if (type === "修复" || type === "Fixed") return "red";
-    if (type === "调整" || type === "Changed") return "blue";
+function getTagTone(type: string): UITagTone {
+    if (type === "新增" || type === "Added") return "ok";
+    if (type === "修复" || type === "Fixed") return "danger";
+    if (type === "调整" || type === "Changed") return "accent";
     if (type === "文档" || type === "Docs") return "purple";
     return "default";
 }
@@ -41,55 +43,60 @@ export function VersionReleaseModal({ className, style }: VersionReleaseModalPro
                     {hasNewVersion ? <span className="absolute -right-1.5 -top-1 size-1.5 rounded-full bg-green-500" /> : null}
                 </span>
             </button>
-            <Modal title={t("version.title")} open={open} width={680} centered footer={null} onCancel={() => setOpen(false)}>
-                <div className="mb-5 grid grid-cols-2 gap-3">
-                    <div className="rounded-lg border border-border p-3 dark:border-border">
-                        <div className="text-xs text-muted-foreground dark:text-muted-foreground">{t("version.currentVersion")}</div>
-                        <div className="mt-1 text-base font-semibold text-foreground dark:text-foreground">{APP_VERSION}</div>
-                    </div>
-                    <div className="rounded-lg border border-border p-3 dark:border-border">
-                        <div className="flex items-center justify-between gap-3">
-                            <div className="text-xs text-muted-foreground dark:text-muted-foreground">{t("version.latestVersion")}</div>
-                            <button
-                                type="button"
-                                className="cursor-pointer bg-transparent p-0 text-[11px] font-normal text-muted-foreground underline-offset-2 transition hover:text-foreground hover:underline dark:text-muted-foreground dark:hover:text-muted-foreground"
-                                onClick={() => void checkLatestRelease(true)}
-                            >
-                                {t(checking ? "version.checking" : "version.checkUpdates")}
-                            </button>
+            <Dialog open={open} onOpenChange={(next) => !next && setOpen(false)}>
+                <DialogContent className="max-w-[680px]" aria-describedby={undefined}>
+                    <DialogHeader>
+                        <DialogTitle>{t("version.title")}</DialogTitle>
+                    </DialogHeader>
+                    <div className="mb-5 grid grid-cols-2 gap-3">
+                        <div className="rounded-lg border border-border p-3 dark:border-border">
+                            <div className="text-xs text-muted-foreground dark:text-muted-foreground">{t("version.currentVersion")}</div>
+                            <div className="mt-1 text-base font-semibold text-foreground dark:text-foreground">{APP_VERSION}</div>
                         </div>
-                        <div className="mt-1 text-base font-semibold text-foreground dark:text-foreground">{latestVersion}</div>
+                        <div className="rounded-lg border border-border p-3 dark:border-border">
+                            <div className="flex items-center justify-between gap-3">
+                                <div className="text-xs text-muted-foreground dark:text-muted-foreground">{t("version.latestVersion")}</div>
+                                <button
+                                    type="button"
+                                    className="cursor-pointer bg-transparent p-0 text-[11px] font-normal text-muted-foreground underline-offset-2 transition hover:text-foreground hover:underline dark:text-muted-foreground dark:hover:text-muted-foreground"
+                                    onClick={() => void checkLatestRelease(true)}
+                                >
+                                    {t(checking ? "version.checking" : "version.checkUpdates")}
+                                </button>
+                            </div>
+                            <div className="mt-1 text-base font-semibold text-foreground dark:text-foreground">{latestVersion}</div>
+                        </div>
                     </div>
-                </div>
-                <div className="max-h-[56vh] overflow-y-auto pr-2">
-                    <Timeline
-                        items={releases.map((release) => ({
-                            content: (
-                                <div>
-                                    <div className="flex flex-wrap items-center gap-2">
-                                        <span className="text-sm font-semibold text-foreground dark:text-foreground">{release.version === "Unreleased" ? t("version.unreleased") : release.version}</span>
-                                        <span className="text-xs text-muted-foreground dark:text-muted-foreground">{release.date}</span>
-                                        <div className="flex min-w-0 items-center gap-1.5">
-                                            {release.version === latestVersion ? <Tag color="green">{t("version.latest")}</Tag> : null}
-                                            {release.version === APP_VERSION ? <Tag>{t("version.current")}</Tag> : null}
+                    <div className="max-h-[56vh] overflow-y-auto pr-2">
+                        <Timeline
+                            items={releases.map((release) => ({
+                                content: (
+                                    <div>
+                                        <div className="flex flex-wrap items-center gap-2">
+                                            <span className="text-sm font-semibold text-foreground dark:text-foreground">{release.version === "Unreleased" ? t("version.unreleased") : release.version}</span>
+                                            <span className="text-xs text-muted-foreground dark:text-muted-foreground">{release.date}</span>
+                                            <div className="flex min-w-0 items-center gap-1.5">
+                                                {release.version === latestVersion ? <UITag tone="ok">{t("version.latest")}</UITag> : null}
+                                                {release.version === APP_VERSION ? <UITag>{t("version.current")}</UITag> : null}
+                                            </div>
+                                        </div>
+                                        <div className="mt-2 space-y-1.5">
+                                            {release.items.map((item, index) => (
+                                                <div key={`${release.version}-${index}`} className="flex items-start gap-2 text-sm leading-6 text-foreground">
+                                                    <UITag tone={getTagTone(item.type)} className="m-0 mt-0.5 shrink-0 whitespace-nowrap">
+                                                        {releaseTypeLabel(item.type, t)}
+                                                    </UITag>
+                                                    <span className="min-w-0 flex-1">{item.content}</span>
+                                                </div>
+                                            ))}
                                         </div>
                                     </div>
-                                    <div className="mt-2 space-y-1.5">
-                                        {release.items.map((item, index) => (
-                                            <div key={`${release.version}-${index}`} className="flex items-start gap-2 text-sm leading-6 text-foreground dark:text-muted-foreground">
-                                                <Tag color={getTagColor(item.type)} className="m-0 mt-0.5 shrink-0 whitespace-nowrap">
-                                                    {releaseTypeLabel(item.type, t)}
-                                                </Tag>
-                                                <span className="min-w-0 flex-1">{item.content}</span>
-                                            </div>
-                                        ))}
-                                    </div>
-                                </div>
-                            ),
-                        }))}
-                    />
-                </div>
-            </Modal>
+                                ),
+                            }))}
+                        />
+                    </div>
+                </DialogContent>
+            </Dialog>
         </>
     );
 }

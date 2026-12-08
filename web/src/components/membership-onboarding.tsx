@@ -1,17 +1,12 @@
 import { useCallback, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Check, Loader2 } from "lucide-react";
-import { Modal, Button, message } from "antd";
+import { message } from "antd";
+
+import { Dialog, DialogContent, DialogTitle, UIButton } from "@/components/ui";
 
 import { createProjectSmart } from "@/services/nova/api";
-import {
-    getBillingPlans,
-    getBillingStatus,
-    payOrder,
-    subscribePlan,
-    type BillingPlan,
-    type BillingStatus,
-} from "@/services/nova/api";
+import { getBillingPlans, getBillingStatus, payOrder, subscribePlan, type BillingPlan, type BillingStatus } from "@/services/nova/api";
 import { membershipPlans } from "@/lib/membership";
 import { onboardingSteps, starterTemplates, markOnboardingSeen, type StarterTemplate } from "@/lib/onboarding";
 
@@ -44,55 +39,48 @@ export function OnboardingModal({ open, onClose }: Props) {
     };
 
     return (
-        <Modal open={open} onCancel={finish} footer={null} width={640} centered>
-            <div className="flex flex-col items-center gap-4 p-2 text-center">
-                <div className="grid size-16 place-items-center rounded-2xl bg-black/5 dark:bg-white/10">
-                    <Icon className="size-8" />
-                </div>
-                <div>
-                    <h2 className="text-lg font-semibold">{t(current.titleKey)}</h2>
-                    <p className="mt-1 text-sm text-black/60 dark:text-white/60">{t(current.descKey)}</p>
-                </div>
+        <Dialog open={open} onOpenChange={(next) => !next && finish()}>
+            <DialogContent className="max-w-[640px]" aria-describedby={undefined}>
+                <div className="flex flex-col items-center gap-4 p-2 text-center">
+                    <div className="grid size-16 place-items-center rounded-2xl bg-muted">
+                        <Icon className="size-8" />
+                    </div>
+                    <div>
+                        <DialogTitle className="text-lg font-semibold">{t(current.titleKey)}</DialogTitle>
+                        <p className="mt-1 text-sm text-muted-foreground">{t(current.descKey)}</p>
+                    </div>
 
-                <div className="flex w-full gap-2">
-                    {starterTemplates.map((tmpl) => (
-                        <button
-                            key={tmpl.id}
-                            type="button"
-                            disabled={creating !== null}
-                            onClick={() => startTemplate(tmpl)}
-                            className="flex-1 rounded-xl border border-black/10 p-3 text-left text-xs transition hover:border-black/30 dark:border-white/10 dark:hover:border-white/30"
-                        >
-                            <div className="font-medium">{t(tmpl.titleKey)}</div>
-                            <div className="mt-0.5 text-black/50 dark:text-white/50">{t(tmpl.descKey)}</div>
-                        </button>
-                    ))}
-                </div>
-
-                <div className="flex w-full items-center justify-between pt-2">
-                    <div className="flex gap-1">
-                        {onboardingSteps.map((s, i) => (
-                            <span
-                                key={s.id}
-                                className={`h-1.5 rounded-full transition ${i === step ? "w-5 bg-black/70 dark:bg-white/70" : "w-1.5 bg-black/20 dark:bg-white/20"}`}
-                            />
+                    <div className="flex w-full gap-2">
+                        {starterTemplates.map((tmpl) => (
+                            <button
+                                key={tmpl.id}
+                                type="button"
+                                disabled={creating !== null}
+                                onClick={() => startTemplate(tmpl)}
+                                className="flex-1 rounded-xl border border-border p-3 text-left text-xs transition hover:border-[var(--nova-line-strong)] disabled:opacity-50"
+                            >
+                                <div className="font-medium">{t(tmpl.titleKey)}</div>
+                                <div className="mt-0.5 text-muted-foreground">{t(tmpl.descKey)}</div>
+                            </button>
                         ))}
                     </div>
-                    <div className="flex gap-2">
-                        <Button onClick={finish}>{t("onboarding.skip")}</Button>
-                        {step < total - 1 ? (
-                            <Button type="primary" onClick={() => setStep((s) => s + 1)}>
-                                {t("onboarding.next")}
-                            </Button>
-                        ) : (
-                            <Button type="primary" onClick={finish}>
-                                {t("onboarding.start")}
-                            </Button>
-                        )}
+
+                    <div className="flex w-full items-center justify-between pt-2">
+                        <div className="flex gap-1">
+                            {onboardingSteps.map((s, i) => (
+                                <span key={s.id} className={`h-1.5 rounded-full transition ${i === step ? "w-5 bg-primary" : "w-1.5 bg-muted"}`} />
+                            ))}
+                        </div>
+                        <div className="flex gap-2">
+                            <UIButton variant="soft" onClick={finish}>
+                                {t("onboarding.skip")}
+                            </UIButton>
+                            {step < total - 1 ? <UIButton onClick={() => setStep((s) => s + 1)}>{t("onboarding.next")}</UIButton> : <UIButton onClick={finish}>{t("onboarding.start")}</UIButton>}
+                        </div>
                     </div>
                 </div>
-            </div>
-        </Modal>
+            </DialogContent>
+        </Dialog>
     );
 }
 
@@ -109,10 +97,7 @@ export function MembershipModal({ open, onClose }: { open: boolean; onClose: () 
         setLoading(true);
         setError(null);
         try {
-            const [st, pl] = await Promise.all([
-                getBillingStatus().catch(() => null),
-                getBillingPlans().catch(() => []),
-            ]);
+            const [st, pl] = await Promise.all([getBillingStatus().catch(() => null), getBillingPlans().catch(() => [])]);
             setStatus(st);
             setPlans(pl);
         } catch (e) {
@@ -148,78 +133,69 @@ export function MembershipModal({ open, onClose }: { open: boolean; onClose: () 
     const currentPlanId = status?.plan_id;
 
     return (
-        <Modal open={open} onCancel={onClose} footer={null} width={760} centered>
-            <div className="flex items-center justify-between mb-3 px-1">
-                <h3 className="text-base font-semibold">{t("membership.title")}</h3>
-                {status && (
-                    <span className="text-xs text-muted-foreground">
-                        {t("membership.currentPlan")}: {isZh ? status.plan_name_cn : status.plan_id}
-                    </span>
-                )}
-            </div>
-            {loading ? (
-                <div className="flex items-center justify-center py-16 text-muted-foreground">
-                    <Loader2 className="size-5 animate-spin mr-2" />
-                    {t("membership.loading")}
+        <Dialog open={open} onOpenChange={(next) => !next && onClose()}>
+            <DialogContent className="max-w-[760px]" aria-describedby={undefined}>
+                <div className="mb-3 flex items-center justify-between px-1">
+                    <DialogTitle className="text-base font-semibold">{t("membership.title")}</DialogTitle>
+                    {status && (
+                        <span className="text-xs text-muted-foreground">
+                            {t("membership.currentPlan")}: {isZh ? status.plan_name_cn : status.plan_id}
+                        </span>
+                    )}
                 </div>
-            ) : error ? (
-                <div className="py-12 text-center text-sm text-red-500">
-                    {error}
-                    <Button size="small" className="ml-3" onClick={refresh}>{t("membership.retry")}</Button>
-                </div>
-            ) : (
-                <div className="grid gap-3 p-1 sm:grid-cols-3">
-                    {(plans.length > 0 ? plans : membershipPlans.map((p) => ({
-                        id: p.id,
-                        name_cn: t(p.nameKey),
-                        name_en: t(p.nameKey),
-                        price_cny_month: p.id === "pro" ? 9900 : p.id === "team" ? 29900 : 0,
-                        price_cny_year: 0,
-                        features_cn: p.featuresKey.map((k) => t(k)),
-                        features_en: p.featuresKey.map((k) => t(k)),
-                        highlight: p.highlight,
-                    }))).map((plan) => {
-                        const isCurrent = plan.id === currentPlanId;
-                        const priceLabel = plan.price_cny_month === 0
-                            ? t("membership.plan.free.price")
-                            : `¥${(plan.price_cny_month / 100).toFixed(0)} / ${t("membership.perMonth")}`;
-                        return (
-                            <div
-                                key={plan.id}
-                                className={`rounded-2xl border p-4 ${plan.highlight ? "border-black/60 dark:border-white/60" : "border-black/10 dark:border-white/10"}`}
-                            >
-                                <div className="flex items-center justify-between">
-                                    <h3 className="text-base font-semibold">{isZh ? plan.name_cn : plan.name_en}</h3>
-                                    {isCurrent && (
-                                        <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-primary/10 text-primary">
-                                            {t("membership.current")}
-                                        </span>
-                                    )}
+                {loading ? (
+                    <div className="flex items-center justify-center py-16 text-muted-foreground">
+                        <Loader2 className="mr-2 size-5 animate-spin" />
+                        {t("membership.loading")}
+                    </div>
+                ) : error ? (
+                    <div className="py-12 text-center text-sm text-destructive">
+                        {error}
+                        <UIButton size="sm" variant="soft" className="ml-3" onClick={refresh}>
+                            {t("membership.retry")}
+                        </UIButton>
+                    </div>
+                ) : (
+                    <div className="grid gap-3 p-1 sm:grid-cols-3">
+                        {(plans.length > 0
+                            ? plans
+                            : membershipPlans.map((p) => ({
+                                  id: p.id,
+                                  name_cn: t(p.nameKey),
+                                  name_en: t(p.nameKey),
+                                  price_cny_month: p.id === "pro" ? 9900 : p.id === "team" ? 29900 : 0,
+                                  price_cny_year: 0,
+                                  features_cn: p.featuresKey.map((k) => t(k)),
+                                  features_en: p.featuresKey.map((k) => t(k)),
+                                  highlight: p.highlight,
+                              }))
+                        ).map((plan) => {
+                            const isCurrent = plan.id === currentPlanId;
+                            const priceLabel = plan.price_cny_month === 0 ? t("membership.plan.free.price") : `¥${(plan.price_cny_month / 100).toFixed(0)} / ${t("membership.perMonth")}`;
+                            return (
+                                <div key={plan.id} className={`rounded-2xl border p-4 ${plan.highlight ? "border-[var(--nova-primary)]/60" : "border-border"}`}>
+                                    <div className="flex items-center justify-between">
+                                        <h3 className="text-base font-semibold">{isZh ? plan.name_cn : plan.name_en}</h3>
+                                        {isCurrent && <span className="rounded-full bg-primary/10 px-1.5 py-0.5 text-[10px] text-primary">{t("membership.current")}</span>}
+                                    </div>
+                                    <p className="mt-1 text-sm text-muted-foreground">{priceLabel}</p>
+                                    <ul className="mt-3 space-y-1.5 text-xs">
+                                        {(isZh ? plan.features_cn : plan.features_en).map((f, i) => (
+                                            <li key={i} className="flex items-start gap-1.5">
+                                                <Check className="mt-0.5 size-3.5 shrink-0 text-[var(--nova-ok)]" />
+                                                <span>{f}</span>
+                                            </li>
+                                        ))}
+                                    </ul>
+                                    <UIButton variant={plan.highlight ? "primary" : "soft"} block className="mt-4" disabled={isCurrent || subscribing !== null} loading={subscribing === plan.id} onClick={() => handleSubscribe(plan.id)}>
+                                        {isCurrent ? t("membership.currentCta") : t("membership.cta")}
+                                    </UIButton>
                                 </div>
-                                <p className="mt-1 text-sm text-black/60 dark:text-white/60">{priceLabel}</p>
-                                <ul className="mt-3 space-y-1.5 text-xs">
-                                    {(isZh ? plan.features_cn : plan.features_en).map((f, i) => (
-                                        <li key={i} className="flex items-start gap-1.5">
-                                            <Check className="mt-0.5 size-3.5 shrink-0" />
-                                            <span>{f}</span>
-                                        </li>
-                                    ))}
-                                </ul>
-                                <Button
-                                    type={plan.highlight ? "primary" : "default"}
-                                    block
-                                    className="mt-4"
-                                    disabled={isCurrent || subscribing !== null}
-                                    loading={subscribing === plan.id}
-                                    onClick={() => handleSubscribe(plan.id)}
-                                >
-                                    {isCurrent ? t("membership.currentCta") : t("membership.cta")}
-                                </Button>
-                            </div>
-                        );
-                    })}
-                </div>
-            )}
-        </Modal>
+                            );
+                        })}
+                    </div>
+                )}
+            </DialogContent>
+        </Dialog>
     );
 }

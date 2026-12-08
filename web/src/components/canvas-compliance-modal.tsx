@@ -1,8 +1,8 @@
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ShieldCheck } from "lucide-react";
-import { Modal, Tag } from "antd";
 
+import { Dialog, DialogContent, DialogHeader, DialogTitle, UITag } from "@/components/ui";
 import { checkComplianceBatch, type ComplianceBatchItem } from "@/services/nova/api";
 
 interface Props {
@@ -18,7 +18,9 @@ export function CanvasComplianceModal({ open, onClose, collectTexts }: Props) {
 
     useEffect(() => {
         if (!open) return;
-        const texts = collectTexts().map((text) => text.trim()).filter(Boolean);
+        const texts = collectTexts()
+            .map((text) => text.trim())
+            .filter(Boolean);
         if (texts.length === 0) {
             setItems([]);
             return;
@@ -32,38 +34,39 @@ export function CanvasComplianceModal({ open, onClose, collectTexts }: Props) {
     const invalid = items.filter((item) => !item.is_valid).length;
 
     return (
-        <Modal open={open} onCancel={onClose} footer={null} title={t("canvasCompliance.title")} width={720}>
-            <div className="flex flex-col gap-3">
-                <div className="flex items-center gap-2 text-sm">
-                    <ShieldCheck className="size-4" />
-                    <span>
-                        {items.length} {t("canvasCompliance.checked")} · {invalid} {t("canvasCompliance.issues")}
-                    </span>
-                    {loading && <span className="text-black/40 dark:text-white/40">…</span>}
-                </div>
-                <div className="max-h-80 space-y-2 overflow-y-auto">
-                    {items
-                        .filter((item) => !item.is_valid)
-                        .map((item, index) => (
-                            <div key={index} className="rounded-xl border border-red-300/60 p-2 text-xs dark:border-red-500/40">
-                                <p className="mb-1 truncate text-black/70 dark:text-white/70">“{item.text}”</p>
-                                <div className="flex flex-wrap gap-1">
-                                    {item.violations.map((v, i) => (
-                                        <Tag key={i} color="red">
-                                            {v.keyword} · {v.category}
-                                        </Tag>
-                                    ))}
+        <Dialog open={open} onOpenChange={(next) => !next && onClose()}>
+            <DialogContent className="max-w-[720px]" aria-describedby={undefined}>
+                <DialogHeader>
+                    <DialogTitle>{t("canvasCompliance.title")}</DialogTitle>
+                </DialogHeader>
+                <div className="flex flex-col gap-3">
+                    <div className="flex items-center gap-2 text-sm">
+                        <ShieldCheck className="size-4" />
+                        <span>
+                            {items.length} {t("canvasCompliance.checked")} · {invalid} {t("canvasCompliance.issues")}
+                        </span>
+                        {loading && <span className="text-muted-foreground">…</span>}
+                    </div>
+                    <div className="max-h-80 space-y-2 overflow-y-auto">
+                        {items
+                            .filter((item) => !item.is_valid)
+                            .map((item, index) => (
+                                <div key={index} className="rounded-xl border border-destructive/40 p-2 text-xs">
+                                    <p className="mb-1 truncate text-muted-foreground">“{item.text}”</p>
+                                    <div className="flex flex-wrap gap-1">
+                                        {item.violations.map((v, i) => (
+                                            <UITag key={i} tone="danger">
+                                                {v.keyword} · {v.category}
+                                            </UITag>
+                                        ))}
+                                    </div>
                                 </div>
-                            </div>
-                        ))}
-                    {!loading && invalid === 0 && items.length > 0 && (
-                        <p className="text-sm text-green-600 dark:text-green-400">{t("canvasCompliance.clean")}</p>
-                    )}
-                    {!loading && items.length === 0 && (
-                        <p className="text-sm text-black/40 dark:text-white/40">{t("canvasCompliance.empty")}</p>
-                    )}
+                            ))}
+                        {!loading && invalid === 0 && items.length > 0 && <p className="text-sm text-[var(--nova-ok)]">{t("canvasCompliance.clean")}</p>}
+                        {!loading && items.length === 0 && <p className="text-sm text-muted-foreground">{t("canvasCompliance.empty")}</p>}
+                    </div>
                 </div>
-            </div>
-        </Modal>
+            </DialogContent>
+        </Dialog>
     );
 }

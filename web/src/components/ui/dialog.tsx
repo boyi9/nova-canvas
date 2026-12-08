@@ -35,12 +35,17 @@ function DialogDescription({ className, ...props }: ComponentPropsWithoutRef<typ
 type DialogContentProps = ComponentPropsWithoutRef<typeof DialogPrimitive.Content> & {
     showCloseButton?: boolean;
     overlayClassName?: string;
+    /** 对齐 antd Modal 默认 maskClosable=true：点击遮罩关闭。 */
+    closeOnOverlayClick?: boolean;
 };
 
-function DialogContent({ className, children, showCloseButton = true, overlayClassName, ...props }: DialogContentProps) {
+function DialogContent({ className, children, showCloseButton = true, overlayClassName, closeOnOverlayClick = true, ...props }: DialogContentProps) {
+    const overlay = (
+        <DialogPrimitive.Overlay data-slot="ui-dialog-overlay" className={cn("fixed inset-0 z-50 bg-[var(--nova-bg-mask)] backdrop-blur-[2px] data-open:animate-in data-open:fade-in-0 data-closed:animate-out data-closed:fade-out-0", overlayClassName)} />
+    );
     return (
         <DialogPrimitive.Portal>
-            <DialogPrimitive.Overlay className={cn("fixed inset-0 z-50 bg-black/55 backdrop-blur-[2px] data-open:animate-in data-open:fade-in-0 data-closed:animate-out data-closed:fade-out-0", overlayClassName)} />
+            {closeOnOverlayClick ? <DialogPrimitive.Close asChild>{overlay}</DialogPrimitive.Close> : overlay}
             <DialogPrimitive.Content
                 className={cn(
                     "fixed top-1/2 left-1/2 z-50 grid w-[calc(100vw-2rem)] max-w-lg -translate-x-1/2 -translate-y-1/2 gap-4 rounded-xl border border-border bg-background p-5 text-foreground shadow-2xl outline-none data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95",
