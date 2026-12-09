@@ -1,9 +1,10 @@
 // Nova启画 - 场景工作台组件（增强版）
 import { useState } from "react";
-import { Alert, Button, Card, Input, Space, Tabs, Upload, message } from "antd";
+import { Alert, Card, Input, Space, Tabs, Upload, message } from "antd";
 import { Wand2, Download, RefreshCw, Sparkles, Image, Film } from "lucide-react";
 
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui";
+import { UIButton } from "@/components/ui";
 import { NOVA_CONFIG, type SceneId } from "@/config/nova-config";
 import { checkAdCompliance } from "@/compliance/ad-law-checker";
 import { TemplatePicker } from "./template-picker";
@@ -76,13 +77,15 @@ export function SceneWorkbench({ scene, onGenerate, generating = false, result =
                     <div className="flex items-center justify-between">
                         <h3 className="m-0 text-lg font-medium">{NOVA_CONFIG.scenes[scene].name}工作台</h3>
                         <Space>
-                            <Button icon={<Sparkles />} onClick={() => setShowAgent(true)}>
+                            <UIButton variant="soft" leadingIcon={<Sparkles />} onClick={() => setShowAgent(true)}>
                                 AI助手
-                            </Button>
-                            <Button icon={<Download />}>导出</Button>
-                            <Button type="primary" icon={<Wand2 />} onClick={handleGenerate} loading={isGenerating || generating}>
+                            </UIButton>
+                            <UIButton variant="soft" leadingIcon={<Download />}>
+                                导出
+                            </UIButton>
+                            <UIButton leadingIcon={<Wand2 />} onClick={handleGenerate} loading={isGenerating || generating}>
                                 AI生成
-                            </Button>
+                            </UIButton>
                         </Space>
                     </div>
 

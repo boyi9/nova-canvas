@@ -1,5 +1,5 @@
 import { useEffect, useId, useState, type ReactNode } from "react";
-import { App, Button, Image, Popover } from "antd";
+import { App, Image, Popover } from "antd";
 import { Brain, CheckCircle2, ChevronDown, ChevronRight, Circle, CircleAlert, Copy, ExternalLink, FilePenLine, FileText, FolderOpen, ListChecks, LoaderCircle, Search, ShieldAlert, TerminalSquare, Wrench, XCircle } from "lucide-react";
 import { Streamdown, type LinkSafetyModalProps } from "streamdown";
 
@@ -226,12 +226,12 @@ export function AgentPendingToolCard({ summary, detail, theme, onReject, onAppro
             </details>
             {onReject || onApprove ? (
                 <div className="mt-3 flex justify-end gap-2 border-t pt-3" style={{ borderColor: theme.node.stroke }}>
-                    <Button danger type="text" className="!h-8" icon={<XCircle className="size-3.5" />} onClick={() => onReject?.()}>
+                    <UIButton size="sm" variant="ghost" className="text-destructive" leadingIcon={<XCircle className="size-3.5" />} onClick={() => onReject?.()}>
                         {t("agent.message.reject")}
-                    </Button>
-                    <Button type="text" className="!h-8" icon={<CheckCircle2 className="size-3.5" />} style={{ color: STATUS_COLORS.success }} onClick={() => onApprove?.()}>
+                    </UIButton>
+                    <UIButton size="sm" variant="ghost" leadingIcon={<CheckCircle2 className="size-3.5" />} style={{ color: STATUS_COLORS.success }} onClick={() => onApprove?.()}>
                         {t("agent.message.approve")}
-                    </Button>
+                    </UIButton>
                 </div>
             ) : null}
         </div>
@@ -263,15 +263,15 @@ export function AgentApprovalCard({ approval, theme, onDecision }: { approval: A
                 </div>
             </div>
             <div className="mt-3 flex flex-wrap justify-end gap-1.5 border-t pt-3" style={{ borderColor: theme.node.stroke }}>
-                <Button danger type="text" className="!h-8" disabled={Boolean(approval.deciding)} loading={approval.deciding === "decline"} onClick={() => onDecision("decline")}>
+                <UIButton size="sm" variant="ghost" className="text-destructive" disabled={Boolean(approval.deciding)} loading={approval.deciding === "decline"} onClick={() => onDecision("decline")}>
                     {t("agent.message.decline")}
-                </Button>
-                <Button type="text" className="!h-8" disabled={Boolean(approval.deciding)} loading={approval.deciding === "accept"} onClick={() => onDecision("accept")}>
+                </UIButton>
+                <UIButton size="sm" variant="ghost" disabled={Boolean(approval.deciding)} loading={approval.deciding === "accept"} onClick={() => onDecision("accept")}>
                     {t("agent.message.allowOnce")}
-                </Button>
-                <Button type="text" className="!h-8" disabled={Boolean(approval.deciding)} loading={approval.deciding === "acceptForSession"} style={{ color: STATUS_COLORS.warning }} onClick={() => onDecision("acceptForSession")}>
+                </UIButton>
+                <UIButton size="sm" variant="ghost" disabled={Boolean(approval.deciding)} loading={approval.deciding === "acceptForSession"} style={{ color: STATUS_COLORS.warning }} onClick={() => onDecision("acceptForSession")}>
                     {t("agent.message.allowSession")}
-                </Button>
+                </UIButton>
             </div>
         </div>
     );
