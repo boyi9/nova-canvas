@@ -82,17 +82,19 @@
 - 判定：解析每个文件的 import 来源——组件从 `@/components/ui` 引入计为「复用」，从 `antd` 引入或裸标签计为「未复用」。
 - 整体复用率 = 5 个可量化分类的 `shared / (shared + legacy)`。
 
-### 3.1 当前基线（2026-12-09 批次 12a 迁移后实测）
+### 3.1 当前基线（2026-12-09 批次 12b 迁移后实测）
 
 | 分类 | 复用 | 未复用(antd/原生) | 总数 | 复用率 |
 | --- | --- | --- | --- | --- |
-| buttons | 220 | 263 | 483 | 45.5% |
+| buttons | 251 | 232 | 483 | 52% |
 | forms | 91 | 152 | 243 | 37.4% |
 | modals | 50 | 0 | 50 | **100%** |
 | dropdowns | 4 | 0 | 4 | **100%** |
 | colors | 4 | 0 | 4 | **100%** |
 | property-panel（新增采纳） | 0 | — | — | 采纳计数 0 |
-| **整体** | **369** | **415** | **784** | **47.1%** |
+| **整体** | **400** | **384** | **784** | **51%** |
+
+- 批次 12b（散页 Button 清扫 28 处）：MagicCanvas/channel-editor-drawer/agent-chat-message/canvas-project-card/split-dialog/mask-edit-dialog/scene-workbench 的 antd Button→UIButton（Tooltip 内按钮借 ref 转发安全迁移；danger text→ghost+text-destructive，失效 `!h-8` 类语义化）。按钮 45.5%→52%，整体 47.1%→51%。验证：typecheck/301单测/lint/build/E2E 38/38 全绿。CI 地板 46→48（docs 其余行下次线程继续校准）。
 
 - 批次 1：`canvas-compliance-modal`、`prompt-library`、`prompt-detail-dialog`、`prompt-select-dialog`、`version-release-modal`、`membership-onboarding`（2 处）、`ai-provider-chat` —— 8 处 `Modal→Dialog`，并顺带迁移同文件的 Button/Input/Select/TextArea/Tag。
 - 批次 2：`hit-fission`、`video-generator`、`batch-hero-image`、`ecommerce-full-flow`、`script-runner`、`scenario-studio` —— 6 处 `Modal→Dialog` + antd `Select/Input/TextArea/Button/Tag` 全量转库组件（Radix Select 为子树结构，一个下拉 = `Select/SelectTrigger/SelectContent/SelectItem×N` 多个标签实例，切换后实例计数被天然放大、总数分母也随之增长；口径偏乐观但均为真实采纳，后续批次可考虑按控件实例归一化）。
