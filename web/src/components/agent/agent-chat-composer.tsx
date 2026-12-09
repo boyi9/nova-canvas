@@ -1,9 +1,9 @@
 import { useRef, useState, type ReactNode } from "react";
-import { Button, Tooltip } from "antd";
+import { Tooltip } from "antd";
 import { ArrowUp, Check, ChevronUp, Cpu, Gauge, Hand, ImagePlus, LoaderCircle, RefreshCw, ShieldAlert, ShieldCheck, ShieldOff, Square, X } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger, UIButton } from "@/components/ui";
 import { Select, SelectContent, SelectItem, SelectTrigger } from "@/components/ui/select";
 import { canvasThemes } from "@/lib/canvas-theme";
 import { useAgentStore, type AgentModel, type AgentPermissionMode, type AgentReasoningEffort } from "@/stores/use-agent-store";
@@ -109,13 +109,13 @@ export function AgentChatComposer({
                                     }}
                                 />
                                 <Tooltip title={t("agent.composer.uploadImage")}>
-                                    <Button
-                                        type="text"
-                                        shape="circle"
-                                        className="!h-9 !w-9 !min-w-9"
+                                    <UIButton
+                                        size="icon"
+                                        variant="ghost"
+                                        className="size-9 rounded-full"
                                         disabled={disabled || sending}
                                         style={{ color: theme.node.muted }}
-                                        icon={<ImagePlus className="size-4" />}
+                                        leadingIcon={<ImagePlus className="size-4" />}
                                         onClick={() => fileInputRef.current?.click()}
                                         aria-label={t("agent.composer.uploadImage")}
                                     />
@@ -132,16 +132,15 @@ export function AgentChatComposer({
                     <div className="flex shrink-0 items-center gap-1.5">
                         {sending && onStop ? (
                             <Tooltip title={t("agent.composer.stop")} placement="top">
-                                <Button danger shape="circle" className="!h-10 !w-10 !min-w-10" icon={<Square className="size-4" />} onClick={() => void onStop()} aria-label={t("agent.composer.stop")} />
+                                <UIButton size="icon" variant="destructive" className="size-10 rounded-full" leadingIcon={<Square className="size-4" />} onClick={() => void onStop()} aria-label={t("agent.composer.stop")} />
                             </Tooltip>
                         ) : (
                             <Tooltip title={t("agent.composer.send")} placement="top">
-                                <Button
-                                    type="primary"
-                                    shape="circle"
-                                    className="!h-10 !w-10 !min-w-10"
+                                <UIButton
+                                    size="icon"
+                                    className="size-10 rounded-full"
                                     disabled={!canSubmit}
-                                    icon={sending ? <LoaderCircle className="size-4 animate-spin" /> : <ArrowUp className="size-4" />}
+                                    leadingIcon={sending ? <LoaderCircle className="size-4 animate-spin" /> : <ArrowUp className="size-4" />}
                                     onClick={() => void onSubmit()}
                                     aria-label={t("agent.composer.send")}
                                 />

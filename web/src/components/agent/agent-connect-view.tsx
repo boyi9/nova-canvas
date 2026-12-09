@@ -1,5 +1,6 @@
 import { Fragment } from "react";
-import { App, Button, Input, Tooltip } from "antd";
+import { App, Input, Tooltip } from "antd";
+import { UIButton } from "@/components/ui";
 import copyToClipboard from "copy-to-clipboard";
 import { Copy, KeyRound, Link2, PlugZap } from "lucide-react";
 import { useTranslation } from "react-i18next";
@@ -34,7 +35,10 @@ export function AgentConnectView({
 }) {
     const { t } = useTranslation();
     const { message } = App.useApp();
-    const steps = [{ title: t("agent.connect.pluginTitle"), text: t("agent.connect.pluginText") }, { title: t("agent.connect.directTitle"), text: t("agent.connect.directText"), command: "npx -y @basketikun/canvas-agent" }];
+    const steps = [
+        { title: t("agent.connect.pluginTitle"), text: t("agent.connect.pluginText") },
+        { title: t("agent.connect.directTitle"), text: t("agent.connect.directText"), command: "npx -y @basketikun/canvas-agent" },
+    ];
     const statusText = connectError ? t("agent.status.failed") : connected ? activity : enabled ? t("agent.status.connecting") : t("agent.status.disconnected");
     const statusColor = connectError ? "#dc2626" : connected ? "#16a34a" : enabled ? "#d97706" : theme.node.muted;
     const copyCommand = (command: string) => {
@@ -58,7 +62,7 @@ export function AgentConnectView({
                         </span>
                         <code className="min-w-0 flex-1 overflow-x-auto whitespace-nowrap text-[11px] leading-5">{command}</code>
                         <Tooltip title={t("agent.connect.copyCommand")}>
-                            <Button size="small" type="text" className="!h-6 !w-6 !min-w-6" icon={<Copy className="size-3.5" />} onClick={() => copyCommand(command)} />
+                            <UIButton size="xs" variant="ghost" className="px-1" leadingIcon={<Copy className="size-3.5" />} onClick={() => copyCommand(command)} />
                         </Tooltip>
                     </div>
                 ))}
@@ -88,7 +92,7 @@ export function AgentConnectView({
                                         <div className="mt-2 flex items-center gap-2 rounded-md border bg-transparent px-2 py-1.5" style={{ borderColor: theme.node.stroke, color: theme.node.text }}>
                                             <code className="min-w-0 flex-1 overflow-x-auto whitespace-nowrap text-[11px] leading-5">{command}</code>
                                             <Tooltip title={t("agent.connect.copyCommand")}>
-                                                <Button size="small" type="text" className="!h-6 !w-6 !min-w-6" icon={<Copy className="size-3.5" />} onClick={() => copyCommand(command)} />
+                                                <UIButton size="xs" variant="ghost" className="px-1" leadingIcon={<Copy className="size-3.5" />} onClick={() => copyCommand(command)} />
                                             </Tooltip>
                                         </div>
                                     ) : null}
@@ -115,9 +119,9 @@ export function AgentConnectView({
                                 {t("agent.connect.autoDiscover")}
                             </div>
                         </div>
-                        <Button className="!h-8 !px-3" type={enabled ? "default" : "primary"} icon={<PlugZap className="size-4" />} onClick={onToggleEnabled}>
+                        <UIButton className="px-3" variant={enabled ? "soft" : "primary"} leadingIcon={<PlugZap className="size-4" />} onClick={onToggleEnabled}>
                             {t(enabled ? "agent.connect.disconnect" : "agent.connect.connect")}
-                        </Button>
+                        </UIButton>
                     </div>
                     <div className="mt-3 grid gap-2.5">
                         <label className="grid gap-1.5">

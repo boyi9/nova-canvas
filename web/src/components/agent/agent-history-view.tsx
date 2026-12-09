@@ -1,8 +1,9 @@
 import { useState } from "react";
-import { Button, Checkbox } from "antd";
+import { Checkbox } from "antd";
 import { FolderOpen, Plus, RefreshCw, Trash2 } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
+import { UIButton } from "@/components/ui";
 import { canvasThemes } from "@/lib/canvas-theme";
 import type { AgentThreadSummary } from "@/stores/use-agent-store";
 
@@ -55,21 +56,36 @@ export function AgentHistoryView({
                 </div>
                 <div className="flex flex-wrap items-center justify-between gap-2">
                     <div className="flex items-center gap-2 text-sm" style={{ color: theme.node.muted }}>
-                        {threads.length ? <Checkbox checked={allSelected} indeterminate={Boolean(selectedThreads.length) && !allSelected} disabled={loading || busy} onChange={() => setSelectedIds(allSelected ? new Set() : new Set(threads.map((thread) => thread.id)))} /> : null}
-                        <span>{selectedThreads.length ? t("agent.history.selected", { count: selectedThreads.length }) : threads.length ? t("agent.history.count", { count: threads.length }) : connected ? t("agent.history.empty") : t("agent.status.disconnected")}</span>
+                        {threads.length ? (
+                            <Checkbox
+                                checked={allSelected}
+                                indeterminate={Boolean(selectedThreads.length) && !allSelected}
+                                disabled={loading || busy}
+                                onChange={() => setSelectedIds(allSelected ? new Set() : new Set(threads.map((thread) => thread.id)))}
+                            />
+                        ) : null}
+                        <span>
+                            {selectedThreads.length
+                                ? t("agent.history.selected", { count: selectedThreads.length })
+                                : threads.length
+                                  ? t("agent.history.count", { count: threads.length })
+                                  : connected
+                                    ? t("agent.history.empty")
+                                    : t("agent.status.disconnected")}
+                        </span>
                     </div>
                     <div className="flex items-center gap-2">
                         {selectedThreads.length ? (
-                            <Button size="small" danger type="text" icon={<Trash2 className="size-3.5" />} disabled={loading || busy} onClick={() => onDeleteThreads(selectedThreads.map((thread) => thread.id))}>
+                            <UIButton size="sm" variant="ghost" className="text-destructive" leadingIcon={<Trash2 className="size-3.5" />} disabled={loading || busy} onClick={() => onDeleteThreads(selectedThreads.map((thread) => thread.id))}>
                                 {t("agent.history.deleteCount", { count: selectedThreads.length })}
-                            </Button>
+                            </UIButton>
                         ) : null}
-                        <Button size="small" icon={<RefreshCw className={`size-3.5 ${loading ? "animate-spin" : ""}`} />} disabled={!connected || loading} onClick={onRefresh}>
+                        <UIButton size="sm" variant="soft" leadingIcon={<RefreshCw className={`size-3.5 ${loading ? "animate-spin" : ""}`} />} disabled={!connected || loading} onClick={onRefresh}>
                             {t("agent.history.refresh")}
-                        </Button>
-                        <Button size="small" type="primary" icon={<Plus className="size-3.5" />} disabled={!connected || loading || busy} onClick={onNewThread}>
+                        </UIButton>
+                        <UIButton size="sm" leadingIcon={<Plus className="size-3.5" />} disabled={!connected || loading || busy} onClick={onNewThread}>
                             {t("agent.history.newThread")}
-                        </Button>
+                        </UIButton>
                     </div>
                 </div>
                 <div className="space-y-2">
