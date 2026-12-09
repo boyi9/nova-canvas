@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
-import { Button, Segmented, Tooltip } from "antd";
+import { Segmented, Tooltip } from "antd";
 import { Check, X, ZoomIn, ZoomOut } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
@@ -93,10 +93,11 @@ export function CanvasNodeCropDialog({ dataUrl, open, onClose, onConfirm }: { da
                                     <div className="pointer-events-none absolute inset-y-0 left-1/3 border-l border-white/50" />
                                     <div className="pointer-events-none absolute inset-y-0 left-2/3 border-l border-white/50" />
                                     {handles.map((handle) => (
-                                        <button
+                                        <UIButton
                                             key={handle}
                                             type="button"
-                                            className="absolute size-3 rounded-full border border-black bg-white"
+                                            variant="ghost"
+                                            className="absolute size-3 rounded-full border border-black bg-white p-0"
                                             style={handleStyle(handle)}
                                             onPointerDown={(event) => startDrag("resize", event, handle)}
                                             aria-label={t("canvas.editors.adjustCrop")}
@@ -109,13 +110,13 @@ export function CanvasNodeCropDialog({ dataUrl, open, onClose, onConfirm }: { da
 
                     <div className="flex items-center justify-center gap-1">
                         <Tooltip title={t("canvas.editors.zoomOut")}>
-                            <Button type="text" icon={<ZoomOut className="size-4" />} disabled={!viewport.canZoomOut} aria-label={t("canvas.editors.zoomOut")} onClick={viewport.zoomOut} />
+                            <UIButton variant="ghost" size="icon" leadingIcon={<ZoomOut className="size-4" />} disabled={!viewport.canZoomOut} aria-label={t("canvas.editors.zoomOut")} onClick={viewport.zoomOut} />
                         </Tooltip>
-                        <button type="button" className="min-w-14 text-center text-xs font-semibold tabular-nums opacity-70" onClick={viewport.resetZoom}>
+                        <UIButton type="button" variant="ghost" className="min-w-14 h-auto p-0 text-center text-xs font-semibold tabular-nums opacity-70" onClick={viewport.resetZoom}>
                             {Math.round(viewport.zoom * 100)}%
-                        </button>
+                        </UIButton>
                         <Tooltip title={t("canvas.editors.zoomIn")}>
-                            <Button type="text" icon={<ZoomIn className="size-4" />} disabled={!viewport.canZoomIn} aria-label={t("canvas.editors.zoomIn")} onClick={viewport.zoomIn} />
+                            <UIButton variant="ghost" size="icon" leadingIcon={<ZoomIn className="size-4" />} disabled={!viewport.canZoomIn} aria-label={t("canvas.editors.zoomIn")} onClick={viewport.zoomIn} />
                         </Tooltip>
                         <span className="ml-2 text-xs opacity-55">{t("canvas.editors.cropHint")}</span>
                     </div>

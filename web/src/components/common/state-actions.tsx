@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { Link } from "react-router-dom";
 
+import { UIButton } from "@/components/ui";
 import { cn } from "@/lib/utils";
 
 type ActionVariant = "primary" | "secondary";
@@ -33,8 +34,8 @@ export function StateSecondaryLink({ to, children }: { to: string; children: Rea
 /** 状态页操作按钮：刷新、重试等无跳转行为的动作。 */
 export function StateActionButton({ children, onClick, variant = "secondary" }: { children: ReactNode; onClick: () => void; variant?: ActionVariant }) {
     return (
-        <button type="button" onClick={onClick} className={cn(ACTION_BASE, ACTION_VARIANTS[variant])}>
+        <UIButton type="button" variant={variant === "primary" ? "primary" : "outline"} onClick={onClick} className={cn(ACTION_BASE, ACTION_VARIANTS[variant])}>
             {children}
-        </button>
+        </UIButton>
     );
 }

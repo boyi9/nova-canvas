@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { App, Button, Collapse, Dropdown, Form, Input, Select, Tooltip } from "antd";
+import { App, Collapse, Dropdown, Form, Input, Select, Tooltip } from "antd";
 import { Check, ChevronDown, CircleAlert, FilePenLine, LoaderCircle, LockKeyhole, MessageSquareText, Plus, RefreshCw, Search, Sparkles, Trash2, Workflow } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
@@ -250,13 +250,13 @@ export function AgentSkillsView({ clientId }: { clientId: string }) {
                     </div>
                     <div className="flex items-center gap-1">
                         <Tooltip title={t("agent.skillManager.reload")}>
-                            <Button
-                                type="text"
-                                shape="circle"
-                                className="!h-8 !w-8 !min-w-8"
+                            <UIButton
+                                size="icon"
+                                variant="ghost"
+                                className="rounded-full"
                                 aria-label={t("agent.skillManager.reloadSkill")}
                                 disabled={!connected || loading}
-                                icon={<RefreshCw className={`size-4 ${loading ? "animate-spin" : ""}`} />}
+                                leadingIcon={<RefreshCw className={`size-4 ${loading ? "animate-spin" : ""}`} />}
                                 onClick={() => void refresh()}
                             />
                         </Tooltip>
@@ -388,25 +388,24 @@ export function AgentSkillsView({ clientId }: { clientId: string }) {
                                             {skill.managed ? (
                                                 <>
                                                     <Tooltip title={t("common.edit")}>
-                                                        <Button
-                                                            type="text"
-                                                            shape="circle"
-                                                            size="small"
+                                                        <UIButton
+                                                            size="icon"
+                                                            variant="ghost"
+                                                            className="size-6 rounded-full"
                                                             aria-label={t("agent.skillManager.editNamed", { name: skill.interface?.displayName || skill.name })}
                                                             disabled={!connected || Boolean(busySkill) || Boolean(generatingSource)}
-                                                            icon={<FilePenLine className="size-3.5" />}
+                                                            leadingIcon={<FilePenLine className="size-3.5" />}
                                                             onClick={() => void openEdit(skill)}
                                                         />
                                                     </Tooltip>
                                                     <Tooltip title={t("common.delete")}>
-                                                        <Button
-                                                            danger
-                                                            type="text"
-                                                            shape="circle"
-                                                            size="small"
+                                                        <UIButton
+                                                            size="icon"
+                                                            variant="ghost"
+                                                            className="size-6 rounded-full text-destructive"
                                                             aria-label={t("agent.skillManager.deleteNamed", { name: skill.interface?.displayName || skill.name })}
                                                             disabled={!connected || Boolean(busySkill) || Boolean(generatingSource)}
-                                                            icon={<Trash2 className="size-3.5" />}
+                                                            leadingIcon={<Trash2 className="size-3.5" />}
                                                             onClick={() => confirmDelete(skill)}
                                                         />
                                                     </Tooltip>

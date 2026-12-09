@@ -1,8 +1,9 @@
 import type { CSSProperties, MouseEvent as ReactMouseEvent, ReactNode, RefObject } from "react";
 import { useEffect, useRef, useState } from "react";
-import { Button, Segmented, Switch } from "antd";
+import { Segmented, Switch } from "antd";
 import { Atom, CircleDot, Eraser, Grid2x2, Group, Hand, Image as ImageIcon, Info, Moon, MousePointer2, Music2, Palette, Puzzle, Redo2, Settings2, Square, Sun, Trash2, Type, Undo2, Upload, Video } from "lucide-react";
 
+import { UIButton } from "@/components/ui";
 import { canvasThemes, type CanvasBackgroundMode, type CanvasColorTheme, type CanvasTheme } from "@/lib/canvas-theme";
 import { getNodePluginId, listNodeDefinitions, useNodeRegistryVersion } from "@/lib/canvas/node-registry";
 import { useThemeStore } from "@/stores/use-theme-store";
@@ -231,10 +232,11 @@ export function CanvasToolbar({
                     <div className="px-1.5 pb-1.5 text-[11px] font-medium opacity-50">{t("canvas.toolbar.extensions")}</div>
                     <div className="grid gap-0.5">
                         {extensionDefs.map((def) => (
-                            <button
+                            <UIButton
                                 key={def.type}
                                 type="button"
-                                className="flex w-full items-center gap-2.5 rounded-lg px-2 py-1.5 text-left text-sm transition"
+                                variant="ghost"
+                                className="flex w-full items-center gap-2.5 rounded-lg px-2 py-1.5 text-left text-sm transition justify-start h-auto"
                                 style={{ color: theme.toolbar.item }}
                                 onMouseEnter={(event) => (event.currentTarget.style.background = theme.toolbar.itemHover)}
                                 onMouseLeave={(event) => (event.currentTarget.style.background = "transparent")}
@@ -247,7 +249,7 @@ export function CanvasToolbar({
                                     {def.icon}
                                 </span>
                                 <span className="min-w-0 flex-1 truncate">{def.title}</span>
-                            </button>
+                            </UIButton>
                         ))}
                     </div>
                 </div>
@@ -350,13 +352,14 @@ function ToolbarButton({
     const theme = canvasThemes[useThemeStore((state) => state.theme)];
 
     return (
-        <Button
-            type="text"
+        <UIButton
+            variant="ghost"
+            size="icon"
             aria-label={label}
-            className="!h-8 !w-8 !min-w-8 !p-0"
+            className="size-8 p-0"
             disabled={disabled}
             style={active ? activeStyle : hovered === id && !disabled ? hoverStyle : { color: danger ? "#f87171" : theme.toolbar.item, opacity: disabled ? 0.35 : 1 }}
-            icon={children}
+            leadingIcon={children}
             onMouseEnter={(event) => {
                 onHover(id);
                 onTipX(getTipX(wrapRef.current, event.currentTarget));

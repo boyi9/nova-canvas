@@ -52,16 +52,17 @@ export function OnboardingModal({ open, onClose }: Props) {
 
                     <div className="flex w-full gap-2">
                         {starterTemplates.map((tmpl) => (
-                            <button
+                            <UIButton
+                                variant="ghost"
                                 key={tmpl.id}
                                 type="button"
                                 disabled={creating !== null}
                                 onClick={() => startTemplate(tmpl)}
-                                className="flex-1 rounded-xl border border-border p-3 text-left text-xs transition hover:border-[var(--nova-line-strong)] disabled:opacity-50"
+                                className="flex-1 rounded-xl border border-border p-3 text-left text-xs transition hover:border-[var(--nova-line-strong)] disabled:opacity-50 block h-auto whitespace-normal"
                             >
                                 <div className="font-medium">{t(tmpl.titleKey)}</div>
                                 <div className="mt-0.5 text-muted-foreground">{t(tmpl.descKey)}</div>
-                            </button>
+                            </UIButton>
                         ))}
                     </div>
 

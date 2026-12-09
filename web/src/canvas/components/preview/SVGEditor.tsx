@@ -2,7 +2,7 @@ import { useState, useRef, useCallback, useEffect } from "react";
 import { Box, Circle, Copy, Eye, EyeOff, Hexagon, Maximize, Minus, MousePointer2, PenTool, Square, Trash2, Type } from "lucide-react";
 import { cn } from "@/lib/utils";
 
-import { UIColorPicker } from "@/components/ui";
+import { UIButton, UIColorPicker } from "@/components/ui";
 
 export interface SVGElement {
     id: string;
@@ -297,26 +297,28 @@ export function SVGEditor({ svgContent, onUpdateSVG, elements, onElementUpdate, 
             <div className="flex items-center gap-2 p-2 border-b border-border bg-card flex-wrap">
                 <div className="flex items-center gap-1 bg-muted/50 rounded-lg p-1">
                     {TOOLS.map((tool) => (
-                        <button
+                        <UIButton
                             key={tool.id}
+                            variant={activeTool === tool.id ? "primary" : "ghost"}
+                            type="button"
                             onClick={() => setActiveTool(tool.id)}
-                            className={cn("px-2.5 py-1.5 rounded text-sm transition-colors", activeTool === tool.id ? "bg-primary text-primary-foreground" : "text-foreground hover:bg-muted")}
+                            className={cn("px-2.5 py-1.5 rounded text-sm transition-colors", activeTool === tool.id ? "bg-primary text-primary-foreground" : "text-foreground hover:bg-muted", "h-auto gap-0")}
                             title={`${tool.label} (${tool.shortcut})`}
                         >
                             <tool.icon className="mr-1 size-4" />
                             <span className="hidden lg:inline">{tool.label}</span>
-                        </button>
+                        </UIButton>
                     ))}
                 </div>
 
                 <div className="w-px h-6 bg-muted" />
 
-                <button onClick={handleUndo} disabled={historyIndex === 0} className="px-2 py-1.5 rounded text-sm text-foreground hover:bg-muted disabled:opacity-30" title="撤销 (Ctrl+Z)">
+                <UIButton variant="ghost" type="button" onClick={handleUndo} disabled={historyIndex === 0} className="px-2 py-1.5 rounded text-sm text-foreground hover:bg-muted disabled:opacity-30" title="撤销 (Ctrl+Z)">
                     ↩ 撤销
-                </button>
-                <button onClick={handleRedo} disabled={historyIndex >= history.length - 1} className="px-2 py-1.5 rounded text-sm text-foreground hover:bg-muted disabled:opacity-30" title="重做 (Ctrl+Y)">
+                </UIButton>
+                <UIButton variant="ghost" type="button" onClick={handleRedo} disabled={historyIndex >= history.length - 1} className="px-2 py-1.5 rounded text-sm text-foreground hover:bg-muted disabled:opacity-30" title="重做 (Ctrl+Y)">
                     ↪ 重做
-                </button>
+                </UIButton>
 
                 <div className="w-px h-6 bg-muted" />
 
@@ -333,30 +335,32 @@ export function SVGEditor({ svgContent, onUpdateSVG, elements, onElementUpdate, 
                 <div className="w-px h-6 bg-muted" />
 
                 <div className="flex items-center gap-2 bg-muted/50 rounded-lg px-2 py-1">
-                    <button onClick={() => setZoom(Math.max(0.1, zoom * 0.8))} className="px-1 text-foreground hover:text-foreground">
+                    <UIButton variant="ghost" type="button" onClick={() => setZoom(Math.max(0.1, zoom * 0.8))} className="px-1 text-foreground hover:text-foreground size-7 p-0">
                         −
-                    </button>
+                    </UIButton>
                     <span className="text-xs text-muted-foreground font-mono w-14 text-center">{Math.round(zoom * 100)}%</span>
-                    <button onClick={() => setZoom(Math.min(8, zoom * 1.25))} className="px-1 text-foreground hover:text-foreground">
+                    <UIButton variant="ghost" type="button" onClick={() => setZoom(Math.min(8, zoom * 1.25))} className="px-1 text-foreground hover:text-foreground size-7 p-0">
                         +
-                    </button>
-                    <button
+                    </UIButton>
+                    <UIButton
+                        variant="ghost"
+                        type="button"
                         onClick={() => {
                             setZoom(1);
                             setViewBox({ x: 0, y: 0, width: 800, height: 600 });
                         }}
-                        className="px-1.5 text-foreground hover:text-foreground"
+                        className="px-1.5 text-foreground hover:text-foreground size-7 p-0"
                         title="适应窗口"
                     >
                         <Maximize className="size-3.5" />
-                    </button>
+                    </UIButton>
                 </div>
 
                 <div className="w-px h-6 bg-muted" />
 
-                <button onClick={() => onUpdateSVG(buildSVG(elements, viewBox))} className="px-3 py-1.5 bg-primary hover:bg-primary/90 text-primary-foreground text-sm rounded-lg">
+                <UIButton variant="primary" type="button" onClick={() => onUpdateSVG(buildSVG(elements, viewBox))} className="px-3 py-1.5 bg-primary hover:bg-primary/90 text-primary-foreground text-sm rounded-lg h-auto">
                     更新预览
-                </button>
+                </UIButton>
             </div>
 
             <div className="flex-1 flex overflow-hidden">
@@ -405,12 +409,12 @@ export function SVGEditor({ svgContent, onUpdateSVG, elements, onElementUpdate, 
                             <span className="text-xs font-medium text-muted-foreground uppercase tracking-wide">图元 ({elements.length})</span>
                             {selectedElementId && (
                                 <div className="flex gap-1">
-                                    <button onClick={() => onElementDuplicate(selectedElementId)} className="p-1 rounded hover:bg-muted text-muted-foreground hover:text-foreground" title="复制 (Ctrl+D)">
+                                    <UIButton variant="ghost" type="button" onClick={() => onElementDuplicate(selectedElementId)} className="p-1 rounded hover:bg-muted text-muted-foreground hover:text-foreground size-6 p-0" title="复制 (Ctrl+D)">
                                         <Copy className="size-4" />
-                                    </button>
-                                    <button onClick={() => onElementDelete(selectedElementId)} className="p-1 rounded hover:bg-muted text-muted-foreground hover:text-foreground" title="删除 (Del)">
+                                    </UIButton>
+                                    <UIButton variant="ghost" type="button" onClick={() => onElementDelete(selectedElementId)} className="p-1 rounded hover:bg-muted text-muted-foreground hover:text-foreground size-6 p-0" title="删除 (Del)">
                                         <Trash2 className="size-4" />
-                                    </button>
+                                    </UIButton>
                                 </div>
                             )}
                         </div>
@@ -426,15 +430,17 @@ export function SVGEditor({ svgContent, onUpdateSVG, elements, onElementUpdate, 
                                         return <ElIcon className="size-3.5 shrink-0" />;
                                     })()}
                                     <span className="flex-1 truncate">{el.name}</span>
-                                    <button
+                                    <UIButton
+                                        variant="ghost"
+                                        type="button"
                                         onClick={(e) => {
                                             e.stopPropagation();
                                             onElementUpdate(el.id, { visible: !el.visible });
                                         }}
-                                        className="opacity-60 hover:opacity-100"
+                                        className="opacity-60 hover:opacity-100 h-auto p-0"
                                     >
                                         {el.visible ? <Eye className="size-3.5" /> : <EyeOff className="size-3.5" />}
-                                    </button>
+                                    </UIButton>
                                 </div>
                             ))}
                             {elements.length === 0 && <p className="px-3 py-4 text-xs text-muted-foreground text-center">使用工具绘制图元</p>}

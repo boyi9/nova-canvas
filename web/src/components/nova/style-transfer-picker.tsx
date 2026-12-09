@@ -1,8 +1,9 @@
 // Nova启画 - 风格迁移选择器组件（支持URL和文件上传）
 import { useState, useRef } from "react";
-import { Alert, Button, Card, Empty, Input, Radio, Slider, Spin, Tabs, Upload, message } from "antd";
+import { Alert, Card, Empty, Input, Radio, Slider, Spin, Tabs, Upload, message } from "antd";
 import { UploadOutlined } from "@ant-design/icons";
 import { ExternalLink, Film, Image as ImageIcon, Sparkles } from "lucide-react";
+import { UIButton } from "@/components/ui";
 import {
   IMAGE_STYLE_TEMPLATES,
   VIDEO_STYLE_TEMPLATES,
@@ -142,9 +143,7 @@ export function StyleTransferPicker({ onSelect }: StyleTransferPickerProps) {
                   beforeUpload={handleFileUpload}
                   disabled={uploading}
                 >
-                  <Button icon={<UploadOutlined />} loading={uploading} block>
-                    {uploading ? "上传中..." : "选择文件"}
-                  </Button>
+                  <UIButton variant="soft" leadingIcon={<UploadOutlined />} loading={uploading} block>{uploading ? "上传中..." : "选择文件"}</UIButton>
                 </Upload>
               ),
             },
@@ -222,9 +221,7 @@ export function StyleTransferPicker({ onSelect }: StyleTransferPickerProps) {
             </p>
           </Card>
 
-          <Button type="primary" block onClick={handleApply} loading={loading} disabled={!sourceUrl.trim()}>
-            应用风格
-          </Button>
+          <UIButton block onClick={handleApply} loading={loading} disabled={!sourceUrl.trim()}>应用风格</UIButton>
         </>
       )}
 

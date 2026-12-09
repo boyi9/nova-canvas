@@ -1,5 +1,6 @@
 import { useState, useRef, useEffect, useCallback, useMemo } from "react";
 import { Circle, Eye, EyeOff, Lock, Trash2, Unlock, Volume2, VolumeX } from "lucide-react";
+import { UIButton } from "@/components/ui";
 import { cn } from "@/lib/utils";
 import {
   TimelineTrack,
@@ -454,12 +455,12 @@ export function Timeline({
         >
           <div className="h-10 border-b border-border px-2 flex items-center justify-between text-xs font-medium text-muted-foreground">
             <span>轨道</span>
-            <button onClick={() => addTrack("video")} className="p-1 hover:bg-muted rounded text-muted-foreground" title="添加轨道">
+            <UIButton variant="ghost" type="button" onClick={() => addTrack("video")} className="p-1 hover:bg-muted rounded text-muted-foreground size-7 p-0" title="添加轨道">
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                 <line x1="12" y1="5" x2="12" y2="19" />
                 <line x1="5" y1="12" x2="19" y2="12" />
               </svg>
-            </button>
+            </UIButton>
           </div>
           {tracks.map((track) => (
             <TimelineTrackHeader
@@ -592,41 +593,21 @@ function TimelineTrackHeader({
 
       {/* 控制按钮 */}
       <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
-        <button
-          onClick={() => onVisibilityToggle(track.id)}
-          className="p-1 rounded hover:bg-muted text-muted-foreground hover:text-foreground"
-          title={track.visible ? "隐藏" : "显示"}
-        >
+        <UIButton variant="ghost" type="button" onClick={() => onVisibilityToggle(track.id)} className="p-1 rounded hover:bg-muted text-muted-foreground hover:text-foreground size-7 p-0" title={track.visible ? "隐藏" : "显示"}>
           {track.visible ? <Eye className="size-3.5" /> : <EyeOff className="size-3.5" />}
-        </button>
-        <button
-          onClick={() => onLockToggle(track.id)}
-          className="p-1 rounded hover:bg-muted text-muted-foreground hover:text-foreground"
-          title={track.locked ? "解锁" : "锁定"}
-        >
+        </UIButton>
+        <UIButton variant="ghost" type="button" onClick={() => onLockToggle(track.id)} className="p-1 rounded hover:bg-muted text-muted-foreground hover:text-foreground size-7 p-0" title={track.locked ? "解锁" : "锁定"}>
           {track.locked ? <Lock className="size-3.5" /> : <Unlock className="size-3.5" />}
-        </button>
-        <button
-          onClick={() => onMuteToggle(track.id)}
-          className="p-1 rounded hover:bg-muted text-muted-foreground hover:text-foreground"
-          title={track.muted ? "取消静音" : "静音"}
-        >
+        </UIButton>
+        <UIButton variant="ghost" type="button" onClick={() => onMuteToggle(track.id)} className="p-1 rounded hover:bg-muted text-muted-foreground hover:text-foreground size-7 p-0" title={track.muted ? "取消静音" : "静音"}>
           {track.muted ? <VolumeX className="size-3.5" /> : <Volume2 className="size-3.5" />}
-        </button>
-        <button
-          onClick={() => onSoloToggle(track.id)}
-          className="p-1 rounded hover:bg-muted text-muted-foreground hover:text-warning"
-          title={track.solo ? "取消独奏" : "独奏"}
-        >
+        </UIButton>
+        <UIButton variant="ghost" type="button" onClick={() => onSoloToggle(track.id)} className="p-1 rounded hover:bg-muted text-muted-foreground hover:text-warning size-7 p-0" title={track.solo ? "取消独奏" : "独奏"}>
           <Circle className="size-3.5" />
-        </button>
-        <button
-          onClick={() => onRemove(track.id)}
-          className="p-1 rounded hover:bg-destructive/10 text-muted-foreground hover:text-destructive"
-          title="删除轨道"
-        >
+        </UIButton>
+        <UIButton variant="ghost" type="button" onClick={() => onRemove(track.id)} className="p-1 rounded hover:bg-destructive/10 text-muted-foreground hover:text-destructive size-7 p-0" title="删除轨道">
           <Trash2 className="size-3.5" />
-        </button>
+        </UIButton>
       </div>
     </div>
   );

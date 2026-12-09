@@ -2,7 +2,7 @@ import React, { useRef, useState, useEffect, useCallback } from "react";
 import type { CanvasNodeData } from "@/types/canvas";
 import type { canvasThemes } from "@/lib/canvas-theme";
 
-import { UIColorPicker } from "@/components/ui";
+import { UIButton, UIColorPicker } from "@/components/ui";
 
 const FONT_SIZES = [12, 14, 16, 18, 20, 24, 28, 32, 36, 48];
 
@@ -104,42 +104,36 @@ export function NovaTextNodeRenderer({ node, theme, isEditingContent, onContentC
                         borderColor: theme.toolbar.border,
                     }}
                 >
-                    <button
+                    <UIButton
+                        variant="ghost"
                         type="button"
-                        className="px-2 py-1 text-xs font-bold"
-                        style={{
-                            background: isBold ? theme.toolbar.activeBg : "transparent",
-                            color: theme.node.text,
-                        }}
+                        className="px-2 py-1 text-xs font-bold h-auto"
+                        style={{ background: isBold ? theme.toolbar.activeBg : "transparent", color: theme.node.text }}
                         onClick={() => executeFormat("bold")}
                         title="加粗 (Ctrl+B)"
                     >
                         B
-                    </button>
-                    <button
+                    </UIButton>
+                    <UIButton
+                        variant="ghost"
                         type="button"
-                        className="px-2 py-1 text-xs italic"
-                        style={{
-                            background: isItalic ? theme.toolbar.activeBg : "transparent",
-                            color: theme.node.text,
-                        }}
+                        className="px-2 py-1 text-xs italic h-auto"
+                        style={{ background: isItalic ? theme.toolbar.activeBg : "transparent", color: theme.node.text }}
                         onClick={() => executeFormat("italic")}
                         title="斜体 (Ctrl+I)"
                     >
                         I
-                    </button>
-                    <button
+                    </UIButton>
+                    <UIButton
+                        variant="ghost"
                         type="button"
-                        className="px-2 py-1 text-xs underline"
-                        style={{
-                            background: isUnderline ? theme.toolbar.activeBg : "transparent",
-                            color: theme.node.text,
-                        }}
+                        className="px-2 py-1 text-xs underline h-auto"
+                        style={{ background: isUnderline ? theme.toolbar.activeBg : "transparent", color: theme.node.text }}
                         onClick={() => executeFormat("underline")}
                         title="下划线 (Ctrl+U)"
                     >
                         U
-                    </button>
+                    </UIButton>
                     <span className="mx-1 w-px self-stretch" style={{ background: theme.toolbar.border }} />
                     <select value={fontSize} onChange={(e) => executeFormat("fontSize", e.target.value)} className="w-14 text-xs" style={{ background: theme.toolbar.panel, color: theme.node.text }}>
                         {FONT_SIZES.map((size) => (

@@ -1,4 +1,5 @@
 import { useRef, useState, useEffect, useCallback } from "react";
+import { UIButton } from "@/components/ui";
 import { cn } from "@/lib/utils";
 import { TimelineClip, TimelineTrack, ClipType, CLIP_TYPE_COLORS, formatTime, generateClipId } from "./timelineTypes";
 
@@ -225,11 +226,11 @@ export function TimelineTrackComponent({
           className="fixed z-50 bg-card border border-border rounded-lg shadow-xl p-1 min-w-[160px]"
           style={{ left: contextMenu.x, top: contextMenu.y }}
         >
-          <button onClick={() => { onClipSplit(contextMenu.clipId, playheadPosition); setContextMenu(null); }} className="w-full px-3 py-1.5 text-left text-sm hover:bg-muted rounded">分割</button>
-          <button onClick={() => { onClipDuplicate(contextMenu.clipId); setContextMenu(null); }} className="w-full px-3 py-1.5 text-left text-sm hover:bg-muted rounded">复制</button>
-          <button onClick={() => { onClipRemove(contextMenu.clipId); setContextMenu(null); }} className="w-full px-3 py-1.5 text-left text-sm text-red-400 hover:bg-muted rounded">删除</button>
+          <UIButton variant="ghost" type="button" onClick={() => { onClipSplit(contextMenu.clipId, playheadPosition); setContextMenu(null); }} className="w-full px-3 py-1.5 text-left text-sm hover:bg-muted rounded h-auto justify-start whitespace-normal">分割</UIButton>
+          <UIButton variant="ghost" type="button" onClick={() => { onClipDuplicate(contextMenu.clipId); setContextMenu(null); }} className="w-full px-3 py-1.5 text-left text-sm hover:bg-muted rounded h-auto justify-start whitespace-normal">复制</UIButton>
+          <UIButton variant="ghost" type="button" onClick={() => { onClipRemove(contextMenu.clipId); setContextMenu(null); }} className="w-full px-3 py-1.5 text-left text-sm text-red-400 hover:bg-muted rounded h-auto justify-start whitespace-normal">删除</UIButton>
           <hr className="my-1 border-border" />
-          <button onClick={() => { setContextMenu(null); }} className="w-full px-3 py-1.5 text-left text-sm hover:bg-muted rounded">取消</button>
+          <UIButton variant="ghost" type="button" onClick={() => { setContextMenu(null); }} className="w-full px-3 py-1.5 text-left text-sm hover:bg-muted rounded h-auto justify-start whitespace-normal">取消</UIButton>
         </div>
       )}
     </div>

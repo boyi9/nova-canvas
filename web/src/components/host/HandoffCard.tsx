@@ -5,6 +5,8 @@ import {
   Clock, User, AlertTriangle, ChevronRight
 } from "lucide-react";
 
+import { UIButton } from "@/components/ui";
+
 interface HandoffCardProps {
   type: string;
   typeLabel: string;
@@ -62,12 +64,9 @@ export function HandoffCard({
             </div>
           </div>
           <div className="flex items-center gap-1 ml-2">
-            <button
-              onClick={onAction}
-              className="px-2 py-1 text-xs text-primary-600 hover:bg-primary-50 rounded"
-            >
+            <UIButton variant="ghost" type="button" onClick={onAction} className="px-2 py-1 text-xs text-primary-600 hover:bg-primary-50 rounded h-auto">
               处理
-            </button>
+            </UIButton>
           </div>
         </div>
       </div>
@@ -98,13 +97,10 @@ export function HandoffCard({
           </div>
           {compact ? null : (
             <div className="pt-3 border-t border-gray-200">
-              <button
-                onClick={onAction}
-                className="w-full py-2 px-4 bg-primary-600 text-white rounded-lg hover:bg-primary-700 text-sm font-medium flex items-center justify-center gap-2"
-              >
+              <UIButton variant="primary" type="button" onClick={onAction} className="w-full py-2 px-4 bg-primary-600 text-white rounded-lg hover:bg-primary-700 text-sm font-medium flex items-center justify-center gap-2 h-auto whitespace-normal">
                 立即处理
                 <ChevronRight className="w-4 h-4" />
-              </button>
+              </UIButton>
             </div>
           )}
         </div>

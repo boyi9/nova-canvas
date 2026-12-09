@@ -1,6 +1,7 @@
 import { useState, useCallback, useMemo } from "react";
 import { Layers, PenTool, Scissors, Upload, type LucideIcon } from "lucide-react";
 import { message } from "antd";
+import { UIButton } from "@/components/ui";
 import { cn } from "@/lib/utils";
 import { PSDLayerTree, type PSDLayer } from "@/canvas/components/preview/PSDLayerTree";
 import { JianyingDraftPreview, type JianyingDraft } from "@/canvas/components/preview/JianyingDraftPreview";
@@ -268,26 +269,25 @@ export default function SourcePreviewPage() {
         <div className="flex items-center gap-2 p-3 border-b border-border bg-card">
           <span className="text-sm font-medium text-muted-foreground mr-2">源文件预览</span>
           {(["psd", "jianying", "svg"] as PreviewMode[]).map((m) => (
-            <button
+            <UIButton
+              variant={mode === m ? "primary" : "ghost"}
               key={m}
+              type="button"
               onClick={() => setMode(m)}
               className={cn(
-                "flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-all",
+                "flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-all h-auto whitespace-normal",
                 mode === m ? "bg-primary text-primary-foreground shadow-lg" : "bg-muted/50 text-foreground hover:bg-muted"
               )}
             >
               {(() => { const ModeIcon = modeConfig[m].icon; return <ModeIcon className="size-4" />; })()}
               <span>{modeConfig[m].label}</span>
-            </button>
+            </UIButton>
           ))}
           <div className="flex-1" />
-          <button
-            onClick={() => setExportSidebarOpen(!exportSidebarOpen)}
-            className="flex items-center gap-2 px-3 py-2 rounded-lg text-sm bg-success hover:bg-success/90 text-white"
-          >
+          <UIButton variant="primary" type="button" onClick={() => setExportSidebarOpen(!exportSidebarOpen)} className="flex items-center gap-2 px-3 py-2 rounded-lg text-sm bg-success hover:bg-success/90 text-white h-auto whitespace-normal">
             <Upload className="size-4" />
             {exportSidebarOpen ? "隐藏导出" : "显示导出"}
-          </button>
+          </UIButton>
         </div>
 
         {/* 主内容区 */}

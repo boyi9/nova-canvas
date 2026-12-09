@@ -1,9 +1,10 @@
 import { ArrowRight } from "lucide-react";
 import { type ReactNode, useEffect, useState } from "react";
-import { App, Button, Image, Tag } from "antd";
+import { App, Image, Tag } from "antd";
 import { useNavigate } from "react-router-dom";
 import { Trans, useTranslation } from "react-i18next";
 
+import { UIButton } from "@/components/ui";
 import { fetchPrompts, type Prompt } from "@/services/api/prompts";
 import { navigationTools } from "@/constant/navigation-tools";
 import i18n from "@/i18n";
@@ -50,12 +51,12 @@ export default function IndexPage() {
                         <Trans i18nKey="home.description" components={{ canvas: <Highlighter action="underline" color="#FF9800" />, content: <Highlighter action="highlight" color="#87CEFA" /> }} />
                     </p>
                     <div className="mt-10 flex flex-wrap items-center justify-center gap-3">
-                        <Button type="primary" size="large" onClick={() => navigate(primaryTool.path)} icon={<ArrowRight className="size-4" />} iconPlacement="end">
+                        <UIButton size="lg" trailingIcon={<ArrowRight className="size-4" />} onClick={() => navigate(primaryTool.path)}>
                             {t("home.start")}
-                        </Button>
-                        <Button size="large" onClick={() => navigate(ROUTES.canvas)}>
+                        </UIButton>
+                        <UIButton variant="soft" size="lg" onClick={() => navigate(ROUTES.canvas)}>
                             {t("home.openCanvas")}
-                        </Button>
+                        </UIButton>
                     </div>
                 </div>
 
@@ -66,20 +67,26 @@ export default function IndexPage() {
                             <h2 className="text-3xl font-semibold text-foreground dark:text-foreground">{t("home.showcaseTitle")}</h2>
                             <p className="mt-3 text-base leading-7 text-muted-foreground dark:text-muted-foreground">{t("home.showcaseDescription")}</p>
                         </div>
-                        <Button type="link" onClick={() => navigate("/prompts")} className="justify-self-center md:justify-self-end" icon={<ArrowRight className="size-4" />} iconPlacement="end">
+                        <UIButton variant="ghost" onClick={() => navigate("/prompts")} className="justify-self-center md:justify-self-end text-primary hover:underline" trailingIcon={<ArrowRight className="size-4" />}>
                             {t("home.viewPrompts")}
-                        </Button>
+                        </UIButton>
                     </div>
                     <div className="grid auto-rows-[210px] gap-4 md:grid-cols-4">
                         {promptShowcase.map((item, index) => (
-                            <button
+                            <UIButton
                                 key={item.id}
+                                variant="soft"
                                 type="button"
                                 onClick={() => {
                                     setPreviewIndex(index);
                                     setPreviewOpen(true);
                                 }}
-                                className={cn("group relative cursor-pointer overflow-hidden border border-border bg-muted text-left dark:border-border dark:bg-card", index === 0 && "md:col-span-2 md:row-span-2", index === 3 && "md:col-span-2")}
+                                className={cn(
+                                    "group relative cursor-pointer overflow-hidden border border-border bg-muted text-left dark:border-border dark:bg-card",
+                                    index === 0 && "md:col-span-2 md:row-span-2",
+                                    index === 3 && "md:col-span-2",
+                                    "h-auto p-0 justify-start whitespace-normal",
+                                )}
                             >
                                 <img src={item.coverUrl} alt={item.title} className="h-full w-full object-cover transition duration-500 group-hover:scale-[1.03]" />
                                 <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/70 via-black/35 to-transparent p-4 text-white">
@@ -93,7 +100,7 @@ export default function IndexPage() {
                                     <h3 className="text-sm font-medium">{item.title}</h3>
                                     <p className="mt-1 line-clamp-2 text-xs leading-5 text-white/75">{item.prompt}</p>
                                 </div>
-                            </button>
+                            </UIButton>
                         ))}
                     </div>
                 </section>

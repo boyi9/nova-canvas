@@ -3,6 +3,7 @@ import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, useNavigate } from "react-router-dom";
 
+import { UIButton } from "@/components/ui";
 import { markOnboardingSeen, readOnboardingDraft, saveOnboardingDraft, starterTemplates } from "@/lib/onboarding";
 import { ROUTES } from "@/router/routes";
 import { cn } from "@/lib/utils";
@@ -13,7 +14,8 @@ const STYLES = ["realistic", "illustration", "minimal"] as const;
 
 function ChoicePill({ active, label, onClick }: { active: boolean; label: string; onClick: () => void }) {
     return (
-        <button
+        <UIButton
+            variant="ghost"
             type="button"
             onClick={onClick}
             aria-pressed={active}
@@ -21,7 +23,7 @@ function ChoicePill({ active, label, onClick }: { active: boolean; label: string
         >
             {active ? <Check className="size-3.5" aria-hidden /> : null}
             {label}
-        </button>
+        </UIButton>
     );
 }
 
@@ -56,19 +58,20 @@ export default function OnboardingPage() {
                     {starterTemplates.map((template) => {
                         const active = template.id === scene;
                         return (
-                            <button
+                            <UIButton
+                                variant="ghost"
                                 key={template.id}
                                 type="button"
                                 onClick={() => setScene(template.id)}
                                 aria-pressed={active}
-                                className={cn("rounded-xl border p-4 text-left transition", active ? "border-brand bg-brand/5" : "border-border hover:border-brand/40")}
+                                className={cn("rounded-xl border p-4 text-left transition block h-auto whitespace-normal", active ? "border-brand bg-brand/5" : "border-border hover:border-brand/40")}
                             >
                                 <div className="flex items-center justify-between gap-2">
                                     <span className="text-sm font-medium">{t(template.titleKey)}</span>
                                     {active ? <Check className="size-4 shrink-0 text-brand" aria-hidden /> : null}
                                 </div>
                                 <p className="mt-1.5 text-xs leading-5 text-muted-foreground">{t(template.descKey)}</p>
-                            </button>
+                            </UIButton>
                         );
                     })}
                 </div>
@@ -126,9 +129,9 @@ export default function OnboardingPage() {
                     <span className="size-5 shrink-0 bg-current" style={{ mask: "url(/logo.svg) center / contain no-repeat", WebkitMask: "url(/logo.svg) center / contain no-repeat" }} aria-hidden />
                     {t("meta.title")}
                 </Link>
-                <button type="button" onClick={finish} className="text-sm text-muted-foreground transition hover:text-foreground">
+                <UIButton variant="ghost" type="button" onClick={finish} className="text-sm text-muted-foreground transition hover:text-foreground h-auto p-0">
                     {t("onboarding.skip")}
-                </button>
+                </UIButton>
             </header>
 
             <main className="flex flex-1 items-center justify-center px-6 py-10">
@@ -156,7 +159,8 @@ export default function OnboardingPage() {
                     </section>
 
                     <div className="mt-6 flex items-center justify-between">
-                        <button
+                        <UIButton
+                            variant="ghost"
                             type="button"
                             disabled={step === 0}
                             onClick={() => setStep((current) => Math.max(0, current - 1))}
@@ -164,15 +168,16 @@ export default function OnboardingPage() {
                         >
                             <ArrowLeft className="size-4" aria-hidden />
                             {t("onboarding.page.back")}
-                        </button>
-                        <button
+                        </UIButton>
+                        <UIButton
+                            variant="primary"
                             type="button"
                             onClick={() => (isLastStep ? finish() : setStep((current) => current + 1))}
                             className="inline-flex h-10 items-center gap-2 rounded-lg bg-brand px-4 text-sm font-medium text-white transition hover:bg-brand-hover"
                         >
                             {isLastStep ? t("onboarding.page.finish") : t("onboarding.next")}
                             <ArrowRight className="size-4" aria-hidden />
-                        </button>
+                        </UIButton>
                     </div>
                 </div>
             </main>

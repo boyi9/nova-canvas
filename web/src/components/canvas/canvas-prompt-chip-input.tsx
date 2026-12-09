@@ -4,6 +4,7 @@ import { createPortal } from "react-dom";
 import { Image } from "antd";
 import { FileText, Image as ImageIcon, Music2, Video } from "lucide-react";
 
+import { UIButton } from "@/components/ui";
 import i18n from "@/i18n";
 import { canvasThemes } from "@/lib/canvas-theme";
 import { isImeComposing, isPlainEnterKey } from "@/lib/keyboard-event";
@@ -232,11 +233,12 @@ function MentionMenu({ rect, references, activeIndex, theme, onSelect }: { rect:
             onClick={(event) => event.stopPropagation()}
         >
             {references.map((reference, index) => (
-                <button
+                <UIButton
                     key={reference.id}
                     ref={index === activeIndex ? activeItemRef : undefined}
+                    variant="ghost"
                     type="button"
-                    className="flex w-full min-w-0 items-center gap-2 rounded-lg px-2 py-1.5 text-left text-xs transition"
+                    className="flex w-full min-w-0 items-center gap-2 rounded-lg px-2 py-1.5 text-left text-xs transition h-auto justify-start"
                     style={{ background: index === activeIndex ? theme.toolbar.activeBg : "transparent", color: index === activeIndex ? theme.toolbar.activeText : theme.node.text }}
                     onPointerDown={(event) => {
                         event.preventDefault();
@@ -254,7 +256,7 @@ function MentionMenu({ rect, references, activeIndex, theme, onSelect }: { rect:
                         <span className="block font-medium">{reference.label}</span>
                         <span className="block truncate opacity-65">{reference.text || reference.title}</span>
                     </span>
-                </button>
+                </UIButton>
             ))}
         </div>,
         document.body,

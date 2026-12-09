@@ -286,9 +286,9 @@ export function CanvasNodeMaskEditDialog({ dataUrl, open, onClose, onConfirm }: 
                                 <Tooltip title={t("canvas.editors.zoomOut")}>
                                     <UIButton size="xs" variant="ghost" className="px-1" leadingIcon={<ZoomOut className="size-4" />} disabled={!viewport.canZoomOut} aria-label={t("canvas.editors.zoomOut")} onClick={viewport.zoomOut} />
                                 </Tooltip>
-                                <button type="button" className="min-w-14 text-center text-xs font-semibold tabular-nums opacity-70" onClick={viewport.resetZoom}>
+                                <UIButton variant="ghost" type="button" className="min-w-14 text-center text-xs font-semibold tabular-nums opacity-70 h-auto p-0" onClick={viewport.resetZoom}>
                                     {Math.round(viewport.zoom * 100)}%
-                                </button>
+                                </UIButton>
                                 <Tooltip title={t("canvas.editors.zoomIn")}>
                                     <UIButton size="xs" variant="ghost" className="px-1" leadingIcon={<ZoomIn className="size-4" />} disabled={!viewport.canZoomIn} aria-label={t("canvas.editors.zoomIn")} onClick={viewport.zoomIn} />
                                 </Tooltip>

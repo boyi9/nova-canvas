@@ -1,6 +1,7 @@
 // Nova启画 - 场景选择器组件
 import { ShoppingCart, Video, Clapperboard } from "lucide-react";
-import { Button, Tooltip } from "antd";
+import { Tooltip } from "antd";
+import { UIButton } from "@/components/ui";
 import { NOVA_CONFIG, type SceneId } from "@/config/nova-config";
 
 interface SceneSelectorProps {
@@ -24,18 +25,18 @@ export function SceneSelector({ activeScene, onSceneChange }: SceneSelectorProps
 
         return (
           <Tooltip key={sceneId} title={scene.description}>
-            <Button
-              type={isActive ? "primary" : "text"}
-              icon={<Icon className="size-4" />}
+            <UIButton
+              variant={isActive ? "primary" : "ghost"}
+              leadingIcon={<Icon className="size-4" />}
               onClick={() => onSceneChange(sceneId)}
-              className={`flex items-center gap-2 ${
+              className={`flex items-center gap-2 shadow-none hover:shadow-none ${
                 isActive
-                  ? "!bg-blue-600 !text-white"
-                  : "!text-muted-foreground hover:!text-foreground dark:!text-muted-foreground dark:hover:!text-white"
+                  ? "bg-blue-600 text-white"
+                  : "text-muted-foreground hover:text-foreground dark:text-muted-foreground dark:hover:text-white"
               }`}
             >
               <span className="hidden sm:inline">{scene.name}</span>
-            </Button>
+            </UIButton>
           </Tooltip>
         );
       })}

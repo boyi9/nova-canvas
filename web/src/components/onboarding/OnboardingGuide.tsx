@@ -24,6 +24,8 @@ import {
   CheckCircle
 } from "lucide-react";
 
+import { UIButton } from "@/components/ui";
+
 interface OnboardingStep {
   id: string;
   title: string;
@@ -121,12 +123,9 @@ export function OnboardingGuide() {
       {showOnboarding && (
         <div className="bg-white rounded-2xl w-full max-w-md mx-4 shadow-2xl overflow-hidden animate-fade-in">
           <div className="p-6 border-b">
-            <button
-              onClick={skipOnboarding}
-              className="absolute right-6 text-gray-500 hover:text-red-500 transition-colors"
-            >
+            <UIButton variant="ghost" type="button" onClick={skipOnboarding} className="absolute right-6 text-gray-500 hover:text-red-500 transition-colors h-auto p-0">
               <Info className="size-5" />
-            </button>
+            </UIButton>
             <h2 className="text-xl font-bold">{t(step.title)}</h2>
           </div>
           
@@ -151,28 +150,19 @@ export function OnboardingGuide() {
             
             <div className="flex gap-2">
               {currentStep > 0 && (
-                <button
-                  onClick={() => setCurrentStep(currentStep - 1)}
-                  className="flex-1 py-2 px-4 rounded-md bg-gray-100 text-sm text-gray-700 hover:bg-gray-200 transition-colors"
-                >
+                <UIButton variant="soft" type="button" onClick={() => setCurrentStep(currentStep - 1)} className="flex-1 py-2 px-4 rounded-md bg-gray-100 text-sm text-gray-700 hover:bg-gray-200 transition-colors h-auto whitespace-normal">
                   {t('previous')}
-                </button>
+                </UIButton>
               )}
               {currentStep < OnboardingSteps.length - 1 && (
-                <button
-                  onClick={() => completeStep(step.id)}
-                  className="flex-1 py-2 px-4 rounded-md bg-blue-600 text-white text-sm hover:bg-blue-700 transition-colors"
-                >
+                <UIButton variant="primary" type="button" onClick={() => completeStep(step.id)} className="flex-1 py-2 px-4 rounded-md bg-blue-600 text-white text-sm hover:bg-blue-700 transition-colors h-auto whitespace-normal">
                   {t('next')}
-                </button>
+                </UIButton>
               )}
               {completedSteps.length >= OnboardingSteps.length - 1 && currentStep === OnboardingSteps.length - 1 && (
-                <button
-                  onClick={skipOnboarding}
-                  className="flex-1 py-2 px-4 rounded-md bg-gray-100 text-sm text-gray-700 hover:bg-gray-200 transition-colors"
-                >
+                <UIButton variant="soft" type="button" onClick={skipOnboarding} className="flex-1 py-2 px-4 rounded-md bg-gray-100 text-sm text-gray-700 hover:bg-gray-200 transition-colors h-auto whitespace-normal">
                   {t('skip')}
-                </button>
+                </UIButton>
               )}
             </div>
           </div>
@@ -185,12 +175,9 @@ export function OnboardingGuide() {
             <CheckCircle className="w-16 h-16 mx-auto mb-4 text-green-500" />
             <h2 className="text-2xl font-bold mb-4">{t('onboarding_complete')}</h2>
             <p className="text-gray-600 mb-6">{t('onboarding_thank_you')}</p>
-            <button
-              onClick={() => window.location.reload()}
-              className="mt-4 py-2 px-6 rounded-md bg-blue-600 text-white hover:bg-blue-700 transition-colors"
-            >
+            <UIButton variant="primary" type="button" onClick={() => window.location.reload()} className="mt-4 py-2 px-6 rounded-md bg-blue-600 text-white hover:bg-blue-700 transition-colors h-auto whitespace-normal">
               {t('start_using')}
-            </button>
+            </UIButton>
           </div>
         </div>
       )}

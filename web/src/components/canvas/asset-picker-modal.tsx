@@ -3,7 +3,7 @@ import { Empty, Pagination, Tag } from "antd";
 import { Search } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
-import { Dialog, DialogContent, DialogHeader, DialogTitle, UIInput } from "@/components/ui";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, UIButton, UIInput } from "@/components/ui";
 import { cn } from "@/lib/utils";
 import { useAssetStore, type Asset } from "@/stores/use-asset-store";
 
@@ -40,9 +40,10 @@ const kindOptions = ["all", "text", "image", "video"];
 function PickerCard({ title, kind, cover, onClick }: { title: string; kind: string; cover: string; onClick: () => void }) {
     const { t } = useTranslation();
     return (
-        <button
+        <UIButton
+            variant="ghost"
             type="button"
-            className="group relative cursor-pointer overflow-hidden rounded-lg border border-border bg-white text-left transition hover:border-muted-foreground hover:shadow-md dark:border-border dark:bg-card dark:hover:border-muted-foreground"
+            className="group relative cursor-pointer overflow-hidden rounded-lg border border-border bg-white text-left transition hover:border-muted-foreground hover:shadow-md dark:border-border dark:bg-card dark:hover:border-muted-foreground block h-auto whitespace-normal"
             onClick={onClick}
         >
             {cover ? (
@@ -59,7 +60,7 @@ function PickerCard({ title, kind, cover, onClick }: { title: string; kind: stri
             <div className="pointer-events-none absolute inset-0 flex items-center justify-center bg-background/0 text-sm font-medium text-white opacity-0 transition group-hover:bg-background/55 group-hover:opacity-100">
                 {t("canvas.assetPicker.insert")}
             </div>
-        </button>
+        </UIButton>
     );
 }
 

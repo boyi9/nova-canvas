@@ -2,8 +2,9 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { Button, Card, message } from "antd";
+import { Card, message } from "antd";
 import { Plus, Sparkles, ClipboardList, CheckCircle } from "lucide-react";
+import { UIButton } from "@/components/ui";
 import { NOVA_CONFIG, type SceneId } from "@/config/nova-config";
 import { SceneSelector } from "@/components/nova/scene-selector";
 import { SceneWorkbench, type GenResult } from "@/components/nova/scene-workbench";
@@ -86,14 +87,9 @@ export function NovaHomePage() {
                 {NOVA_CONFIG.scenes[activeScene].description}
               </p>
             </div>
-            <Button
-              type="primary"
-              size="large"
-              icon={<Plus />}
-              onClick={() => handleCreateProject(activeScene)}
-            >
+            <UIButton size="lg" leadingIcon={<Plus />} onClick={() => handleCreateProject(activeScene)}>
               {t("novaHome.createProject")}
-            </Button>
+            </UIButton>
           </div>
         </Card>
 

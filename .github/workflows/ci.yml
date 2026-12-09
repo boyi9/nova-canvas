@@ -140,7 +140,7 @@ jobs:
           if-no-files-found: ignore
 
   # 通用组件库复用率：可复现度量 + ratchet 门禁。
-  # --min 是当前“地板”，迁移推进后逐步上调直至 80；任何时候不得低于地板。
+  # --min 是当前“地板”，只增不减；批次 12c 已把整体推过 80%（实测 80.6%），地板设为 80 作为硬门禁。
   ui-reuse:
     name: UI Reuse Report
     runs-on: ubuntu-latest
@@ -153,7 +153,7 @@ jobs:
           pnpm-version: ${{ env.PNPM_VERSION }}
       - name: Measure & enforce reuse floor
         working-directory: web
-        run: node scripts/measure-ui-reuse.mjs --min=48 --json=ui-reuse-report.json
+        run: node scripts/measure-ui-reuse.mjs --min=80 --json=ui-reuse-report.json
       - name: Upload reuse report
         if: always()
         uses: actions/upload-artifact@v4

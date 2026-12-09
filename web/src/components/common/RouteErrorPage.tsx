@@ -1,7 +1,8 @@
-import { Button, Result } from "antd";
+import { Result } from "antd";
 import { isRouteErrorResponse, useNavigate, useRouteError } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 
+import { UIButton } from "@/components/ui";
 import { ROUTES } from "@/router/routes";
 
 /**
@@ -26,12 +27,12 @@ export function RouteErrorPage() {
                 title={status === 404 ? t("routeError.notFound", "页面不存在") : t("routeError.title", "页面加载失败")}
                 subTitle={subTitle || t("routeError.subtitle", "请重试，或返回首页继续操作。")}
                 extra={[
-                    <Button key="home" type="primary" onClick={() => navigate(ROUTES.nova)}>
+                    <UIButton key="home" onClick={() => navigate(ROUTES.nova)}>
                         {t("routeError.goHome", "返回首页")}
-                    </Button>,
-                    <Button key="reload" onClick={() => window.location.reload()}>
+                    </UIButton>,
+                    <UIButton key="reload" variant="soft" onClick={() => window.location.reload()}>
                         {t("routeError.reload", "重新加载")}
-                    </Button>,
+                    </UIButton>,
                 ]}
             />
         </div>

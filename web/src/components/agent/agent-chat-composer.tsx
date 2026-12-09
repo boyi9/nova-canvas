@@ -68,15 +68,16 @@ export function AgentChatComposer({
                             <div key={item.id} className="group relative size-14 shrink-0 overflow-hidden rounded-xl border" style={{ borderColor: theme.node.stroke }} title={item.name}>
                                 <img src={item.url} alt={item.name} className="size-full object-cover" />
                                 {onRemoveAttachment ? (
-                                    <button
+                                    <UIButton
+                                        variant="ghost"
                                         type="button"
-                                        className="absolute right-1 top-1 grid size-5 place-items-center rounded-full border opacity-0 shadow-sm transition group-hover:opacity-100"
+                                        className="absolute right-1 top-1 grid size-5 place-items-center rounded-full border opacity-0 shadow-sm transition group-hover:opacity-100 p-0"
                                         style={{ background: theme.toolbar.panel, borderColor: theme.node.stroke, color: theme.node.text }}
                                         onClick={() => onRemoveAttachment(item.id)}
                                         aria-label={t("agent.composer.removeImage")}
                                     >
                                         <X className="size-3" />
-                                    </button>
+                                    </UIButton>
                                 ) : null}
                             </div>
                         ))}
@@ -235,7 +236,8 @@ function PermissionModeMenu({ permissionMode, theme, onChange }: { permissionMod
             <span className="inline-flex shrink-0">
                 <DropdownMenu open={open} onOpenChange={setOpen}>
                     <DropdownMenuTrigger asChild>
-                        <button
+                        <UIButton
+                            variant="ghost"
                             type="button"
                             className="flex h-9 w-9 min-w-9 shrink-0 items-center justify-center gap-0 rounded-full px-0 text-xs font-medium transition hover:bg-black/5 @min-[660px]:h-9 @min-[660px]:w-auto @min-[660px]:min-w-0 @min-[660px]:justify-start @min-[660px]:gap-1.5 @min-[660px]:px-2.5 dark:hover:bg-white/10"
                             style={{ color: permissionMode === "full" ? "#ea580c" : theme.node.text }}
@@ -244,7 +246,7 @@ function PermissionModeMenu({ permissionMode, theme, onChange }: { permissionMod
                             {current.icon}
                             <span className="hidden @min-[660px]:inline">{current.shortTitle}</span>
                             <ChevronUp className="hidden size-3 opacity-50 @min-[660px]:block" />
-                        </button>
+                        </UIButton>
                     </DropdownMenuTrigger>
                     <DropdownMenuContent align="start" side="top" className="min-w-64">
                         {permissionOptions.map((item) => (
@@ -268,7 +270,8 @@ function ToolConfirmationMenu({ confirmTools, theme, onChange }: { confirmTools:
             <span className="inline-flex shrink-0">
                 <DropdownMenu open={open} onOpenChange={setOpen}>
                     <DropdownMenuTrigger asChild>
-                        <button
+                        <UIButton
+                            variant="ghost"
                             type="button"
                             className="flex h-9 w-9 min-w-9 shrink-0 items-center justify-center gap-0 rounded-full px-0 text-xs font-medium transition hover:bg-black/5 @min-[660px]:w-auto @min-[660px]:min-w-0 @min-[660px]:justify-start @min-[660px]:gap-1.5 @min-[660px]:px-2.5 dark:hover:bg-white/10"
                             style={{ color: theme.node.text }}
@@ -277,7 +280,7 @@ function ToolConfirmationMenu({ confirmTools, theme, onChange }: { confirmTools:
                             {confirmTools ? <Hand className="size-3.5" /> : <RefreshCw className="size-3.5" />}
                             <span className="hidden @min-[660px]:inline">{mode}</span>
                             <ChevronUp className="hidden size-3 opacity-50 @min-[660px]:block" />
-                        </button>
+                        </UIButton>
                     </DropdownMenuTrigger>
                     <DropdownMenuContent align="start" side="top" className="min-w-64">
                         <DropdownMenuItem onSelect={() => onChange(true)}>

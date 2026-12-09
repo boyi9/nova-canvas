@@ -2,7 +2,7 @@ import { X } from "lucide-react";
 import { Slider } from "antd";
 import { useTranslation } from "react-i18next";
 
-import { UIColorPicker } from "@/components/ui";
+import { UIButton, UIColorPicker } from "@/components/ui";
 import { canvasThemes } from "@/lib/canvas-theme";
 import { useThemeStore } from "@/stores/use-theme-store";
 import { CanvasNodeType, type CanvasNodeData, type CanvasNodeMetadata } from "@/types/canvas";
@@ -50,9 +50,9 @@ export function ShapeStylePanel({ node, onMetadataChange, onClose }: ShapeStyleP
         >
             <div className="mb-2 flex items-center justify-between gap-2">
                 <span className="text-sm font-semibold">{t("canvas.shape.title")}</span>
-                <button type="button" className="grid size-7 place-items-center rounded-lg opacity-60 transition hover:bg-white/10 hover:opacity-100" onClick={onClose} aria-label={t("common.close")}>
+                <UIButton variant="ghost" type="button" className="grid size-7 place-items-center rounded-lg opacity-60 transition hover:bg-white/10 hover:opacity-100 p-0" onClick={onClose} aria-label={t("common.close")}>
                     <X className="size-4" />
-                </button>
+                </UIButton>
             </div>
 
             <div className="flex flex-col gap-3">

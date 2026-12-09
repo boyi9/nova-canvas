@@ -3,6 +3,7 @@ import type { CSSProperties, MouseEvent, PointerEvent, TextareaHTMLAttributes } 
 import { createPortal } from "react-dom";
 import { FileText, Image as ImageIcon, Music2, Video } from "lucide-react";
 
+import { UIButton } from "@/components/ui";
 import { canvasThemes } from "@/lib/canvas-theme";
 import { isImeComposing, isPlainEnterKey } from "@/lib/keyboard-event";
 import { useThemeStore } from "@/stores/use-theme-store";
@@ -251,10 +252,11 @@ function MentionMenu({ textarea, caretIndex, references, activeIndex, theme, onS
             onClick={(event) => event.stopPropagation()}
         >
             {references.map((reference, index) => (
-                <button
+                <UIButton
                     key={reference.id}
+                    variant="ghost"
                     type="button"
-                    className="flex w-full min-w-0 items-center gap-2 rounded-lg px-2 py-1.5 text-left text-xs transition"
+                    className="flex w-full min-w-0 items-center gap-2 rounded-lg px-2 py-1.5 text-left text-xs transition h-auto justify-start"
                     style={{ background: index === activeIndex ? theme.toolbar.activeBg : "transparent", color: index === activeIndex ? theme.toolbar.activeText : theme.node.text }}
                     onPointerDown={(event) => {
                         event.preventDefault();
@@ -272,7 +274,7 @@ function MentionMenu({ textarea, caretIndex, references, activeIndex, theme, onS
                         <span className="block font-medium">{reference.label}</span>
                         <span className="block truncate opacity-65">{reference.text || reference.title}</span>
                     </span>
-                </button>
+                </UIButton>
             ))}
         </div>,
         document.body,

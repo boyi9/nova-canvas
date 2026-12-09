@@ -47,18 +47,19 @@ export function ModelScriptEditor({ open, capability, modelName, value, onSave, 
                                 </div>
                                 <div className="space-y-1.5">
                                     {variables.map((variable) => (
-                                        <button
+                                        <UIButton
                                             key={variable.name}
                                             type="button"
+                                            variant="ghost"
                                             onClick={() => setDraft((current) => (current ? `${current}\n${variable.name}` : variable.name))}
-                                            className="group block w-full rounded-lg border border-transparent px-2.5 py-2 text-left transition-colors hover:border-border hover:bg-accent"
+                                            className="group block w-full rounded-lg border border-transparent px-2.5 py-2 text-left transition-colors hover:border-border hover:bg-accent h-auto"
                                         >
                                             <div className="flex flex-wrap items-baseline gap-1.5">
                                                 <code className="rounded bg-muted px-1.5 py-0.5 font-mono text-[11px] font-semibold text-foreground group-hover:bg-[var(--nova-accent-dim)] group-hover:text-[var(--nova-accent)]">{variable.name}</code>
                                                 <span className="font-mono text-[10px] text-muted-foreground">{variable.type}</span>
                                             </div>
                                             <div className="mt-1 text-xs leading-5 text-muted-foreground">{variable.desc}</div>
-                                        </button>
+                                        </UIButton>
                                     ))}
                                 </div>
                             </div>

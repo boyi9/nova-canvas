@@ -43,9 +43,10 @@ export function CanvasProjectCard({ project }: { project: CanvasProject }) {
                 {editing ? (
                     <Input className="min-w-0" value={editingTitle} onClick={(event) => event.stopPropagation()} onChange={(event) => setEditingTitle(event.target.value)} onKeyDown={(event) => event.key === "Enter" && saveTitle()} autoFocus />
                 ) : (
-                    <button
+                    <UIButton
+                        variant="ghost"
                         type="button"
-                        className="min-w-0 cursor-pointer text-left"
+                        className="min-w-0 cursor-pointer text-left block h-auto whitespace-normal justify-start"
                         onClick={(event) => {
                             event.stopPropagation();
                             open();
@@ -53,7 +54,7 @@ export function CanvasProjectCard({ project }: { project: CanvasProject }) {
                     >
                         <h2 className="truncate text-xl font-semibold">{project.title}</h2>
                         <p className="mt-3 text-sm leading-6 text-muted-foreground dark:text-muted-foreground">{t("canvas.project.stats", { nodes: project.nodes.length, connections: project.connections.length })}</p>
-                    </button>
+                    </UIButton>
                 )}
             </div>
             <div className="mt-8 flex items-end justify-between gap-3">

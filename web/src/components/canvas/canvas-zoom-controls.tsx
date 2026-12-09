@@ -1,10 +1,10 @@
 import type { ReactNode } from "react";
 import { Compass, Focus, HelpCircle } from "lucide-react";
 import { useState } from "react";
-import { Button, Tooltip } from "antd";
+import { Tooltip } from "antd";
 import { useTranslation } from "react-i18next";
 
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, UIButton } from "@/components/ui";
 import { canvasThemes } from "@/lib/canvas-theme";
 import { useThemeStore } from "@/stores/use-theme-store";
 
@@ -28,18 +28,19 @@ export function CanvasZoomControls({ scale, onScaleChange, onReset, isMiniMapOpe
         <div className="absolute bottom-5 left-5 z-50" onMouseDown={(event) => event.stopPropagation()} onPointerDown={(event) => event.stopPropagation()}>
             <div className="flex h-14 items-center gap-1 rounded-xl border px-2 shadow-lg backdrop-blur" style={dockStyle}>
                 <Tooltip title={isMiniMapOpen ? t("canvas.miniMapClose") : t("canvas.miniMapOpen")}>
-                    <Button
-                        type="text"
-                        className="!h-8 !w-8 !min-w-8 !p-0"
+                    <UIButton
+                        size="icon"
+                        variant="ghost"
+                        className="min-w-8"
                         style={isMiniMapOpen ? activeStyle : { color: theme.toolbar.item }}
-                        icon={<Compass className="size-4" />}
+                        leadingIcon={<Compass className="size-4" />}
                         onClick={onToggleMiniMap}
                         aria-label={isMiniMapOpen ? t("canvas.miniMapClose") : t("canvas.miniMapOpen")}
                         data-testid="canvas-toggle-minimap"
                     />
                 </Tooltip>
                 <Tooltip title={t("canvas.resetView")}>
-                    <Button type="text" className="!h-8 !w-8 !min-w-8 !p-0" style={{ color: theme.toolbar.item }} icon={<Focus className="size-4" />} onClick={onReset} aria-label={t("canvas.resetView")} data-testid="canvas-reset-view" />
+                    <UIButton size="icon" variant="ghost" className="min-w-8" style={{ color: theme.toolbar.item }} leadingIcon={<Focus className="size-4" />} onClick={onReset} aria-label={t("canvas.resetView")} data-testid="canvas-reset-view" />
                 </Tooltip>
                 <Tooltip title={t("canvas.zoom")}>
                     <input
@@ -58,11 +59,12 @@ export function CanvasZoomControls({ scale, onScaleChange, onReset, isMiniMapOpe
                     {Math.round(scale * 100)}%
                 </span>
                 <Tooltip title={t("canvas.shortcuts")}>
-                    <Button
-                        type="text"
-                        className="!h-8 !w-8 !min-w-8 !p-0"
+                    <UIButton
+                        size="icon"
+                        variant="ghost"
+                        className="min-w-8"
                         style={shortcutsOpen ? activeStyle : { color: theme.toolbar.item }}
-                        icon={<HelpCircle className="size-4" />}
+                        leadingIcon={<HelpCircle className="size-4" />}
                         onClick={() => setShortcutsOpen(true)}
                         aria-label={t("canvas.shortcuts")}
                         data-testid="canvas-shortcuts-open"

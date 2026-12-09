@@ -2,6 +2,7 @@ import { useEffect, useRef } from "react";
 import { ImageIcon, List, Music2, Settings2, Type, Video, X, Package, Clapperboard, Film, Bookmark, Layers } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
+import { UIButton } from "@/components/ui";
 import { canvasThemes } from "@/lib/canvas-theme";
 import { useThemeStore } from "@/stores/use-theme-store";
 import { listNodeDefinitions, useNodeRegistryVersion } from "@/lib/canvas/node-registry";
@@ -48,9 +49,9 @@ export function ConnectionCreateMenu({
                 <span className="text-sm font-medium" style={{ color: theme.node.muted }}>
                     {t("canvas.createMenu.fromNode")}
                 </span>
-                <button type="button" className="grid size-7 place-items-center rounded-lg text-base opacity-55 transition hover:bg-white/10 hover:opacity-100" onClick={onClose} aria-label={t("canvas.createMenu.close")}>
+                <UIButton variant="ghost" type="button" className="grid size-7 place-items-center rounded-lg text-base opacity-55 transition hover:bg-white/10 hover:opacity-100 p-0" onClick={onClose} aria-label={t("canvas.createMenu.close")}>
                     ×
-                </button>
+                </UIButton>
             </div>
             <div className="grid gap-1">
                 <ConnectionCreateOption theme={theme} icon={<List className="size-5" />} title={t("canvas.createMenu.text")} description={t("canvas.createMenu.textDescription")} onClick={() => onCreate(CanvasNodeType.Text)} />
@@ -85,7 +86,8 @@ export function ConnectionCreateOption({
     onClick?: () => void;
 }) {
     return (
-        <button
+        <UIButton
+            variant="ghost"
             type="button"
             data-node-type={nodeType}
             className="flex h-16 w-full cursor-pointer items-center gap-3 rounded-2xl px-3 text-left transition"
@@ -105,7 +107,7 @@ export function ConnectionCreateOption({
                     </span>
                 ) : null}
             </span>
-        </button>
+        </UIButton>
     );
 }
 
@@ -136,9 +138,9 @@ export function NodeCreateMenu({ position, onCreate, onClose }: { position: Posi
                 <span className="text-sm font-medium" style={{ color: theme.node.muted }}>
                     {t("canvas.createMenu.select")}
                 </span>
-                <button type="button" className="grid size-7 place-items-center rounded-lg opacity-55 transition hover:opacity-100" onClick={onClose} aria-label={t("canvas.createMenu.close")}>
+                <UIButton variant="ghost" type="button" className="grid size-7 place-items-center rounded-lg opacity-55 transition hover:opacity-100 p-0" onClick={onClose} aria-label={t("canvas.createMenu.close")}>
                     <X className="size-4" />
-                </button>
+                </UIButton>
             </div>
             <div className="grid gap-1">
                 {definitions.map((def) => (

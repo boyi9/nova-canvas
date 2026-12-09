@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
 import { ClipboardList, Sparkles, Timer, Trash2, Volume2 } from "lucide-react";
+import { UIButton } from "@/components/ui";
 import { cn } from "@/lib/utils";
 import { TimelineClip, formatTime, CLIP_TYPES, CLIP_TYPE_COLORS, type Keyframe } from "./timelineTypes";
 import { addKeyframe, removeKeyframe, updateKeyframe } from "./timeline-animation";
@@ -100,11 +101,11 @@ function ClipPropertiesPanelBody({
             <p className="text-xs text-muted-foreground">{clip.type} · {formatTime(clip.endTime - clip.startTime)}</p>
           </div>
         </div>
-        <button onClick={onClose} className="p-1 rounded hover:bg-muted text-muted-foreground hover:text-foreground">
+        <UIButton variant="ghost" type="button" onClick={onClose} className="p-1 rounded hover:bg-muted text-muted-foreground hover:text-foreground size-7 p-0">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
             <path d="M18 6L6 18M6 6l12 12" />
           </svg>
-        </button>
+        </UIButton>
       </div>
 
       {/* 标签页 */}
@@ -117,19 +118,22 @@ function ClipPropertiesPanelBody({
         ] as const).map((tab) => {
           const TabIcon = tab.icon;
           return (
-            <button
+            <UIButton
               key={tab.id}
+              variant="ghost"
+              type="button"
               onClick={() => setActiveTab(tab.id as any)}
               className={cn(
                 "flex items-center gap-1 px-3 py-2 text-sm font-medium border-b-2 transition-colors",
                 activeTab === tab.id
                   ? "border-primary text-primary"
-                  : "border-transparent text-muted-foreground hover:text-foreground"
+                  : "border-transparent text-muted-foreground hover:text-foreground",
+                "h-auto rounded-none whitespace-normal"
               )}
             >
               <TabIcon className="size-3.5" />
               <span className="ml-1">{tab.label}</span>
-            </button>
+            </UIButton>
           );
         })}
       </div>
@@ -201,15 +205,9 @@ function ClipPropertiesPanelBody({
                     <option value="ease-out">Ease Out</option>
                     <option value="ease-in-out">Ease In-Out</option>
                   </select>
-                  <button
-                    type="button"
-                    onClick={() => handleRemoveKeyframe(i)}
-                    className="p-1 text-destructive hover:text-destructive/80"
-                    title="删除关键帧"
-                    aria-label="删除关键帧"
-                  >
+                  <UIButton variant="ghost" type="button" onClick={() => handleRemoveKeyframe(i)} className="p-1 text-destructive hover:text-destructive/80 size-7 p-0" title="删除关键帧" aria-label="删除关键帧">
                     <Trash2 className="size-3.5" />
-                  </button>
+                  </UIButton>
                 </div>
               ))}
             </div>
@@ -229,13 +227,9 @@ function ClipPropertiesPanelBody({
                   </option>
                 ))}
               </select>
-              <button
-                type="button"
-                onClick={handleAddKeyframe}
-                className="rounded-md border border-primary/50 bg-primary/15 px-3 py-2 text-sm text-primary hover:bg-primary/30"
-              >
+              <UIButton variant="ghost" type="button" onClick={handleAddKeyframe} className="rounded-md border border-primary/50 bg-primary/15 px-3 py-2 text-sm text-primary hover:bg-primary/30 h-auto">
                 + 添加关键帧
-              </button>
+              </UIButton>
             </div>
           </div>
         )}
@@ -263,9 +257,9 @@ function ClipPropertiesPanelBody({
                 ))}
               </div>
             )}
-            <button className="w-full px-3 py-2 bg-purple-500/20 border border-purple-500/50 text-purple-400 rounded hover:bg-purple-500/30 text-sm">
+            <UIButton variant="ghost" type="button" className="w-full px-3 py-2 bg-purple-500/20 border border-purple-500/50 text-purple-400 rounded hover:bg-purple-500/30 text-sm h-auto whitespace-normal">
               + 添加特效
-            </button>
+            </UIButton>
           </div>
         )}
 
@@ -315,9 +309,9 @@ function ClipPropertiesPanelBody({
 
       {/* 底部操作 */}
       <div className="p-3 border-t border-border flex gap-2">
-        <button onClick={() => { /* 复制属性 */ }} className="flex-1 px-3 py-2 text-sm border border-border rounded hover:bg-muted">复制属性</button>
-        <button onClick={() => { /* 粘贴属性 */ }} className="flex-1 px-3 py-2 text-sm border border-border rounded hover:bg-muted">粘贴属性</button>
-        <button onClick={() => { /* 重置 */ }} className="flex-1 px-3 py-2 text-sm border border-red-600 text-red-400 rounded hover:bg-red-500/10">重置</button>
+        <UIButton variant="ghost" type="button" onClick={() => { /* 复制属性 */ }} className="flex-1 px-3 py-2 text-sm border border-border rounded hover:bg-muted h-auto whitespace-normal">复制属性</UIButton>
+        <UIButton variant="ghost" type="button" onClick={() => { /* 粘贴属性 */ }} className="flex-1 px-3 py-2 text-sm border border-border rounded hover:bg-muted h-auto whitespace-normal">粘贴属性</UIButton>
+        <UIButton variant="ghost" type="button" onClick={() => { /* 重置 */ }} className="flex-1 px-3 py-2 text-sm border border-red-600 text-red-400 rounded hover:bg-red-500/10 h-auto whitespace-normal">重置</UIButton>
       </div>
     </div>
   );

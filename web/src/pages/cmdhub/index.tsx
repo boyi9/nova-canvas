@@ -6,6 +6,7 @@ import { MaterialDropZone, type MaterialItem } from "@/cmdhub/components/Materia
 import { RoleModeSelector } from "@/cmdhub/components/RoleModeSelector";
 import { ProgressTracker } from "@/cmdhub/components/ProgressTracker";
 import { TaskPreview } from "@/cmdhub/components/TaskPreview";
+import { UIButton } from "@/components/ui";
 import { cn } from "@/lib/utils";
 import { FolderOpen, Send, Sparkles, Trash2, RotateCcw, Zap } from "lucide-react";
 import { generateImage, generateVideo, getGenerationStatus, parseRetouchIntent, retouchGate } from "@/services/nova/api";
@@ -391,13 +392,9 @@ export default function CmdHubPage() {
         </div>
         <div className="flex items-center gap-2">
           <RoleModeSelector value={role} onChange={setRole} variant="compact" disabled={!!currentTask} />
-          <button
-            onClick={() => { setMaterials([]); setInput(""); }}
-            disabled={!!currentTask}
-            className="px-3 py-1.5 text-sm border border-border rounded-lg hover:bg-muted disabled:opacity-50"
-          >
+          <UIButton variant="soft" onClick={() => { setMaterials([]); setInput(""); }} disabled={!!currentTask} className="px-3 py-1.5 text-sm border border-border rounded-lg hover:bg-muted disabled:opacity-50 h-auto">
             <RotateCcw className="w-4 h-4 mr-1" /> {t("cmdHub.reset")}
-          </button>
+          </UIButton>
         </div>
       </header>
 
@@ -427,13 +424,9 @@ export default function CmdHubPage() {
                   words: input.split(/\s+/).filter(Boolean).length,
                 })}
               </span>
-              <button
-                onClick={handleSubmit}
-                disabled={!input.trim() || !!currentTask}
-                className="px-4 py-2 bg-primary text-primary-foreground rounded-lg hover:bg-primary/90 font-medium disabled:opacity-50 flex items-center gap-1"
-              >
+              <UIButton variant="primary" onClick={handleSubmit} disabled={!input.trim() || !!currentTask} className="px-4 py-2 bg-primary text-primary-foreground rounded-lg hover:bg-primary/90 font-medium disabled:opacity-50 flex items-center gap-1 h-auto">
                 <Send className="w-4 h-4" /> {t("cmdHub.send")}
-              </button>
+              </UIButton>
             </div>
           </div>
 
@@ -451,12 +444,9 @@ export default function CmdHubPage() {
             {materials.length > 0 && (
               <div className="mt-3 flex items-center justify-between">
                 <span className="text-xs text-muted-foreground">{t("cmdHub.fileCount", { count: materials.length })}</span>
-                <button
-                  onClick={() => setMaterials([])}
-                  className="text-xs text-destructive hover:text-destructive/80"
-                >
+                <UIButton variant="ghost" onClick={() => setMaterials([])} className="text-xs text-destructive hover:text-destructive/80 h-auto p-0">
                   <Trash2 className="w-3 h-3 mr-1 inline" /> {t("cmdHub.clearAll")}
-                </button>
+                </UIButton>
               </div>
             )}
           </div>
@@ -468,15 +458,16 @@ export default function CmdHubPage() {
               {(["mainImage", "shortVideo", "analytics", "edit"] as const).map((key) => {
                 const tmpl = t(`cmdHub.templates.${key}`);
                 return (
-                  <button
+                  <UIButton
                     key={key}
+                    variant="soft"
                     onClick={() => setInput(tmpl)}
                     disabled={!!currentTask}
-                    className="p-2 text-xs text-left border rounded-lg hover:bg-muted text-muted-foreground disabled:opacity-50"
+                    className="p-2 text-xs text-left border rounded-lg hover:bg-muted text-muted-foreground disabled:opacity-50 h-auto justify-start whitespace-normal"
                     title={t("cmdHub.fillHint")}
                   >
                     {tmpl.slice(0, 30)}...
-                  </button>
+                  </UIButton>
                 );
               })}
             </div>
@@ -587,8 +578,8 @@ export default function CmdHubPage() {
                       <p className="text-sm text-purple-400">{t("cmdHub.doneConfirmHint")}</p>
                     </div>
                     <div className="flex gap-2">
-                      <button onClick={handleRequestChange} className="px-4 py-2 border border-purple-500/40 text-purple-400 rounded-lg hover:bg-purple-500/10 font-medium">{t("cmdHub.requestChange")}</button>
-                      <button onClick={handleContinue} className="px-6 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 font-medium">{t("cmdHub.confirmDeliver")}</button>
+                      <UIButton variant="soft" onClick={handleRequestChange} className="px-4 py-2 border border-purple-500/40 text-purple-400 rounded-lg hover:bg-purple-500/10 font-medium h-auto">{t("cmdHub.requestChange")}</UIButton>
+                      <UIButton variant="primary" onClick={handleContinue} className="px-6 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 font-medium h-auto">{t("cmdHub.confirmDeliver")}</UIButton>
                     </div>
                   </div>
                 </div>

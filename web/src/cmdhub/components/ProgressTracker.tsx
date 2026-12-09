@@ -1,4 +1,6 @@
 import { Check, CheckCircle2, ClipboardList, Eye, Loader2, Settings, X, type LucideIcon } from "lucide-react";
+
+import { UIButton } from "@/components/ui";
 import { cn } from "@/lib/utils";
 
 type Stage = "planning" | "executing" | "awaiting_confirmation" | "delivered";
@@ -77,8 +79,9 @@ export function ProgressTracker({
           const StageIcon = stage.icon;
           return (
             <div key={stage.id} className="flex items-center gap-1.5">
-              <button
+              <UIButton
                 type="button"
+                variant="ghost"
                 onClick={() => onStageClick?.(stage.id)}
                 className={cn(
                   "flex items-center gap-1 px-2 py-1 rounded-lg text-sm font-medium transition-colors",
@@ -86,12 +89,13 @@ export function ProgressTracker({
                     ? "text-success bg-success/10"
                     : isActive
                     ? "text-primary bg-primary/10"
-                    : "text-muted-foreground hover:text-foreground"
+                    : "text-muted-foreground hover:text-foreground",
+                  "h-auto whitespace-normal"
                 )}
               >
                 <StageIcon className="size-4" />
                 <span className="hidden sm:inline">{stage.label}</span>
-              </button>
+              </UIButton>
               {i < STAGES.length - 1 && (
                 <div className={cn("w-8 h-0.5 rounded mx-1", isCompleted ? "bg-success" : "bg-muted")} />
               )}
@@ -118,12 +122,13 @@ export function ProgressTracker({
           const StageIcon = stage.icon;
           return (
             <div key={stage.id} className="flex-1 flex flex-col items-center">
-              <button
+              <UIButton
                 type="button"
+                variant="ghost"
                 onClick={() => onStageClick?.(stage.id)}
                 disabled={!isCompleted && !isActive}
                 className={cn(
-                  "relative w-12 h-12 rounded-xl flex flex-col items-center justify-center transition-all",
+                  "relative w-12 h-12 rounded-xl flex flex-col items-center justify-center transition-all p-0",
                   isCompleted
                     ? "bg-success text-white shadow-lg"
                     : isActive
@@ -133,7 +138,7 @@ export function ProgressTracker({
               >
                 <StageIcon className="size-5" />
                 <span className="text-[10px] font-medium mt-1">{stage.label}</span>
-              </button>
+              </UIButton>
               {i < STAGES.length - 1 && (
                 <div
                   className={cn(
@@ -236,8 +241,8 @@ export function ProgressTracker({
           </div>
           <p className="text-sm text-muted-foreground mb-3">请预览中间产出，确认无误后点击「继续执行」或「请求修改」</p>
           <div className="flex gap-2">
-            <button className="flex-1 px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 font-medium">继续执行</button>
-            <button className="flex-1 px-4 py-2 border border-purple-500/40 text-foreground rounded-lg hover:bg-purple-500/10 font-medium">请求修改</button>
+            <UIButton variant="primary" className="flex-1 px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 font-medium h-auto">继续执行</UIButton>
+            <UIButton variant="soft" className="flex-1 px-4 py-2 border border-purple-500/40 text-foreground rounded-lg hover:bg-purple-500/10 font-medium h-auto">请求修改</UIButton>
           </div>
         </div>
       )}

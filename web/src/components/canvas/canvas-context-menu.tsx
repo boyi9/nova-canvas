@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import { ArrowDownToLine, ArrowUpToLine, ChevronDown, ChevronUp, Film, Plus, Trash2, Wand2 } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
+import { UIButton } from "@/components/ui";
 import { canvasThemes } from "@/lib/canvas-theme";
 import { useThemeStore } from "@/stores/use-theme-store";
 import type { ContextMenuState } from "@/types/canvas";
@@ -78,9 +79,9 @@ function MenuButton({ icon, label, onClick, danger = false }: { icon: ReactNode;
     const theme = canvasThemes[useThemeStore((state) => state.theme)];
 
     return (
-        <button type="button" className="flex w-full items-center gap-2 px-3 py-2 text-left text-xs transition-colors hover:opacity-80" style={{ color: danger ? "#f87171" : theme.node.text }} onClick={onClick}>
+        <UIButton variant="ghost" type="button" className="flex w-full items-center gap-2 px-3 py-2 text-left text-xs transition-colors hover:opacity-80 h-auto justify-start" style={{ color: danger ? "#f87171" : theme.node.text }} onClick={onClick}>
             {icon}
             <span>{label}</span>
-        </button>
+        </UIButton>
     );
 }

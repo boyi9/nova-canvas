@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { CornerDownLeft, Search } from "lucide-react";
 
+import { UIButton } from "@/components/ui";
 import { navigationGroupOrder, navigationTools } from "@/constant/navigation-tools";
 import { cn } from "@/lib/utils";
 
@@ -71,7 +72,7 @@ export function CommandPalette({ open, onClose }: CommandPaletteProps) {
 
     return (
         <div className="fixed inset-0 z-50 flex items-start justify-center pt-[15vh]" role="dialog" aria-modal="true" aria-label={t("commandPalette.title")}>
-            <button type="button" className="absolute inset-0 bg-background/60 backdrop-blur-sm" aria-hidden onClick={onClose} />
+            <UIButton type="button" variant="ghost" className="absolute inset-0 bg-background/60 backdrop-blur-sm h-full w-full p-0 rounded-none hover:bg-transparent" aria-hidden onClick={onClose} />
             <div className="relative w-full max-w-lg overflow-hidden rounded-xl border border-border bg-card shadow-2xl">
                 <div className="flex items-center gap-2 border-b border-border px-4">
                     <Search className="size-4 shrink-0 text-muted-foreground" />
@@ -100,10 +101,11 @@ export function CommandPalette({ open, onClose }: CommandPaletteProps) {
                                     const index = flat.indexOf(tool);
                                     const active = index === activeIndex;
                                     return (
-                                        <button
+                                        <UIButton
                                             key={tool.slug}
                                             type="button"
-                                            className={cn("flex w-full items-center gap-3 px-4 py-2 text-left text-sm", active ? "bg-primary/10 text-primary" : "text-foreground hover:bg-muted")}
+                                            variant="ghost"
+                                            className={cn("flex w-full items-center gap-3 px-4 py-2 text-left text-sm", active ? "bg-primary/10 text-primary" : "text-foreground hover:bg-muted", "h-auto justify-start rounded-none")}
                                             onMouseEnter={() => setActiveIndex(index)}
                                             onClick={() => {
                                                 navigate(tool.path);
@@ -114,7 +116,7 @@ export function CommandPalette({ open, onClose }: CommandPaletteProps) {
                                             <span className="flex-1 truncate">{t(`navigation.${tool.slug}`)}</span>
                                             <span className="text-xs text-muted-foreground">{tool.path}</span>
                                             {active ? <CornerDownLeft className="size-3.5 shrink-0 text-muted-foreground" /> : null}
-                                        </button>
+                                        </UIButton>
                                     );
                                 })}
                             </div>

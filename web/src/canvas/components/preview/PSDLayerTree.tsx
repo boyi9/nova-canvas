@@ -1,5 +1,6 @@
 import { useState, useRef, useEffect, useMemo } from "react";
 import { Eye, EyeOff, Folder, Image, Link2, Lock, SlidersHorizontal, Square, Type, Unlock, FolderPlus, Plus, Trash2, MoreHorizontal, type LucideIcon } from "lucide-react";
+import { UIButton } from "@/components/ui";
 import { cn } from "@/lib/utils";
 
 export interface PSDLayer {
@@ -141,15 +142,11 @@ function LayerNode({
       >
         {/* 展开/折叠图标 */}
         {hasChildren && (
-          <button
-            onClick={(e) => { e.stopPropagation(); toggleExpand(); }}
-            className="p-0.5 rounded hover:bg-muted text-muted-foreground hover:text-foreground flex-shrink-0"
-            aria-label={isExpanded ? "折叠" : "展开"}
-          >
+          <UIButton variant="ghost" type="button" onClick={(e) => { e.stopPropagation(); toggleExpand(); }} className="p-0.5 rounded hover:bg-muted text-muted-foreground hover:text-foreground flex-shrink-0 size-6 p-0" aria-label={isExpanded ? "折叠" : "展开"}>
             <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
               <polyline points={isExpanded ? "18 15 12 9 6 15" : "6 9 12 15 18 9"} />
             </svg>
-          </button>
+          </UIButton>
         )}
 
         {/* 图层类型图标 */}
@@ -200,35 +197,24 @@ function LayerNode({
         <span className="text-[10px] text-muted-foreground w-8 text-right">{Math.round(layer.opacity * 100)}%</span>
 
         {/* 可见性 */}
-        <button
-          onClick={(e) => { e.stopPropagation(); onUpdate(layer.id, { visible: !layer.visible }); }}
-          className={cn("p-1 rounded hover:bg-muted", layer.visible ? "text-success" : "text-muted-foreground")}
-          title={layer.visible ? "隐藏" : "显示"}
-        >
+        <UIButton variant="ghost" type="button" onClick={(e) => { e.stopPropagation(); onUpdate(layer.id, { visible: !layer.visible }); }} className={cn("p-1 rounded hover:bg-muted", layer.visible ? "text-success" : "text-muted-foreground", "size-6 p-0")} title={layer.visible ? "隐藏" : "显示"}>
           {layer.visible ? <Eye className="size-3.5" /> : <EyeOff className="size-3.5" />}
-        </button>
+        </UIButton>
 
         {/* 锁定 */}
-        <button
-          onClick={(e) => { e.stopPropagation(); onUpdate(layer.id, { locked: !layer.locked }); }}
-          className={cn("p-1 rounded hover:bg-muted", layer.locked ? "text-warning" : "text-muted-foreground")}
-          title={layer.locked ? "解锁" : "锁定"}
-        >
+        <UIButton variant="ghost" type="button" onClick={(e) => { e.stopPropagation(); onUpdate(layer.id, { locked: !layer.locked }); }} className={cn("p-1 rounded hover:bg-muted", layer.locked ? "text-warning" : "text-muted-foreground", "size-6 p-0")} title={layer.locked ? "解锁" : "锁定"}>
           {layer.locked ? <Lock className="size-3.5" /> : <Unlock className="size-3.5" />}
-        </button>
+        </UIButton>
 
         {/* 更多操作 */}
         <div className="relative">
-          <button
-            onClick={(e) => { e.stopPropagation(); }}
-            className="p-1 rounded hover:bg-muted text-muted-foreground hover:text-foreground"
-          >
+          <UIButton variant="ghost" type="button" onClick={(e) => { e.stopPropagation(); }} className="p-1 rounded hover:bg-muted text-muted-foreground hover:text-foreground size-6 p-0">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
               <circle cx="12" cy="12" r="1" />
               <circle cx="19" cy="12" r="1" />
               <circle cx="5" cy="12" r="1" />
             </svg>
-          </button>
+          </UIButton>
         </div>
       </div>
 
@@ -298,21 +284,21 @@ export function PSDLayerTree({
         <h3 className="font-medium text-foreground">图层面板</h3>
         <div className="flex-1" />
         <div className="flex items-center gap-1">
-          <button className="p-1.5 rounded hover:bg-muted text-muted-foreground hover:text-foreground" title="新建图层">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+          <UIButton variant="ghost" type="button" className="p-1.5 rounded hover:bg-muted text-muted-foreground hover:text-foreground size-7 p-0" title="新建图层">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="size-3.5">
               <line x1="12" y1="5" x2="12" y2="19" /><line x1="5" y1="12" x2="19" y2="12" />
             </svg>
-          </button>
-          <button className="p-1.5 rounded hover:bg-muted text-muted-foreground hover:text-foreground" title="新建组">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+          </UIButton>
+          <UIButton variant="ghost" type="button" className="p-1.5 rounded hover:bg-muted text-muted-foreground hover:text-foreground size-7 p-0" title="新建组">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="size-3.5">
               <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" /><circle cx="12" cy="7" r="4" />
             </svg>
-          </button>
-          <button className="p-1.5 rounded hover:bg-muted text-muted-foreground hover:text-foreground" title="删除">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+          </UIButton>
+          <UIButton variant="ghost" type="button" className="p-1.5 rounded hover:bg-muted text-muted-foreground hover:text-foreground size-7 p-0" title="删除">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="size-3.5">
               <polyline points="3 6 5 6 21 6" /><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
             </svg>
-          </button>
+          </UIButton>
         </div>
       </div>
 
@@ -352,18 +338,14 @@ export function PSDLayerTree({
           className="fixed z-50 bg-card border border-border rounded-lg shadow-xl p-1 min-w-[180px]"
           style={{ left: contextMenu.x, top: contextMenu.y }}
         >
-          <button onClick={() => { onLayerDuplicate(contextMenu.layer.id); setContextMenu(null); }} className="w-full px-3 py-1.5 text-left text-sm hover:bg-muted rounded">复制 (Ctrl+J)</button>
-          <button onClick={() => { onGroupLayers([contextMenu.layer.id]); setContextMenu(null); }} className="w-full px-3 py-1.5 text-left text-sm hover:bg-muted rounded">新建组 (Ctrl+G)</button>
-          <button onClick={() => { onUngroupLayers(contextMenu.layer.id); setContextMenu(null); }} className="w-full px-3 py-1.5 text-left text-sm hover:bg-muted rounded">取消编组 (Shift+Ctrl+G)</button>
+          <UIButton variant="ghost" type="button" onClick={() => { onLayerDuplicate(contextMenu.layer.id); setContextMenu(null); }} className="w-full px-3 py-1.5 text-left text-sm hover:bg-muted rounded h-auto justify-start whitespace-normal">复制 (Ctrl+J)</UIButton>
+          <UIButton variant="ghost" type="button" onClick={() => { onGroupLayers([contextMenu.layer.id]); setContextMenu(null); }} className="w-full px-3 py-1.5 text-left text-sm hover:bg-muted rounded h-auto justify-start whitespace-normal">新建组 (Ctrl+G)</UIButton>
+          <UIButton variant="ghost" type="button" onClick={() => { onUngroupLayers(contextMenu.layer.id); setContextMenu(null); }} className="w-full px-3 py-1.5 text-left text-sm hover:bg-muted rounded h-auto justify-start whitespace-normal">取消编组 (Shift+Ctrl+G)</UIButton>
           <hr className="my-1 border-border" />
-          <button onClick={() => { onLayerUpdate(contextMenu.layer.id, { visible: !contextMenu.layer.visible }); setContextMenu(null); }} className="w-full px-3 py-1.5 text-left text-sm hover:bg-muted rounded">
-            {contextMenu.layer.visible ? "隐藏" : "显示"}
-          </button>
-          <button onClick={() => { onLayerUpdate(contextMenu.layer.id, { locked: !contextMenu.layer.locked }); setContextMenu(null); }} className="w-full px-3 py-1.5 text-left text-sm hover:bg-muted rounded">
-            {contextMenu.layer.locked ? "解锁" : "锁定"}
-          </button>
+          <UIButton variant="ghost" type="button" onClick={() => { onLayerUpdate(contextMenu.layer.id, { visible: !contextMenu.layer.visible }); setContextMenu(null); }} className="w-full px-3 py-1.5 text-left text-sm hover:bg-muted rounded h-auto justify-start whitespace-normal">{contextMenu.layer.visible ? "隐藏" : "显示"}</UIButton>
+          <UIButton variant="ghost" type="button" onClick={() => { onLayerUpdate(contextMenu.layer.id, { locked: !contextMenu.layer.locked }); setContextMenu(null); }} className="w-full px-3 py-1.5 text-left text-sm hover:bg-muted rounded h-auto justify-start whitespace-normal">{contextMenu.layer.locked ? "解锁" : "锁定"}</UIButton>
           <hr className="my-1 border-border" />
-          <button onClick={() => { onLayerDelete(contextMenu.layer.id); setContextMenu(null); }} className="w-full px-3 py-1.5 text-left text-sm text-red-400 hover:bg-muted rounded">删除</button>
+          <UIButton variant="ghost" type="button" onClick={() => { onLayerDelete(contextMenu.layer.id); setContextMenu(null); }} className="w-full px-3 py-1.5 text-left text-sm text-red-400 hover:bg-muted rounded h-auto justify-start whitespace-normal">删除</UIButton>
         </div>
       )}
     </div>

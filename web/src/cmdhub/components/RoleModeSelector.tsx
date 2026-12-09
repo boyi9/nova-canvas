@@ -1,4 +1,6 @@
 import { BarChart3, Camera, Check, Clapperboard, Scissors, Sprout, type LucideIcon } from "lucide-react";
+
+import { UIButton } from "@/components/ui";
 import { cn } from "@/lib/utils";
 
 type RoleMode = "novice" | "director" | "photographer" | "editor" | "operator";
@@ -68,9 +70,10 @@ export function RoleModeSelector({
           const config = ROLE_CONFIG[mode];
           const isSelected = value === mode;
           return (
-            <button
+            <UIButton
               key={mode}
               type="button"
+              variant="ghost"
               role="radio"
               aria-checked={isSelected}
               onClick={() => !disabled && onChange(mode)}
@@ -79,13 +82,14 @@ export function RoleModeSelector({
                 "flex items-center gap-1 px-3 py-1.5 rounded-md text-sm font-medium transition-all",
                 isSelected
                   ? "bg-background text-foreground shadow-sm"
-                  : "text-muted-foreground hover:text-foreground hover:bg-muted"
+                  : "text-muted-foreground hover:text-foreground hover:bg-muted",
+                "h-auto whitespace-normal"
               )}
               title={`${config.label}: ${config.desc}`}
             >
               <config.icon className="size-4" />
               <span className="hidden sm:inline">{config.label}</span>
-            </button>
+            </UIButton>
           );
         })}
       </div>
@@ -99,9 +103,10 @@ export function RoleModeSelector({
           const config = ROLE_CONFIG[mode];
           const isSelected = value === mode;
           return (
-            <button
+            <UIButton
               key={mode}
               type="button"
+              variant="ghost"
               role="tab"
               aria-selected={isSelected}
               onClick={() => !disabled && onChange(mode)}
@@ -110,12 +115,13 @@ export function RoleModeSelector({
                 "flex items-center gap-1 px-4 py-3 text-sm font-medium border-b-2 transition-colors",
                 isSelected
                   ? "border-primary text-primary"
-                  : "border-transparent text-muted-foreground hover:text-foreground hover:border-border"
+                  : "border-transparent text-muted-foreground hover:text-foreground hover:border-border",
+                "h-auto whitespace-normal rounded-none"
               )}
             >
               <config.icon className="size-4" />
               <span className="ml-1">{config.label}</span>
-            </button>
+            </UIButton>
           );
         })}
       </div>
@@ -129,9 +135,10 @@ export function RoleModeSelector({
         const config = ROLE_CONFIG[mode];
         const isSelected = value === mode;
         return (
-          <button
+          <UIButton
             key={mode}
             type="button"
+            variant="ghost"
             role="radio"
             aria-checked={isSelected}
             onClick={() => !disabled && onChange(mode)}
@@ -141,7 +148,8 @@ export function RoleModeSelector({
               "group flex flex-col items-start",
               isSelected
                 ? "border-primary bg-primary/10 ring-2 ring-ring/20 shadow-sm"
-                : "border-border hover:border-primary/50 hover:bg-muted"
+                : "border-border hover:border-primary/50 hover:bg-muted",
+              "h-auto whitespace-normal"
             )}
           >
             {/* 选中指示 */}
@@ -165,7 +173,7 @@ export function RoleModeSelector({
                 </span>
               ))}
             </div>
-          </button>
+          </UIButton>
         );
       })}
     </div>

@@ -1,6 +1,6 @@
 ﻿import { Copy, Download, PencilLine, Search, Trash2, Upload } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { App, Button, Card, Drawer, Empty, Form, Image, Input, Pagination, Select, Space, Tag, Typography } from "antd";
+import { App, Card, Drawer, Empty, Form, Image, Input, Pagination, Select, Space, Tag, Typography } from "antd";
 import { saveAs } from "file-saver";
 import { useTranslation } from "react-i18next";
 
@@ -233,23 +233,30 @@ export default function AssetsPage() {
                                 </div>
                             </div>
                             <div className="flex flex-wrap gap-4">
-                                <button
+                                <UIButton
+                                    variant="ghost"
                                     type="button"
-                                    className="cursor-pointer text-sm font-medium text-foreground underline-offset-4 hover:underline focus-visible:outline-none focus-visible:underline dark:text-muted-foreground"
+                                    className="cursor-pointer text-sm font-medium text-foreground underline-offset-4 hover:underline focus-visible:outline-none focus-visible:underline dark:text-muted-foreground h-auto p-0"
                                     onClick={() => void exportAllAssets()}
                                 >
                                     {t("assets.export")}
-                                </button>
-                                <button
+                                </UIButton>
+                                <UIButton
+                                    variant="ghost"
                                     type="button"
-                                    className="cursor-pointer text-sm font-medium text-foreground underline-offset-4 hover:underline focus-visible:outline-none focus-visible:underline dark:text-muted-foreground"
+                                    className="cursor-pointer text-sm font-medium text-foreground underline-offset-4 hover:underline focus-visible:outline-none focus-visible:underline dark:text-muted-foreground h-auto p-0"
                                     onClick={() => assetInputRef.current?.click()}
                                 >
                                     {t("assets.import")}
-                                </button>
-                                <button type="button" className="cursor-pointer text-sm font-medium text-foreground underline-offset-4 hover:underline focus-visible:outline-none focus-visible:underline dark:text-muted-foreground" onClick={openCreate}>
+                                </UIButton>
+                                <UIButton
+                                    variant="ghost"
+                                    type="button"
+                                    className="cursor-pointer text-sm font-medium text-foreground underline-offset-4 hover:underline focus-visible:outline-none focus-visible:underline dark:text-muted-foreground h-auto p-0"
+                                    onClick={openCreate}
+                                >
                                     {t("assets.add")}
-                                </button>
+                                </UIButton>
                             </div>
                         </div>
                     </div>
@@ -302,9 +309,9 @@ export default function AssetsPage() {
                             <Form.Item name="coverUrl" label={t("assets.fields.coverUrl")}>
                                 <Space.Compact className="w-full">
                                     <Input placeholder={t("assets.fields.coverPlaceholder")} />
-                                    <Button icon={<Upload className="size-3.5" />} onClick={() => coverInputRef.current?.click()}>
+                                    <UIButton variant="soft" className="rounded-l-none" leadingIcon={<Upload className="size-3.5" />} onClick={() => coverInputRef.current?.click()}>
                                         {t("common.upload")}
-                                    </Button>
+                                    </UIButton>
                                 </Space.Compact>
                             </Form.Item>
                             <Form.Item name="tags" label={t("assets.fields.tags")}>
@@ -431,7 +438,7 @@ function AssetCard({ asset, onOpen, onEdit, onCopy, onDownload, onDelete }: { as
             className="overflow-hidden"
             styles={{ body: { padding: 0 } }}
             cover={
-                <button type="button" className="block w-full text-left" onClick={onOpen}>
+                <UIButton variant="ghost" type="button" className="block w-full text-left h-auto p-0 justify-start whitespace-normal" onClick={onOpen}>
                     {cover ? (
                         <img src={cover} alt={asset.title} className="aspect-[4/3] w-full object-cover" />
                     ) : (
@@ -439,10 +446,10 @@ function AssetCard({ asset, onOpen, onEdit, onCopy, onDownload, onDelete }: { as
                             {asset.kind === "text" ? asset.data.content : t("assets.noCover")}
                         </div>
                     )}
-                </button>
+                </UIButton>
             }
         >
-            <button type="button" className="block w-full text-left" onClick={onOpen}>
+            <UIButton variant="ghost" type="button" className="block w-full text-left h-auto p-0 justify-start whitespace-normal" onClick={onOpen}>
                 <div className="p-4">
                     <div className="flex items-start justify-between gap-3">
                         <div className="min-w-0">
@@ -465,7 +472,7 @@ function AssetCard({ asset, onOpen, onEdit, onCopy, onDownload, onDelete }: { as
                         {!asset.tags?.length ? <Tag className="m-0 text-[11px]">{t("assets.noTags")}</Tag> : null}
                     </div>
                 </div>
-            </button>
+            </UIButton>
             <div className="flex items-center gap-2 px-4 pb-4">
                 <UIButton size="sm" variant="soft" onClick={onOpen}>
                     {t("common.view")}

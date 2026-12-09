@@ -1,7 +1,9 @@
 import { Component, ErrorInfo, ReactNode } from "react";
-import { Alert, Button, Card, Typography } from "antd";
+import { Alert, Card, Typography } from "antd";
 import { Bug, RefreshCw, Home, Copy, AlertOctagon } from "lucide-react";
 import { useTranslation } from "react-i18next";
+
+import { UIButton } from "@/components/ui";
 
 interface ErrorBoundaryProps {
     children: ReactNode;
@@ -44,12 +46,12 @@ function ErrorBoundaryFallback({ error, errorInfo, showDetails, onRetry }: { err
                 </Typography.Text>
 
                 <div style={{ display: "flex", gap: 12, justifyContent: "center", marginBottom: 24 }}>
-                    <Button type="primary" icon={<RefreshCw />} onClick={onRetry} size="large">
+                    <UIButton size="lg" leadingIcon={<RefreshCw />} onClick={onRetry}>
                         {t("errorBoundary.retry", "重试")}
-                    </Button>
-                    <Button icon={<Home />} onClick={handleGoHome} size="large">
+                    </UIButton>
+                    <UIButton variant="soft" size="lg" leadingIcon={<Home />} onClick={handleGoHome}>
                         {t("errorBoundary.goHome", "返回首页")}
-                    </Button>
+                    </UIButton>
                 </div>
 
                 {showDetails && error && (
@@ -84,9 +86,9 @@ function ErrorBoundaryFallback({ error, errorInfo, showDetails, onRetry }: { err
                 )}
 
                 <div style={{ marginTop: 16 }}>
-                    <Button icon={<Copy />} onClick={handleCopyError} type="dashed" size="small">
+                    <UIButton variant="outline" size="sm" leadingIcon={<Copy />} onClick={handleCopyError}>
                         {t("errorBoundary.copyError", "复制错误信息")}
-                    </Button>
+                    </UIButton>
                 </div>
 
                 <Typography.Paragraph type="secondary" style={{ marginTop: 16, fontSize: 12 }}>

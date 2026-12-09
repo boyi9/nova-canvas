@@ -1,8 +1,9 @@
 import { Bot, Menu, Search } from "lucide-react";
-import { Button, Tooltip } from "antd";
+import { Tooltip } from "antd";
 import { Link, useLocation } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 
+import { UIButton } from "@/components/ui";
 import { navigationToolFromPath } from "@/constant/navigation-tools";
 import { AppConfigModal } from "@/components/layout/app-config-modal";
 import { CommandPalette } from "@/components/layout/command-palette";
@@ -56,15 +57,16 @@ export function AppTopNav() {
             {!hideHeader ? (
                 <header className="sticky top-0 z-20 flex h-14 shrink-0 items-center justify-between gap-4 border-b border-border bg-background/90 px-4 backdrop-blur-xl md:px-6" data-testid="app-top-nav">
                     <div className="flex min-w-0 items-center gap-3">
-                        <button
+                        <UIButton
                             type="button"
-                            className="inline-flex size-8 shrink-0 items-center justify-center text-muted-foreground transition hover:text-foreground md:hidden dark:text-muted-foreground dark:hover:text-white"
+                            variant="ghost"
+                            className="inline-flex size-8 shrink-0 items-center justify-center text-muted-foreground transition hover:text-foreground hover:bg-transparent md:hidden dark:text-muted-foreground dark:hover:text-white p-0"
                             onClick={() => setMobileNavOpen(true)}
                             aria-label={t("topNav.openMenu")}
                             title={t("topNav.menu")}
                         >
                             <Menu className="size-5" />
-                        </button>
+                        </UIButton>
 
                         <Link to={ROUTES.nova} className="flex min-w-0 items-center gap-2 text-sm font-semibold leading-none tracking-tight text-foreground transition hover:text-muted-foreground md:hidden">
                             <span
@@ -87,10 +89,10 @@ export function AppTopNav() {
 
                     <div className="flex h-9 min-w-0 shrink-0 items-center justify-end gap-2 whitespace-nowrap">
                         <Tooltip title={t("commandPalette.open")}>
-                            <Button type="text" shape="circle" className="!h-8 !w-8 !min-w-8" icon={<Search className="size-4" />} onClick={() => setPaletteOpen(true)} aria-label={t("commandPalette.open")} />
+                            <UIButton variant="ghost" size="icon" leadingIcon={<Search className="size-4" />} onClick={() => setPaletteOpen(true)} aria-label={t("commandPalette.open")} />
                         </Tooltip>
                         <Tooltip title={t(panelOpen ? "topNav.closeAgent" : "topNav.openAgent")}>
-                            <Button type="text" shape="circle" className="!h-8 !w-8 !min-w-8" icon={<Bot className="size-4" />} onClick={togglePanel} aria-label={t(panelOpen ? "topNav.closeAgent" : "topNav.openAgent")} />
+                            <UIButton variant="ghost" size="icon" leadingIcon={<Bot className="size-4" />} onClick={togglePanel} aria-label={t(panelOpen ? "topNav.closeAgent" : "topNav.openAgent")} />
                         </Tooltip>
                         <UserStatusActions />
                     </div>

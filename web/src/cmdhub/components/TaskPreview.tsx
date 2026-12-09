@@ -1,4 +1,6 @@
 import { Check, X } from "lucide-react";
+
+import { UIButton } from "@/components/ui";
 import { cn } from "@/lib/utils";
 
 interface TaskPreviewProps {
@@ -32,11 +34,11 @@ export function TaskPreview({ task, onConfirm, onModify, onCancel }: TaskPreview
               {task.role} 模式
             </span>
           </div>
-          <button onClick={onCancel} className="p-2 rounded-lg hover:bg-gray-100 text-muted-foreground">
+          <UIButton variant="ghost" onClick={onCancel} className="p-2 rounded-lg hover:bg-gray-100 text-muted-foreground h-auto">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
               <path d="M18 6L6 18M6 6l12 12" />
             </svg>
-          </button>
+          </UIButton>
         </div>
 
         <div className="flex-1 overflow-y-auto p-4 space-y-6">
@@ -140,15 +142,9 @@ export function TaskPreview({ task, onConfirm, onModify, onCancel }: TaskPreview
 
         {/* 底部操作 */}
         <div className="flex items-center justify-end gap-3 p-4 border-t bg-gray-50 rounded-b-2xl">
-          <button onClick={onCancel} className="px-4 py-2 text-gray-700 border border-gray-300 rounded-lg hover:bg-gray-50 font-medium">
-            取消
-          </button>
-          <button onClick={onModify} className="px-4 py-2 text-blue-700 border border-blue-300 rounded-lg hover:bg-blue-50 font-medium">
-            修改计划
-          </button>
-          <button onClick={onConfirm} className="px-6 py-2 bg-primary text-primary-foreground rounded-lg hover:bg-primary/90 font-medium">
-            确认执行
-          </button>
+          <UIButton variant="soft" onClick={onCancel} className="px-4 py-2 text-gray-700 border border-gray-300 rounded-lg hover:bg-gray-50 font-medium h-auto">取消</UIButton>
+          <UIButton variant="soft" onClick={onModify} className="px-4 py-2 text-blue-700 border border-blue-300 rounded-lg hover:bg-blue-50 font-medium h-auto">修改计划</UIButton>
+          <UIButton variant="primary" onClick={onConfirm} className="px-6 py-2 bg-primary text-primary-foreground rounded-lg hover:bg-primary/90 font-medium h-auto">确认执行</UIButton>
         </div>
       </div>
     </div>

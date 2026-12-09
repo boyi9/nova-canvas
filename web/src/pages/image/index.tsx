@@ -1,6 +1,6 @@
 import { ArrowLeft, ArrowRight, BookOpen, CheckSquare, ClipboardPaste, Download, FolderPlus, History, ImagePlus, LoaderCircle, PenLine, Plus, SlidersHorizontal, Sparkles, Trash2, Upload } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
-import { App, Button, Checkbox, Drawer, Empty, Image, Input, Tag, Tooltip, Typography } from "antd";
+import { App, Checkbox, Drawer, Empty, Image, Input, Tag, Tooltip, Typography } from "antd";
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle, UIButton } from "@/components/ui";
 import localforage from "localforage";
 import { saveAs } from "file-saver";
@@ -66,7 +66,7 @@ type GenerationLogConfig = Pick<AiConfig, "model" | "imageModel" | "quality" | "
 type UpdateAiConfig = <K extends keyof AiConfig>(key: K, value: AiConfig[K]) => void;
 
 const LOG_STORE_KEY = "nova-canvas:image_generation_logs";
-const RESULT_ACTION_BUTTON_CLASS = "min-w-0 px-1.5 [&_.ant-btn-icon]:shrink-0 [&>span:last-child]:min-w-0 [&>span:last-child]:truncate";
+const RESULT_ACTION_BUTTON_CLASS = "min-w-0 overflow-hidden px-1.5 [&>span]:min-w-0 [&>span]:truncate";
 const logStore = localforage.createInstance({ name: "nova-canvas", storeName: "image_generation_logs" });
 
 export default function ImagePage() {
@@ -465,14 +465,15 @@ export default function ImagePage() {
                                             <img src={item.dataUrl} alt={item.name} className="size-full object-cover" />
                                             <span className="absolute left-1 top-1 rounded bg-black/60 px-1.5 py-0.5 text-[10px] font-medium text-white">{imageReferenceLabel(index)}</span>
                                             <ReferenceOrderButtons index={index} total={references.length} onMove={(offset) => setReferences((value) => moveListItem(value, index, offset))} />
-                                            <button
+                                            <UIButton
+                                                variant="ghost"
                                                 type="button"
-                                                className="absolute right-1 top-1 hidden size-6 items-center justify-center rounded bg-black/60 text-white group-hover:flex"
+                                                className="absolute right-1 top-1 hidden size-6 items-center justify-center rounded bg-black/60 text-white group-hover:flex p-0"
                                                 onClick={() => setReferences((value) => value.filter((ref) => ref.id !== item.id))}
                                                 aria-label={t("imageWorkbench.removeReference")}
                                             >
                                                 <Trash2 className="size-3.5" />
-                                            </button>
+                                            </UIButton>
                                         </div>
                                     ))}
                                     {!references.length ? (
@@ -623,19 +624,19 @@ function ResultImageCard({
                 </div>
                 <div className="grid min-w-0 grid-cols-3 gap-2">
                     <Tooltip title={t("common.addToAssets")}>
-                        <Button className={RESULT_ACTION_BUTTON_CLASS} size="small" icon={<FolderPlus className="size-3.5" />} onClick={() => void onSaveAsset(image, index)}>
-                            {t("common.addToAssets")}
-                        </Button>
+                        <UIButton size="sm" variant="soft" className={RESULT_ACTION_BUTTON_CLASS} leadingIcon={<FolderPlus className="size-3.5" />} onClick={() => void onSaveAsset(image, index)}>
+                            <span>{t("common.addToAssets")}</span>
+                        </UIButton>
                     </Tooltip>
                     <Tooltip title={t("imageWorkbench.addReference")}>
-                        <Button className={RESULT_ACTION_BUTTON_CLASS} size="small" icon={<PenLine className="size-3.5" />} onClick={() => void onEdit(image, index)}>
-                            {t("imageWorkbench.addReference")}
-                        </Button>
+                        <UIButton size="sm" variant="soft" className={RESULT_ACTION_BUTTON_CLASS} leadingIcon={<PenLine className="size-3.5" />} onClick={() => void onEdit(image, index)}>
+                            <span>{t("imageWorkbench.addReference")}</span>
+                        </UIButton>
                     </Tooltip>
                     <Tooltip title={t("common.download")}>
-                        <Button className={RESULT_ACTION_BUTTON_CLASS} size="small" icon={<Download className="size-3.5" />} onClick={() => onDownload(image, index)}>
-                            {t("common.download")}
-                        </Button>
+                        <UIButton size="sm" variant="soft" className={RESULT_ACTION_BUTTON_CLASS} leadingIcon={<Download className="size-3.5" />} onClick={() => onDownload(image, index)}>
+                            <span>{t("common.download")}</span>
+                        </UIButton>
                     </Tooltip>
                 </div>
             </div>
@@ -747,9 +748,10 @@ function LogCard({ log, selected, active, onSelectedChange, onClick }: { log: Ge
     const thumbnails = (log.thumbnails || []).filter(Boolean).slice(0, 4);
 
     return (
-        <button
+        <UIButton
             type="button"
-            className={`block w-full rounded-lg border p-2 text-left transition ${active ? "border-foreground bg-blue-50 dark:border-foreground dark:bg-blue-950/20" : "border-border bg-background hover:bg-background dark:border-border dark:hover:bg-card"}`}
+            variant="soft"
+            className={`block w-full rounded-lg border p-2 text-left transition h-auto justify-start whitespace-normal ${active ? "border-foreground bg-blue-50 dark:border-foreground dark:bg-blue-950/20" : "border-border bg-background hover:bg-background dark:border-border dark:hover:bg-card"}`}
             onClick={onClick}
         >
             <div className="grid grid-cols-[minmax(128px,1fr)_auto] gap-2">
@@ -788,7 +790,7 @@ function LogCard({ log, selected, active, onSelectedChange, onClick }: { log: Ge
                     </div>
                 </div>
             </div>
-        </button>
+        </UIButton>
     );
 }
 

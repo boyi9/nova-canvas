@@ -1,5 +1,6 @@
 import { useState, useCallback } from "react";
 import { CloudUpload, FileText, Film, Image, Layers, PenTool, Scissors, Upload, type LucideIcon } from "lucide-react";
+import { UIButton } from "@/components/ui";
 import { cn } from "@/lib/utils";
 
 export type ExportFormat = "png" | "jpg" | "webp" | "svg" | "pdf" | "psd" | "mp4" | "mov" | "jianying" | "jianying_cloud";
@@ -118,18 +119,21 @@ export function ExportPanel({ onExport, jobs, className }: ExportPanelProps) {
         </div>
         <div className="flex border-b border-border -mb-3">
           {(["presets", "custom", "jobs"] as const).map((tab) => (
-            <button
+            <UIButton
               key={tab}
+              variant="ghost"
+              type="button"
               onClick={() => setActiveTab(tab)}
               className={cn(
                 "px-3 py-2 text-sm font-medium border-b-2 transition-colors",
-                activeTab === tab ? "border-blue-500 text-primary" : "border-transparent text-muted-foreground hover:text-foreground"
+                activeTab === tab ? "border-blue-500 text-primary" : "border-transparent text-muted-foreground hover:text-foreground",
+                "h-auto rounded-none whitespace-normal"
               )}
             >
               {tab === "presets" && "预设"}
               {tab === "custom" && "自定义"}
               {tab === "jobs" && `任务 (${jobs.length})`}
-            </button>
+            </UIButton>
           ))}
         </div>
       </div>
@@ -150,15 +154,18 @@ export function ExportPanel({ onExport, jobs, className }: ExportPanelProps) {
                   {presets.map((preset) => {
                     const fmt = FORMAT_CONFIG[preset.format];
                     return (
-                      <button
+                      <UIButton
                         key={preset.id}
+                        variant="ghost"
+                        type="button"
                         onClick={() => handlePresetExport(preset)}
                         disabled={isExporting}
                         className={cn(
                           "flex items-center gap-2 p-3 rounded-lg border text-left transition-all",
                           "bg-card hover:bg-muted hover:border-border",
                           selectedPreset?.id === preset.id && "border-blue-500 ring-1 ring-ring",
-                          isExporting && "opacity-50 cursor-not-allowed"
+                          isExporting && "opacity-50 cursor-not-allowed",
+                          "h-auto justify-start whitespace-normal"
                         )}
                       >
                         <fmt.icon className="size-5" />
@@ -166,7 +173,7 @@ export function ExportPanel({ onExport, jobs, className }: ExportPanelProps) {
                           <p className="text-sm font-medium text-foreground truncate">{preset.name}</p>
                           <p className="text-xs text-muted-foreground">{fmt.label}{preset.width ? ` ${preset.width}×${preset.height}` : ""}</p>
                         </div>
-                      </button>
+                      </UIButton>
                     );
                   })}
                 </div>
@@ -187,12 +194,15 @@ export function ExportPanel({ onExport, jobs, className }: ExportPanelProps) {
               <label className="text-xs text-muted-foreground block mb-1.5">格式</label>
               <div className="grid grid-cols-3 gap-2">
                 {Object.entries(FORMAT_CONFIG).map(([format, cfg]) => (
-                  <button
+                  <UIButton
                     key={format}
+                    variant="ghost"
+                    type="button"
                     onClick={() => setCustomFormat(format as ExportFormat)}
                     className={cn(
                       "flex flex-col items-center gap-1 p-3 rounded-lg border transition-all",
-                      customFormat === format ? "border-blue-500 bg-primary/10 ring-1 ring-ring" : "bg-card border-border hover:border-gray-500"
+                      customFormat === format ? "border-blue-500 bg-primary/10 ring-1 ring-ring" : "bg-card border-border hover:border-gray-500",
+                      "h-auto whitespace-normal"
                     )}
                   >
                     <span className="text-xl">
@@ -202,7 +212,7 @@ export function ExportPanel({ onExport, jobs, className }: ExportPanelProps) {
                       })()}
                     </span>
                     <span className="text-xs text-foreground">{cfg.label}</span>
-                  </button>
+                  </UIButton>
                 ))}
               </div>
             </div>
@@ -249,16 +259,19 @@ export function ExportPanel({ onExport, jobs, className }: ExportPanelProps) {
               </label>
             )}
 
-            <button
+            <UIButton
+              variant="primary"
+              type="button"
               onClick={handleCustomExport}
               disabled={isExporting}
               className={cn(
                 "w-full py-3 rounded-lg font-medium transition-colors",
-                isExporting ? "bg-muted text-muted-foreground cursor-not-allowed" : "bg-primary hover:bg-primary/90 text-primary-foreground"
+                isExporting ? "bg-muted text-muted-foreground cursor-not-allowed" : "bg-primary hover:bg-primary/90 text-primary-foreground",
+                "h-auto whitespace-normal"
               )}
             >
               {isExporting ? "导出中..." : `导出 ${FORMAT_CONFIG[customFormat].label}`}
-            </button>
+            </UIButton>
           </div>
         )}
 

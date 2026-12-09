@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { Shield, Zap, Bot, Hand, Target, AlertTriangle, Lock } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { UIButton } from "@/components/ui";
 
 // NC-CAP-11 操控模式切换器 M0–M4
 
@@ -109,7 +110,8 @@ export function ControlModeSwitcher({
         {CONTROL_MODES.map((mode) => {
           const isSelected = mode.value === value;
           return (
-            <button
+            <UIButton
+              variant="ghost"
               key={mode.value}
               type="button"
               role="radio"
@@ -123,13 +125,14 @@ export function ControlModeSwitcher({
                 isSelected
                   ? mode.color + " border-current shadow-sm"
                   : "border-border text-muted-foreground hover:border-border",
-                disabled && "opacity-50 cursor-not-allowed"
+                disabled && "opacity-50 cursor-not-allowed",
+                "h-auto whitespace-normal"
               )}
             >
               {mode.icon}
               <span className="text-xs font-medium">{mode.value}</span>
               <span className="text-xs">{mode.label}</span>
-            </button>
+            </UIButton>
           );
         })}
       </div>

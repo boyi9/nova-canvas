@@ -4,6 +4,7 @@ import { useState } from "react";
 import { X, Search, FileText, Clock, DollarSign, AlertTriangle } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { isRedLine } from "@/components/control-mode-switcher";
+import { UIButton } from "@/components/ui";
 
 // NC-CAP-11 留痕抽屉：展示调用留痕字段，支持按 task_id 检索
 
@@ -91,14 +92,9 @@ export function CallTraceDrawer({ open, onClose, traces, className }: CallTraceD
               {filtered.length} 条
             </span>
           </div>
-          <button
-            type="button"
-            onClick={onClose}
-            className="rounded-md p-1 hover:bg-muted"
-            aria-label="关闭"
-          >
+          <UIButton variant="ghost" type="button" onClick={onClose} className="rounded-md p-1 hover:bg-muted h-auto" aria-label="关闭">
             <X className="w-5 h-5" />
-          </button>
+          </UIButton>
         </div>
 
         {/* 搜索与统计 */}
@@ -142,12 +138,13 @@ export function CallTraceDrawer({ open, onClose, traces, className }: CallTraceD
                   className="border-b border-gray-100"
                 >
                   {/* 摘要行 */}
-                  <button
+                  <UIButton
+                    variant="ghost"
                     type="button"
                     onClick={() =>
                       setExpandedTrace(isExpanded ? null : `${trace.task_id}-${idx}`)
                     }
-                    className="w-full flex items-center gap-3 px-4 py-3 hover:bg-muted text-left"
+                    className="w-full flex items-center gap-3 px-4 py-3 hover:bg-muted text-left h-auto justify-start whitespace-normal"
                   >
                     {/* 操作类型 */}
                     <span
@@ -180,7 +177,7 @@ export function CallTraceDrawer({ open, onClose, traces, className }: CallTraceD
                     <span className="text-xs text-muted-foreground shrink-0">
                       ¥{trace.cost_cny.toFixed(4)}
                     </span>
-                  </button>
+                  </UIButton>
 
                   {/* 展开详情 */}
                   {isExpanded && (

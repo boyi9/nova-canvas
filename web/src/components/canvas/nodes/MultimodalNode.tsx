@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from "react";
+import { UIButton } from "@/components/ui";
 import type { CanvasNodeData, CanvasNodeMetadata } from "@/types/canvas";
 import { WorkflowResultView } from "./workflow-result-badge";
 
@@ -34,12 +35,13 @@ export function MultimodalNodeRenderer({ node, theme, isEditingContent, onConten
             <span className="text-xs font-medium" style={{ color: theme.node.muted }}>多模态输入</span>
             <div className="flex flex-1 flex-col gap-1">
                 {MODALITY_OPTIONS.map((modality) => (
-                    <button
+                    <UIButton
                         key={modality}
+                        variant="ghost"
                         type="button"
                         disabled={!isEditingContent}
                         onClick={() => toggleModality(modality)}
-                        className="flex items-center gap-2 rounded border px-2 py-1 text-xs transition"
+                        className="flex items-center gap-2 rounded border px-2 py-1 text-xs transition h-auto"
                         style={{
                             background: modalities.includes(modality) ? theme.toolbar.activeBg : theme.toolbar.panel,
                             borderColor: theme.toolbar.border,
@@ -49,7 +51,7 @@ export function MultimodalNodeRenderer({ node, theme, isEditingContent, onConten
                     >
                         <span className={`h-2 w-2 rounded-full ${modalities.includes(modality) ? "bg-green-500" : "bg-gray-400"}`} />
                         {modality}
-                    </button>
+                    </UIButton>
                 ))}
             </div>
             <WorkflowResultView result={metadata.workflowResult} />

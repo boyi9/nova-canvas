@@ -2,6 +2,7 @@ import { PanelLeftClose, PanelLeftOpen } from "lucide-react";
 import { Link, useLocation } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 
+import { UIButton } from "@/components/ui";
 import { navigationGroupOrder, navigationToolFromPath, toolsByGroup } from "@/constant/navigation-tools";
 import { cn } from "@/lib/utils";
 import { useNavStore } from "@/stores/use-nav-store";
@@ -70,17 +71,18 @@ export function AppSidebar() {
             </nav>
 
             <div className="shrink-0 border-t border-border p-2">
-                <button
+                <UIButton
                     type="button"
+                    variant="ghost"
                     onClick={toggleSidebar}
                     aria-label={toggleLabel}
                     aria-expanded={!collapsed}
                     title={toggleLabel}
-                    className={cn("flex h-9 w-full items-center gap-3 rounded-md text-sm text-muted-foreground transition-colors hover:bg-sidebar-accent hover:text-sidebar-accent-foreground", collapsed ? "justify-center px-0" : "px-2")}
+                    className={cn("flex h-9 w-full items-center gap-3 rounded-md text-sm text-muted-foreground transition-colors hover:bg-sidebar-accent hover:text-sidebar-accent-foreground", collapsed ? "justify-center px-0" : "justify-start px-2")}
                 >
                     {collapsed ? <PanelLeftOpen className="size-4 shrink-0" /> : <PanelLeftClose className="size-4 shrink-0" />}
                     {!collapsed && <span className="truncate">{t("sidebar.collapse")}</span>}
-                </button>
+                </UIButton>
             </div>
         </aside>
     );

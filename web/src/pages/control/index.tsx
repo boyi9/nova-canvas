@@ -6,6 +6,7 @@ import {
   isRedLine,
 } from "@/components/control-mode-switcher";
 import { CallTraceDrawer, type CallTrace } from "@/components/call-trace-drawer";
+import { UIButton } from "@/components/ui";
 import { cn } from "@/lib/utils";
 
 // NC-CAP-11 操控面板页面
@@ -122,14 +123,10 @@ export default function ControlPage() {
           <Settings className="w-6 h-6 text-muted-foreground" />
           <h1 className="text-2xl font-bold">操控模式面板</h1>
         </div>
-        <button
-          type="button"
-          onClick={() => setDrawerOpen(true)}
-          className="flex items-center gap-2 rounded-md border border-border px-3 py-2 text-sm hover:bg-muted"
-        >
+        <UIButton variant="ghost" type="button" onClick={() => setDrawerOpen(true)} className="flex items-center gap-2 rounded-md border border-border px-3 py-2 text-sm hover:bg-muted h-auto">
           <History className="w-4 h-4" />
           查看留痕
-        </button>
+        </UIButton>
       </div>
 
       <div className="grid gap-6 md:grid-cols-2">

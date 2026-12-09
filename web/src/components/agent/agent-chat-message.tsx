@@ -420,9 +420,9 @@ function AgentCommandEntry({ item, index, theme }: { item: AgentCommandItem; ind
     return (
         <div className={index ? "border-t" : ""} style={{ borderColor: theme.node.stroke }}>
             {view ? (
-                <button type="button" className="flex w-full min-w-0 items-center gap-2 py-2 text-left" aria-expanded={open} aria-controls={detailId} onClick={() => setOpen((value) => !value)}>
+                <UIButton variant="ghost" type="button" className="flex w-full min-w-0 items-center gap-2 py-2 text-left h-auto px-0 justify-start" aria-expanded={open} aria-controls={detailId} onClick={() => setOpen((value) => !value)}>
                     {content}
-                </button>
+                </UIButton>
             ) : (
                 <div className="flex min-w-0 items-center gap-2 py-2 text-left">{content}</div>
             )}

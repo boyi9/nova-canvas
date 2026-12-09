@@ -1,8 +1,9 @@
-import { App, Button, Checkbox, Form, Input } from "antd";
+import { App, Checkbox, Form, Input } from "antd";
 import { Check, LockKeyhole, Mail, MoveLeft } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
 
+import { UIButton } from "@/components/ui";
 import { ROUTES } from "@/router/routes";
 
 interface LoginValues {
@@ -90,14 +91,14 @@ export default function LoginPage() {
                                 <Form.Item name="remember" valuePropName="checked" noStyle>
                                     <Checkbox>{t("login.remember")}</Checkbox>
                                 </Form.Item>
-                                <button type="button" className="text-sm text-brand transition hover:underline" onClick={() => message.info(t("login.forgotNotConnected"))}>
+                                <UIButton variant="ghost" type="button" className="text-sm text-brand transition hover:underline h-auto p-0" onClick={() => message.info(t("login.forgotNotConnected"))}>
                                     {t("login.forgot")}
-                                </button>
+                                </UIButton>
                             </div>
 
-                            <Button type="primary" htmlType="submit" block size="large">
+                            <UIButton type="submit" block size="lg">
                                 {t("login.submit")}
-                            </Button>
+                            </UIButton>
                         </Form>
 
                         <p className="mt-6 text-center text-sm text-muted-foreground">

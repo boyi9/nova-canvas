@@ -1,5 +1,6 @@
 import { useState, useMemo, useCallback } from "react";
 import { ALargeSmall, ArrowRightLeft, Film, HelpCircle, Image, Music, Music2, Package, Palette, Play, Settings, Sparkles, Sticker, Type, type LucideIcon } from "lucide-react";
+import { UIButton } from "@/components/ui";
 import { cn } from "@/lib/utils";
 
 export interface JianyingDraft {
@@ -293,10 +294,10 @@ export function JianyingDraftPreview({
         <div className="flex items-center gap-2">
           {/* 缩放控制 */}
           <div className="flex items-center gap-2 px-2 py-1 bg-muted rounded">
-            <button onClick={() => setZoom(Math.max(50, zoom - 50))} className="p-1 rounded hover:bg-muted" title="缩小"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.3-4.3"/><path d="M8 11h8"/></svg></button>
+            <UIButton variant="ghost" type="button" onClick={() => setZoom(Math.max(50, zoom - 50))} className="p-1 rounded hover:bg-muted size-6 p-0" title="缩小"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.3-4.3"/><path d="M8 11h8"/></svg></UIButton>
             <input type="range" min="50" max="500" value={zoom} onChange={(e) => setZoom(Number(e.target.value))} className="w-32 h-2 accent-red-500" />
             <span className="px-2 text-xs text-muted-foreground font-mono w-16 text-right">{zoom}px/s</span>
-            <button onClick={() => setZoom(Math.min(500, zoom + 50))} className="p-1 rounded hover:bg-muted" title="放大"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.3-4.3"/><path d="M11 8v8"/><path d="M8 11h8"/></svg></button>
+            <UIButton variant="ghost" type="button" onClick={() => setZoom(Math.min(500, zoom + 50))} className="p-1 rounded hover:bg-muted size-6 p-0" title="放大"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.3-4.3"/><path d="M11 8v8"/><path d="M8 11h8"/></svg></UIButton>
           </div>
 
           <div className="w-px h-6 bg-muted mx-2" />
@@ -310,17 +311,20 @@ export function JianyingDraftPreview({
             ] as const).map((tab) => {
               const TabIcon = tab.icon;
               return (
-                <button
+                <UIButton
                   key={tab.id}
+                  variant="ghost"
+                  type="button"
                   onClick={() => setActiveTab(tab.id as any)}
                   className={cn(
                     "inline-flex items-center gap-1.5 px-3 py-2 text-sm font-medium border-b-2 transition-colors",
-                    activeTab === tab.id ? "border-red-500 text-red-400" : "border-transparent text-muted-foreground hover:text-foreground"
+                    activeTab === tab.id ? "border-red-500 text-red-400" : "border-transparent text-muted-foreground hover:text-foreground",
+                    "h-auto rounded-none whitespace-normal"
                   )}
                 >
                   <TabIcon className="size-3.5" />
                   {tab.label}
-                </button>
+                </UIButton>
               );
             })}
           </div>
@@ -332,11 +336,11 @@ export function JianyingDraftPreview({
         <div className="w-48 flex-shrink-0 bg-card border-r border-border overflow-y-auto">
           <div className="p-2 border-b border-border flex items-center justify-between">
             <span className="text-xs font-medium text-muted-foreground uppercase tracking-wide">轨道</span>
-            <button className="p-1 rounded hover:bg-muted text-muted-foreground hover:text-foreground" title="添加轨道">
+            <UIButton variant="ghost" type="button" className="p-1 rounded hover:bg-muted text-muted-foreground hover:text-foreground size-6 p-0" title="添加轨道">
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                 <line x1="12" y1="5" x2="12" y2="19" /><line x1="5" y1="12" x2="19" y2="12" />
               </svg>
-            </button>
+            </UIButton>
           </div>
           {draft.tracks.map((track) => (
             <div key={track.id} className="px-3 py-2 border-b border-border flex items-center gap-2 hover:bg-muted/50 cursor-pointer"
@@ -384,9 +388,9 @@ export function JianyingDraftPreview({
         <div className="w-80 flex-shrink-0 bg-card border-l border-border flex flex-col">
           <div className="flex items-center justify-between p-3 border-b border-border">
             <h3 className="font-medium text-foreground">属性 / 素材</h3>
-            <button onClick={() => setActiveTab("properties")} className="p-1 rounded hover:bg-muted text-muted-foreground hover:text-foreground">
+            <UIButton variant="ghost" type="button" onClick={() => setActiveTab("properties")} className="p-1 rounded hover:bg-muted text-muted-foreground hover:text-foreground size-7 p-0">
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M18 6L6 18M6 6l12 12"/></svg>
-            </button>
+            </UIButton>
           </div>
 
           <div className="flex-1 overflow-y-auto p-3 space-y-4">

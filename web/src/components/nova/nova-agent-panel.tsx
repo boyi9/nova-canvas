@@ -1,7 +1,8 @@
 // Nova启画 - Agent面板（对接真实LLM，支持SSE流式）
 import { useState, useRef, useEffect, useCallback } from "react";
-import { Button, Input, Space, Switch, Tag, message } from "antd";
+import { Input, Space, Switch, Tag, message } from "antd";
 import { Send, Sparkles, Image, Film, Wand2, Video, Clapperboard } from "lucide-react";
+import { UIButton } from "@/components/ui";
 import { NOVA_CONFIG, type SceneId } from "@/config/nova-config";
 import { chatCompletion, chatCompletionStream, type ChatMessage } from "@/services/nova/api";
 
@@ -159,15 +160,7 @@ export function NovaAgentPanel({ scene, onSendMessage, isGenerating, enableStrea
         <div className="mb-2 text-xs text-muted-foreground">快捷指令</div>
         <div className="flex flex-wrap gap-2">
           {quickActions.map((action) => (
-            <Button
-              key={action.label}
-              size="small"
-              icon={action.icon}
-              onClick={() => handleQuickAction(action.prompt)}
-              disabled={isGenerating || isStreaming}
-            >
-              {action.label}
-            </Button>
+            <UIButton key={action.label} variant="soft" size="sm" leadingIcon={action.icon} onClick={() => handleQuickAction(action.prompt)} disabled={isGenerating || isStreaming}>{action.label}</UIButton>
           ))}
         </div>
       </div>
@@ -222,14 +215,7 @@ export function NovaAgentPanel({ scene, onSendMessage, isGenerating, enableStrea
             onPressEnter={() => handleSend()}
             disabled={isGenerating || isStreaming}
           />
-          <Button
-            type="primary"
-            icon={<Send />}
-            onClick={() => handleSend()}
-            disabled={isGenerating || isStreaming || !inputValue.trim()}
-          >
-            发送
-          </Button>
+          <UIButton className="rounded-l-none" leadingIcon={<Send />} onClick={() => handleSend()} disabled={isGenerating || isStreaming || !inputValue.trim()}>发送</UIButton>
         </Space.Compact>
       </div>
     </div>

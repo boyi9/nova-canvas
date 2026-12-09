@@ -1,4 +1,6 @@
 import { useState, useCallback, useEffect, useRef } from "react";
+
+import { UIButton } from "@/components/ui";
 import { cn } from "@/lib/utils";
 
 /** 从 File 数组构造最小可用的拖拽事件（浏览器原生 DataTransfer 不可构造）。 */
@@ -290,10 +292,11 @@ export function MaterialDropZone({
                   </div>
 
                   {/* 删除按钮 */}
-                  <button
+                  <UIButton
                     type="button"
+                    variant="ghost"
                     onClick={() => onRemove(material.id)}
-                    className="absolute top-1 left-1 opacity-0 group-hover:opacity-100 transition-opacity p-1 rounded hover:bg-red-100 text-red-500"
+                    className="absolute top-1 left-1 opacity-0 group-hover:opacity-100 transition-opacity p-1 rounded hover:bg-red-100 text-red-500 size-6 p-0"
                     title="移除"
                   >
                     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
@@ -301,7 +304,7 @@ export function MaterialDropZone({
                       <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6" />
                       <path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
                     </svg>
-                  </button>
+                  </UIButton>
                 </div>
 
                 {/* 信息 */}

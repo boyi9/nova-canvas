@@ -129,9 +129,9 @@ export function ScriptRunner({ open, onClose }: Props) {
                                 {scripts.map((def) => (
                                     <div key={def.id} className="flex items-center gap-1 rounded-xl border border-border px-2 py-1 text-xs">
                                         <Terminal className="size-3.5" />
-                                        <button type="button" className="underline" onClick={() => loadSaved(def)}>
+                                        <UIButton variant="ghost" type="button" className="underline h-auto p-0" onClick={() => loadSaved(def)}>
                                             {def.name}
-                                        </button>
+                                        </UIButton>
                                         <UIButton size="xs" variant="ghost" className="text-primary underline-offset-2 hover:underline" onClick={() => void runSaved(def.id)}>
                                             {t("scripts.run")}
                                         </UIButton>

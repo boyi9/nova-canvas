@@ -1,4 +1,6 @@
 import { useState, useRef, useEffect } from "react";
+
+import { UIButton } from "@/components/ui";
 import { cn } from "@/lib/utils";
 
 interface CommandInputProps {
@@ -124,19 +126,21 @@ export function CommandInput({
       {showSuggestions && suggestions.length > 0 && (
         <div className="absolute z-10 mt-1 w-full max-h-48 overflow-y-auto bg-white border border-gray-200 rounded-lg shadow-lg">
           {suggestions.map((s, i) => (
-            <button
+            <UIButton
               key={s}
               type="button"
+              variant="ghost"
               onClick={() => applySuggestion(s)}
               onMouseEnter={() => setSuggestionIndex(i)}
               className={cn(
                 "w-full px-4 py-2 text-left text-sm text-gray-700 hover:bg-blue-50 transition-colors",
-                i === suggestionIndex && "bg-blue-50 text-blue-700"
+                i === suggestionIndex && "bg-blue-50 text-blue-700",
+                "h-auto justify-start whitespace-normal"
               )}
             >
               <span className="text-muted-foreground mr-2">↳</span>
               <span className="font-mono text-[12px]">{s}</span>
-            </button>
+            </UIButton>
           ))}
         </div>
       )}

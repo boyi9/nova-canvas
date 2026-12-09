@@ -1,7 +1,8 @@
-import { App, Button, Drawer, Input, Space, Switch } from "antd";
+import { App, Drawer, Input, Space, Switch } from "antd";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 
+import { UIButton } from "@/components/ui";
 import type { PromptSource } from "@/services/api/prompt-source-presets";
 
 export function PromptSourceEditorDrawer({ open, source, onSave, onClose }: { open: boolean; source: PromptSource | null; onSave: (source: PromptSource) => void; onClose: () => void }) {
@@ -36,10 +37,10 @@ export function PromptSourceEditorDrawer({ open, source, onSave, onClose }: { op
             styles={{ body: { paddingTop: 16 } }}
             extra={
                 <Space>
-                    <Button onClick={onClose}>{t("common.cancel")}</Button>
-                    <Button type="primary" onClick={save}>
+                    <UIButton variant="soft" onClick={onClose}>{t("common.cancel")}</UIButton>
+                    <UIButton onClick={save}>
                         {t("common.save")}
-                    </Button>
+                    </UIButton>
                 </Space>
             }
         >

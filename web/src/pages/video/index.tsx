@@ -549,14 +549,15 @@ export default function VideoPage() {
                                             <img src={item.dataUrl} alt={item.name} className="size-full object-cover" />
                                             <span className="absolute left-1 top-1 rounded bg-black/60 px-1.5 py-0.5 text-[10px] font-medium text-white">{seedanceReferenceLabel("image", index)}</span>
                                             <ReferenceOrderButtons index={index} total={references.length} onMove={(offset) => setReferences((value) => moveListItem(value, index, offset))} />
-                                            <button
+                                            <UIButton
+                                                variant="ghost"
                                                 type="button"
-                                                className="absolute right-1 top-1 hidden size-6 items-center justify-center rounded bg-black/60 text-white group-hover:flex"
+                                                className="absolute right-1 top-1 hidden size-6 items-center justify-center rounded bg-black/60 text-white group-hover:flex p-0"
                                                 onClick={() => setReferences((value) => value.filter((ref) => ref.id !== item.id))}
                                                 aria-label={t("videoWorkbench.removeImage")}
                                             >
                                                 <Trash2 className="size-3.5" />
-                                            </button>
+                                            </UIButton>
                                         </div>
                                     ))}
                                     {!references.length ? (
@@ -587,14 +588,15 @@ export default function VideoPage() {
                                             <video src={item.url} className="size-full object-cover" muted preload="metadata" />
                                             <span className="absolute left-1 top-1 rounded bg-black/60 px-1.5 py-0.5 text-[10px] font-medium text-white">{seedanceReferenceLabel("video", index)}</span>
                                             <ReferenceOrderButtons index={index} total={videoReferences.length} onMove={(offset) => setVideoReferences((value) => moveListItem(value, index, offset))} />
-                                            <button
+                                            <UIButton
+                                                variant="ghost"
                                                 type="button"
-                                                className="absolute right-1 top-1 hidden size-6 items-center justify-center rounded bg-black/60 text-white group-hover:flex"
+                                                className="absolute right-1 top-1 hidden size-6 items-center justify-center rounded bg-black/60 text-white group-hover:flex p-0"
                                                 onClick={() => setVideoReferences((value) => value.filter((ref) => ref.id !== item.id))}
                                                 aria-label={t("videoWorkbench.removeVideo")}
                                             >
                                                 <Trash2 className="size-3.5" />
-                                            </button>
+                                            </UIButton>
                                         </div>
                                     ))}
                                     {!videoReferences.length ? (
@@ -629,14 +631,15 @@ export default function VideoPage() {
                                             </div>
                                             <audio src={item.url} controls className="h-8 w-full" preload="metadata" />
                                             <ReferenceOrderButtons index={index} total={audioReferences.length} onMove={(offset) => setAudioReferences((value) => moveListItem(value, index, offset))} />
-                                            <button
+                                            <UIButton
+                                                variant="ghost"
                                                 type="button"
-                                                className="absolute right-1 top-1 hidden size-6 items-center justify-center rounded bg-black/60 text-white group-hover:flex"
+                                                className="absolute right-1 top-1 hidden size-6 items-center justify-center rounded bg-black/60 text-white group-hover:flex p-0"
                                                 onClick={() => setAudioReferences((value) => value.filter((ref) => ref.id !== item.id))}
                                                 aria-label={t("videoWorkbench.removeAudio")}
                                             >
                                                 <Trash2 className="size-3.5" />
-                                            </button>
+                                            </UIButton>
                                         </div>
                                     ))}
                                     {!audioReferences.length ? (
@@ -897,9 +900,10 @@ function LogPanel({
 function LogCard({ log, selected, active, onSelectedChange, onClick }: { log: GenerationLog; selected: boolean; active: boolean; onSelectedChange: (checked: boolean) => void; onClick: () => void }) {
     const { t } = useTranslation();
     return (
-        <button
+        <UIButton
+            variant="ghost"
             type="button"
-            className={`block w-full rounded-lg border p-2 text-left transition ${active ? "border-foreground bg-blue-50 dark:border-foreground dark:bg-blue-950/20" : "border-border bg-background hover:bg-background dark:border-border dark:hover:bg-card"}`}
+            className={`block w-full rounded-lg border p-2 text-left transition ${active ? "border-foreground bg-blue-50 dark:border-foreground dark:bg-blue-950/20" : "border-border bg-background hover:bg-background dark:border-border dark:hover:bg-card"} h-auto justify-start whitespace-normal`}
             onClick={onClick}
         >
             <div className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-start gap-2">
@@ -921,7 +925,7 @@ function LogCard({ log, selected, active, onSelectedChange, onClick }: { log: Ge
                     </Tag>
                 </div>
             </div>
-        </button>
+        </UIButton>
     );
 }
 
