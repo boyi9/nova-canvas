@@ -1,10 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { App, Button, Collapse, Dropdown, Form, Input, Select, Tooltip } from "antd";
-import type { MenuProps } from "antd";
 import { Check, ChevronDown, CircleAlert, FilePenLine, LoaderCircle, LockKeyhole, MessageSquareText, Plus, RefreshCw, Search, Sparkles, Trash2, Workflow } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
-import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle, UIButton, UISwitch } from "@/components/ui";
+import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle, UIButton, DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger, UISwitch } from "@/components/ui";
 import { canvasThemes } from "@/lib/canvas-theme";
 import {
     createCodexSkill,
@@ -238,55 +237,6 @@ export function AgentSkillsView({ clientId }: { clientId: string }) {
         }
     };
     const codexBusy = sending || waiting;
-    const createMenu: MenuProps = {
-        items: [
-            {
-                key: "conversation",
-                icon: <MessageSquareText className="size-4" />,
-                disabled: codexBusy || !hasConversation,
-                label: (
-                    <div className="py-0.5">
-                        <div className="text-sm">{t("agent.skillManager.fromConversation")}</div>
-                        <div className="mt-0.5 text-xs" style={{ color: theme.node.muted }}>
-                            {t(codexBusy ? "agent.skillManager.availableAfterRun" : hasConversation ? "agent.skillManager.conversationDescription" : activeThreadId ? "agent.skillManager.noCompletedContent" : "agent.skillManager.startConversation")}
-                        </div>
-                    </div>
-                ),
-            },
-            {
-                key: "canvas",
-                icon: <Workflow className="size-4" />,
-                disabled: codexBusy || !hasCanvas,
-                label: (
-                    <div className="py-0.5">
-                        <div className="text-sm">{t("agent.skillManager.fromCanvas")}</div>
-                        <div className="mt-0.5 text-xs" style={{ color: theme.node.muted }}>
-                            {t(codexBusy ? "agent.skillManager.availableAfterRun" : hasCanvas ? "agent.skillManager.canvasDescription" : "agent.skillManager.canvasUnavailable")}
-                        </div>
-                    </div>
-                ),
-            },
-            { type: "divider" as const },
-            {
-                key: "manual",
-                icon: <FilePenLine className="size-4" />,
-                label: (
-                    <div className="py-0.5">
-                        <div className="text-sm">{t("agent.skillManager.blankCreate")}</div>
-                        <div className="mt-0.5 text-xs" style={{ color: theme.node.muted }}>
-                            {t("agent.skillManager.blankDescription")}
-                        </div>
-                    </div>
-                ),
-            },
-        ],
-        onClick: ({ key }) => {
-            if (key === "manual") {
-                setDraft(null);
-                setEditor({ mode: "create" });
-            } else void generateDraft(key as SkillDraftSource);
-        },
-    };
 
     return (
         <div className="flex min-h-0 flex-1 flex-col">
@@ -310,11 +260,52 @@ export function AgentSkillsView({ clientId }: { clientId: string }) {
                                 onClick={() => void refresh()}
                             />
                         </Tooltip>
-                        <Dropdown trigger={["click"]} placement="bottomRight" open={createMenuOpen} onOpenChange={setCreateMenuOpen} disabled={!connected || !clientId || Boolean(generatingSource)} menu={createMenu}>
-                            <Button type="text" className="!h-8 !px-2" aria-haspopup="menu" aria-expanded={createMenuOpen} disabled={!connected || !clientId} loading={Boolean(generatingSource)} icon={<Plus className="size-4" />}>
-                                {t("agent.skillManager.createSkill")} <ChevronDown className="size-3.5 opacity-60" />
-                            </Button>
-                        </Dropdown>
+                        <DropdownMenu open={createMenuOpen} onOpenChange={setCreateMenuOpen}>
+                            <DropdownMenuTrigger asChild>
+                                <UIButton size="sm" variant="ghost" className="h-8 px-2" aria-expanded={createMenuOpen} disabled={!connected || !clientId} loading={Boolean(generatingSource)} leadingIcon={<Plus className="size-4" />}>
+                                    {t("agent.skillManager.createSkill")} <ChevronDown className="size-3.5 opacity-60" />
+                                </UIButton>
+                            </DropdownMenuTrigger>
+                            <DropdownMenuContent align="end" className="min-w-64">
+                                <DropdownMenuItem disabled={codexBusy || !hasConversation} onSelect={() => void generateDraft("conversation")}>
+                                    <MessageSquareText className="size-4" />
+                                    <div className="py-0.5">
+                                        <div className="text-sm">{t("agent.skillManager.fromConversation")}</div>
+                                        <div className="mt-0.5 text-xs text-muted-foreground">
+                                            {t(
+                                                codexBusy
+                                                    ? "agent.skillManager.availableAfterRun"
+                                                    : hasConversation
+                                                      ? "agent.skillManager.conversationDescription"
+                                                      : activeThreadId
+                                                        ? "agent.skillManager.noCompletedContent"
+                                                        : "agent.skillManager.startConversation",
+                                            )}
+                                        </div>
+                                    </div>
+                                </DropdownMenuItem>
+                                <DropdownMenuItem disabled={codexBusy || !hasCanvas} onSelect={() => void generateDraft("canvas")}>
+                                    <Workflow className="size-4" />
+                                    <div className="py-0.5">
+                                        <div className="text-sm">{t("agent.skillManager.fromCanvas")}</div>
+                                        <div className="mt-0.5 text-xs text-muted-foreground">{t(codexBusy ? "agent.skillManager.availableAfterRun" : hasCanvas ? "agent.skillManager.canvasDescription" : "agent.skillManager.canvasUnavailable")}</div>
+                                    </div>
+                                </DropdownMenuItem>
+                                <DropdownMenuSeparator />
+                                <DropdownMenuItem
+                                    onSelect={() => {
+                                        setDraft(null);
+                                        setEditor({ mode: "create" });
+                                    }}
+                                >
+                                    <FilePenLine className="size-4" />
+                                    <div className="py-0.5">
+                                        <div className="text-sm">{t("agent.skillManager.blankCreate")}</div>
+                                        <div className="mt-0.5 text-xs text-muted-foreground">{t("agent.skillManager.blankDescription")}</div>
+                                    </div>
+                                </DropdownMenuItem>
+                            </DropdownMenuContent>
+                        </DropdownMenu>
                     </div>
                 </div>
                 <div className="mt-3 flex gap-2">

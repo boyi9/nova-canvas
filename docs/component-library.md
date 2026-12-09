@@ -82,17 +82,17 @@
 - 判定：解析每个文件的 import 来源——组件从 `@/components/ui` 引入计为「复用」，从 `antd` 引入或裸标签计为「未复用」。
 - 整体复用率 = 5 个可量化分类的 `shared / (shared + legacy)`。
 
-### 3.1 当前基线（2026-12-09 批次 9B-2 迁移后实测）
+### 3.1 当前基线（2026-12-09 批次 10 迁移后实测）
 
 | 分类 | 复用 | 未复用(antd/原生) | 总数 | 复用率 |
 | --- | --- | --- | --- | --- |
-| buttons | 184 | 301 | 485 | 37.9% |
+| buttons | 205 | 280 | 485 | 42.3% |
 | forms | 91 | 152 | 243 | 37.4% |
 | modals | 50 | 0 | 50 | **100%** |
-| dropdowns | 0 | 4 | 4 | 0% |
+| dropdowns | 2 | 2 | 4 | 50% |
 | colors | 0 | 4 | 4 | 0% |
 | property-panel（新增采纳） | 0 | — | — | 采纳计数 0 |
-| **整体** | **325** | **457** | **786** | **41.3%** |
+| **整体** | **348** | **438** | **786** | **44.3%** |
 
 - 批次 1：`canvas-compliance-modal`、`prompt-library`、`prompt-detail-dialog`、`prompt-select-dialog`、`version-release-modal`、`membership-onboarding`（2 处）、`ai-provider-chat` —— 8 处 `Modal→Dialog`，并顺带迁移同文件的 Button/Input/Select/TextArea/Tag。
 - 批次 2：`hit-fission`、`video-generator`、`batch-hero-image`、`ecommerce-full-flow`、`script-runner`、`scenario-studio` —— 6 处 `Modal→Dialog` + antd `Select/Input/TextArea/Button/Tag` 全量转库组件（Radix Select 为子树结构，一个下拉 = `Select/SelectTrigger/SelectContent/SelectItem×N` 多个标签实例，切换后实例计数被天然放大、总数分母也随之增长；口径偏乐观但均为真实采纳，后续批次可考虑按控件实例归一化）。
@@ -114,7 +114,9 @@
 - 批次 9B-1（Button 清扫第四轮）：`agent-skills-view` 3 处独立 Button→UIButton + Switch→UISwitch（Tooltip/Dropdown 包裹的 4 处与 Dropdown 本体留下一并迁移）、`app-config-modal` 8 处 Button→UIButton（图标-only 删除按钮补 aria-label）。按钮 29.3%→31.3%，整体 35.9%→37.3%。验证：typecheck/301单测/lint 0err/build/E2E 37/37。
 - 批次 9B-2（Button 清扫第五轮 + ref 转发）：`UIButton` 显式转发 `ref`（React 19 ref-as-prop，使 rc-trigger 系 Tooltip/Upload/Popconfirm 内可安全使用库按钮）；`VideoEditor` 18 处 Button→UIButton；`CollabPanel` 14 处 Button→UIButton（触发 Modal.confirm 的按钮转换、confirm 行为保留）。按钮 31.3%→37.9%，整体 37.3%→41.3%。验证：typecheck/301单测/lint 0err/build/E2E 37/37。
 
-**结论：应用侧组件复用率当前为 41.3%（批次 9B-2 后）。剩余集中地：** antd Button 301 个（canvas-top-bar 16、project.tsx 及 prompts/config 系/散页——下一批主战场）；forms 152（画布组件手写原生 input 为主，含合理保留的 file/range input）；dropdowns 4（canvas-top-bar/skills-view/CollabPanel 等 Dropdown+menu 对象 API 处）与 colors 4 为小尾巴；命令式 Modal.confirm（CollabPanel×3）待改状态驱动。该指标不是“组件不存在”，而是“存量页面尚未迁移”——按批次推进中。
+- 批次 10（顶栏与下拉战场）：`canvas-top-bar` 16 处 antd Button→UIButton（ghost+canvasThemes 内联样式保留，`!` 前缀类修正为 twMerge 兼容写法）、1 处 Dropdown(menu 对象 API)→DropdownMenu(19 项+分隔线+destructive 删除当前项目+MenuLabel 快捷键)、4 处原生 button→UIButton ghost；`agent-skills-view` createMenu→DropdownMenu（conversation/canvas/manual 三项，删除 MenuProps 对象）。按钮 37.9%→42.3%，下拉 0%→50%，整体 41.3%→44.3%。剩余 dropdown 2 处在 `agent-chat-composer`（ConfirmationOption 选中态标签+Tooltip 嵌套，留下一批）。验证：typecheck/301单测/lint 0err/build/E2E 37/37。
+
+**结论：应用侧组件复用率当前为 44.3%（批次 10 后）。剩余集中地：** antd Button 280 个（project.tsx 与 prompts/config 系/散页/agent 组件——到 80% 的决定性工程）；forms 152（画布组件手写原生 input 为主，含合理保留的 file/range input）；dropdowns 2（agent-chat-composer）与 colors 4 为小尾巴；命令式 Modal.confirm（CollabPanel×3）待改状态驱动。该指标不是"组件不存在"，而是"存量页面尚未迁移"——按批次推进中。
 
 ### 3.2 迁移到 ≥80% 的计划
 

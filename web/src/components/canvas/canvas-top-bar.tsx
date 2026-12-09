@@ -31,10 +31,10 @@ import {
     Upload,
     Users,
 } from "lucide-react";
-import { Button, Dropdown, Tooltip } from "antd";
+import { Tooltip } from "antd";
 import { useTranslation } from "react-i18next";
 
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger, UIButton } from "@/components/ui";
 import { UserStatusActions } from "@/components/layout/user-status-actions";
 import { canvasThemes } from "@/lib/canvas-theme";
 import { useCanvasSidePanelStore } from "@/stores/use-canvas-side-panel-store";
@@ -150,7 +150,8 @@ export function CanvasTopBar({
             <div className="pointer-events-none absolute left-0 right-0 top-0 z-50 flex h-16 items-center justify-between pl-1 pr-4">
                 <div className="pointer-events-auto flex min-w-0 items-center gap-2">
                     <Tooltip title={sidePanelOpen ? t("canvas.collapsePanel") : t("canvas.expandPanel")}>
-                        <button
+                        <UIButton
+                            variant="ghost"
                             type="button"
                             onClick={toggleSidePanel}
                             aria-label={sidePanelOpen ? t("canvas.collapsePanel") : t("canvas.expandPanel")}
@@ -158,38 +159,84 @@ export function CanvasTopBar({
                             style={{ color: theme.node.text }}
                         >
                             {sidePanelOpen ? <PanelLeftClose className="size-4" /> : <PanelLeftOpen className="size-4" />}
-                        </button>
+                        </UIButton>
                     </Tooltip>
-                    <Dropdown
-                        trigger={["click"]}
-                        menu={{
-                            items: [
-                                { key: "home", icon: <Home className="size-4" />, label: t("canvas.home"), onClick: onHome },
-                                { key: "docs", icon: <BookOpen className="size-4" />, label: t("canvas.docs"), onClick: () => window.open(DOCS_URL, "_blank", "noopener,noreferrer") },
-                                { key: "projects", icon: <Images className="size-4" />, label: t("canvas.projects"), onClick: onProjects },
-                                { type: "divider" },
-                                { key: "new", icon: <Plus className="size-4" />, label: t("canvas.create"), onClick: onCreateProject },
-                                { key: "delete", danger: true, icon: <Trash2 className="size-4" />, label: t("canvas.deleteCurrent"), onClick: onDeleteProject },
-                                { type: "divider" },
-                                { key: "import", icon: <Upload className="size-4" />, label: t("canvas.importAsset"), onClick: onImportImage },
-                                { key: "export", icon: <Download className="size-4" />, label: t("canvas.exportCurrent"), onClick: onExportProject },
-                                { key: "exportJianYing", icon: <Film className="size-4" />, label: t("canvas.exportJianYing"), onClick: onExportJianYing },
-                                { key: "exportSvg", icon: <FileImage className="size-4" />, label: t("canvas.exportSvg"), onClick: onExportSvg },
-                                { key: "exportPptx", icon: <Presentation className="size-4" />, label: t("canvas.exportPptx"), onClick: onExportPptx },
-                                { key: "compliance", icon: <ShieldCheck className="size-4" />, label: t("canvas.compliance"), onClick: onCheckCompliance },
-                                { key: "collab", icon: <Users className="size-4" />, label: t("collab.title"), onClick: onOpenCollab },
-                                { key: "recipes", icon: <BookMarked className="size-4" />, label: t("canvas.recipe"), onClick: onOpenRecipes },
-                                { key: "runWorkflow", icon: <Play className="size-4" />, label: t("canvas.runWorkflow"), onClick: onRunWorkflow },
-                                { type: "divider" },
-                                { key: "undo", disabled: !canUndo, icon: <Undo2 className="size-4" />, label: <MenuLabel text={t("canvas.undo")} shortcut="⌘ Z" />, onClick: onUndo },
-                                { key: "redo", disabled: !canRedo, icon: <Redo2 className="size-4" />, label: <MenuLabel text={t("canvas.redo")} shortcut="⌘ ⇧ Z / ⌘ Y" />, onClick: onRedo },
-                            ],
-                        }}
-                    >
-                        <button type="button" className="grid size-7 place-items-center rounded-full transition hover:bg-black/5 dark:hover:bg-white/10" style={{ color: theme.node.text }} aria-label={t("canvas.openMenu")}>
-                            <Menu className="size-4" />
-                        </button>
-                    </Dropdown>
+                    <DropdownMenu>
+                        <DropdownMenuTrigger asChild>
+                            <UIButton variant="ghost" type="button" className="grid size-7 rounded-full transition hover:bg-black/5 dark:hover:bg-white/10" style={{ color: theme.node.text }} aria-label={t("canvas.openMenu")}>
+                                <Menu className="size-4" />
+                            </UIButton>
+                        </DropdownMenuTrigger>
+                        <DropdownMenuContent align="start">
+                            <DropdownMenuItem onSelect={onHome}>
+                                <Home className="size-4" />
+                                {t("canvas.home")}
+                            </DropdownMenuItem>
+                            <DropdownMenuItem onSelect={() => window.open(DOCS_URL, "_blank", "noopener,noreferrer")}>
+                                <BookOpen className="size-4" />
+                                {t("canvas.docs")}
+                            </DropdownMenuItem>
+                            <DropdownMenuItem onSelect={onProjects}>
+                                <Images className="size-4" />
+                                {t("canvas.projects")}
+                            </DropdownMenuItem>
+                            <DropdownMenuSeparator />
+                            <DropdownMenuItem onSelect={onCreateProject}>
+                                <Plus className="size-4" />
+                                {t("canvas.create")}
+                            </DropdownMenuItem>
+                            <DropdownMenuItem variant="destructive" onSelect={onDeleteProject}>
+                                <Trash2 className="size-4" />
+                                {t("canvas.deleteCurrent")}
+                            </DropdownMenuItem>
+                            <DropdownMenuSeparator />
+                            <DropdownMenuItem onSelect={onImportImage}>
+                                <Upload className="size-4" />
+                                {t("canvas.importAsset")}
+                            </DropdownMenuItem>
+                            <DropdownMenuItem onSelect={onExportProject}>
+                                <Download className="size-4" />
+                                {t("canvas.exportCurrent")}
+                            </DropdownMenuItem>
+                            <DropdownMenuItem onSelect={onExportJianYing}>
+                                <Film className="size-4" />
+                                {t("canvas.exportJianYing")}
+                            </DropdownMenuItem>
+                            <DropdownMenuItem onSelect={onExportSvg}>
+                                <FileImage className="size-4" />
+                                {t("canvas.exportSvg")}
+                            </DropdownMenuItem>
+                            <DropdownMenuItem onSelect={onExportPptx}>
+                                <Presentation className="size-4" />
+                                {t("canvas.exportPptx")}
+                            </DropdownMenuItem>
+                            <DropdownMenuItem onSelect={onCheckCompliance}>
+                                <ShieldCheck className="size-4" />
+                                {t("canvas.compliance")}
+                            </DropdownMenuItem>
+                            <DropdownMenuItem onSelect={onOpenCollab}>
+                                <Users className="size-4" />
+                                {t("collab.title")}
+                            </DropdownMenuItem>
+                            <DropdownMenuItem onSelect={onOpenRecipes}>
+                                <BookMarked className="size-4" />
+                                {t("canvas.recipe")}
+                            </DropdownMenuItem>
+                            <DropdownMenuItem onSelect={onRunWorkflow}>
+                                <Play className="size-4" />
+                                {t("canvas.runWorkflow")}
+                            </DropdownMenuItem>
+                            <DropdownMenuSeparator />
+                            <DropdownMenuItem disabled={!canUndo} onSelect={onUndo}>
+                                <Undo2 className="size-4" />
+                                <MenuLabel text={t("canvas.undo")} shortcut="⌘ Z" />
+                            </DropdownMenuItem>
+                            <DropdownMenuItem disabled={!canRedo} onSelect={onRedo}>
+                                <Redo2 className="size-4" />
+                                <MenuLabel text={t("canvas.redo")} shortcut="⌘ ⇧ Z / ⌘ Y" />
+                            </DropdownMenuItem>
+                        </DropdownMenuContent>
+                    </DropdownMenu>
 
                     <div ref={titleRef} className="flex min-w-0 items-center gap-2">
                         {isTitleEditing ? (
@@ -206,14 +253,15 @@ export function CanvasTopBar({
                                 style={{ color: theme.node.text }}
                             />
                         ) : (
-                            <button
+                            <UIButton
+                                variant="ghost"
                                 type="button"
-                                className="max-w-[280px] truncate border-b border-dashed border-transparent text-left text-lg font-semibold tracking-normal transition hover:border-current"
+                                className="max-w-[280px] truncate border-b border-dashed border-transparent px-0 text-left text-lg font-semibold tracking-normal transition hover:border-current"
                                 onDoubleClick={onStartTitleEditing}
                                 title={t("canvas.renameHint")}
                             >
                                 {title}
-                            </button>
+                            </UIButton>
                         )}
                     </div>
                     <CompactAgentStatus status={compactAgentStatus} onClick={onToggleAgent} />
@@ -223,191 +271,191 @@ export function CanvasTopBar({
                     <UserStatusActions variant="canvas" onOpenShortcuts={() => setShortcutsOpen(true)} onOpenPlugins={onOpenPlugins} />
                     <span className="h-6 w-px" style={{ background: theme.toolbar.border }} />
                     <Tooltip title={t("canvas.autoLink")}>
-                        <Button
-                            type="text"
-                            className="!h-10 !rounded-xl !px-3 !font-medium"
+                        <UIButton
+                            variant="ghost"
+                            className="h-10 rounded-xl px-3 font-medium"
                             style={{ background: theme.toolbar.panel, color: theme.node.text, boxShadow: "0 10px 30px rgba(28,25,23,.10)" }}
-                            icon={<Link2 className="size-4" />}
+                            leadingIcon={<Link2 className="size-4" />}
                             onClick={onAutoLink}
                             aria-label={t("canvas.autoLink")}
                         >
                             <BarLabel>{t("canvas.autoLink")}</BarLabel>
-                        </Button>
+                        </UIButton>
                     </Tooltip>
-                    <Button
-                        type="text"
-                        className="!h-10 !rounded-xl !px-3 !font-medium"
+                    <UIButton
+                        variant="ghost"
+                        className="h-10 rounded-xl px-3 font-medium"
                         style={{ background: theme.toolbar.panel, color: theme.node.text, boxShadow: "0 10px 30px rgba(28,25,23,.10)" }}
-                        icon={<BookMarked className="size-4" />}
+                        leadingIcon={<BookMarked className="size-4" />}
                         onClick={onOpenRecipes}
                         aria-label={t("canvas.recipe")}
                     >
                         <BarLabel>{t("canvas.recipe")}</BarLabel>
-                    </Button>
+                    </UIButton>
                     <Tooltip title={t("canvas.runWorkflow")}>
-                        <Button
-                            type="text"
-                            className="!h-10 !rounded-xl !px-3 !font-medium"
+                        <UIButton
+                            variant="ghost"
+                            className="h-10 rounded-xl px-3 font-medium"
                             style={{ background: theme.toolbar.panel, color: theme.node.text, boxShadow: "0 10px 30px rgba(28,25,23,.10)" }}
-                            icon={<Play className="size-4" />}
+                            leadingIcon={<Play className="size-4" />}
                             onClick={onRunWorkflow}
                             aria-label={t("canvas.runWorkflow")}
                         >
                             <BarLabel>{t("canvas.runWorkflow")}</BarLabel>
-                        </Button>
+                        </UIButton>
                     </Tooltip>
                     <Tooltip title={t("canvas.detailLayout")}>
-                        <Button
-                            type="text"
-                            className="!h-10 !rounded-xl !px-3 !font-medium"
+                        <UIButton
+                            variant="ghost"
+                            className="h-10 rounded-xl px-3 font-medium"
                             style={{ background: theme.toolbar.panel, color: theme.node.text, boxShadow: "0 10px 30px rgba(28,25,23,.10)" }}
-                            icon={<Rows3 className="size-4" />}
+                            leadingIcon={<Rows3 className="size-4" />}
                             onClick={onArrangeDetailPage}
                             aria-label={t("canvas.detailLayout")}
                         >
                             <BarLabel>{t("canvas.detailLayout")}</BarLabel>
-                        </Button>
+                        </UIButton>
                     </Tooltip>
                     <Tooltip title={t("aiChat.title")}>
-                        <Button
-                            type="text"
-                            className="!h-10 !rounded-xl !px-3 !font-medium"
+                        <UIButton
+                            variant="ghost"
+                            className="h-10 rounded-xl px-3 font-medium"
                             style={{ background: theme.toolbar.panel, color: theme.node.text, boxShadow: "0 10px 30px rgba(28,25,23,.10)" }}
-                            icon={<Sparkles className="size-4" />}
+                            leadingIcon={<Sparkles className="size-4" />}
                             onClick={onOpenProviderChat}
                             aria-label={t("aiChat.title")}
                         >
                             <BarLabel>{t("aiChat.title")}</BarLabel>
-                        </Button>
+                        </UIButton>
                     </Tooltip>
                     <Tooltip title={t("batchImage.title")}>
-                        <Button
-                            type="text"
-                            className="!h-10 !rounded-xl !px-3 !font-medium"
+                        <UIButton
+                            variant="ghost"
+                            className="h-10 rounded-xl px-3 font-medium"
                             style={{ background: theme.toolbar.panel, color: theme.node.text, boxShadow: "0 10px 30px rgba(28,25,23,.10)" }}
-                            icon={<Images className="size-4" />}
+                            leadingIcon={<Images className="size-4" />}
                             onClick={onOpenBatchImage}
                             aria-label={t("batchImage.title")}
                         >
                             <BarLabel>{t("batchImage.title")}</BarLabel>
-                        </Button>
+                        </UIButton>
                     </Tooltip>
                     <Tooltip title={t("scripts.title")}>
-                        <Button
-                            type="text"
-                            className="!h-10 !rounded-xl !px-3 !font-medium"
+                        <UIButton
+                            variant="ghost"
+                            className="h-10 rounded-xl px-3 font-medium"
                             style={{ background: theme.toolbar.panel, color: theme.node.text, boxShadow: "0 10px 30px rgba(28,25,23,.10)" }}
-                            icon={<Terminal className="size-4" />}
+                            leadingIcon={<Terminal className="size-4" />}
                             onClick={onOpenScripts}
                             aria-label={t("scripts.title")}
                         >
                             <BarLabel>{t("scripts.title")}</BarLabel>
-                        </Button>
+                        </UIButton>
                     </Tooltip>
                     <Tooltip title={t("video.title")}>
-                        <Button
-                            type="text"
-                            className="!h-10 !rounded-xl !px-3 !font-medium"
+                        <UIButton
+                            variant="ghost"
+                            className="h-10 rounded-xl px-3 font-medium"
                             style={{ background: theme.toolbar.panel, color: theme.node.text, boxShadow: "0 10px 30px rgba(28,25,23,.10)" }}
-                            icon={<Film className="size-4" />}
+                            leadingIcon={<Film className="size-4" />}
                             onClick={onOpenVideo}
                             aria-label={t("video.title")}
                         >
                             <BarLabel>{t("video.title")}</BarLabel>
-                        </Button>
+                        </UIButton>
                     </Tooltip>
                     <Tooltip title={t("fission.title")}>
-                        <Button
-                            type="text"
-                            className="!h-10 !rounded-xl !px-3 !font-medium"
+                        <UIButton
+                            variant="ghost"
+                            className="h-10 rounded-xl px-3 font-medium"
                             style={{ background: theme.toolbar.panel, color: theme.node.text, boxShadow: "0 10px 30px rgba(28,25,23,.10)" }}
-                            icon={<Split className="size-4" />}
+                            leadingIcon={<Split className="size-4" />}
                             onClick={onOpenFission}
                             aria-label={t("fission.title")}
                         >
                             <BarLabel>{t("fission.title")}</BarLabel>
-                        </Button>
+                        </UIButton>
                     </Tooltip>
                     <Tooltip title={t("scenario.title")}>
-                        <Button
-                            type="text"
-                            className="!h-10 !rounded-xl !px-3 !font-medium"
+                        <UIButton
+                            variant="ghost"
+                            className="h-10 rounded-xl px-3 font-medium"
                             style={{ background: theme.toolbar.panel, color: theme.node.text, boxShadow: "0 10px 30px rgba(28,25,23,.10)" }}
-                            icon={<Clapperboard className="size-4" />}
+                            leadingIcon={<Clapperboard className="size-4" />}
                             onClick={onOpenScenario}
                             aria-label={t("scenario.title")}
                         >
                             <BarLabel>{t("scenario.title")}</BarLabel>
-                        </Button>
+                        </UIButton>
                     </Tooltip>
                     <Tooltip title={t("promptLib.title")}>
-                        <Button
-                            type="text"
-                            className="!h-10 !rounded-xl !px-3 !font-medium"
+                        <UIButton
+                            variant="ghost"
+                            className="h-10 rounded-xl px-3 font-medium"
                             style={{ background: theme.toolbar.panel, color: theme.node.text, boxShadow: "0 10px 30px rgba(28,25,23,.10)" }}
-                            icon={<Library className="size-4" />}
+                            leadingIcon={<Library className="size-4" />}
                             onClick={onOpenPromptLibrary}
                             aria-label={t("promptLib.title")}
                         >
                             <BarLabel>{t("promptLib.title")}</BarLabel>
-                        </Button>
+                        </UIButton>
                     </Tooltip>
                     <Tooltip title={t("canvasCompliance.title")}>
-                        <Button
-                            type="text"
-                            className="!h-10 !rounded-xl !px-3 !font-medium"
+                        <UIButton
+                            variant="ghost"
+                            className="h-10 rounded-xl px-3 font-medium"
                             style={{ background: theme.toolbar.panel, color: theme.node.text, boxShadow: "0 10px 30px rgba(28,25,23,.10)" }}
-                            icon={<ShieldCheck className="size-4" />}
+                            leadingIcon={<ShieldCheck className="size-4" />}
                             onClick={onOpenCanvasCompliance}
                             aria-label={t("canvasCompliance.title")}
                         >
                             <BarLabel>{t("canvasCompliance.title")}</BarLabel>
-                        </Button>
+                        </UIButton>
                     </Tooltip>
                     <Tooltip title={t("flow.title")}>
-                        <Button
-                            type="text"
-                            className="!h-10 !rounded-xl !px-3 !font-medium"
+                        <UIButton
+                            variant="ghost"
+                            className="h-10 rounded-xl px-3 font-medium"
                             style={{ background: theme.toolbar.panel, color: theme.node.text, boxShadow: "0 10px 30px rgba(28,25,23,.10)" }}
-                            icon={<ShoppingBag className="size-4" />}
+                            leadingIcon={<ShoppingBag className="size-4" />}
                             onClick={onOpenEcommerceFlow}
                             aria-label={t("flow.title")}
                         >
                             <BarLabel>{t("flow.title")}</BarLabel>
-                        </Button>
+                        </UIButton>
                     </Tooltip>
-                    <Button
-                        type="text"
-                        className="!h-10 !rounded-xl !px-3 !font-medium"
+                    <UIButton
+                        variant="ghost"
+                        className="h-10 rounded-xl px-3 font-medium"
                         style={{ background: agentOpen ? theme.toolbar.activeBg : theme.toolbar.panel, color: theme.node.text, boxShadow: "0 10px 30px rgba(28,25,23,.10)" }}
-                        icon={<Bot className="size-4" />}
+                        leadingIcon={<Bot className="size-4" />}
                         onClick={onToggleAgent}
                     >
                         <BarLabel>Agent</BarLabel>
-                    </Button>
+                    </UIButton>
                     <Tooltip title={t("onboarding.title")}>
-                        <Button
-                            type="text"
-                            className="!h-10 !rounded-xl !px-3 !font-medium"
+                        <UIButton
+                            variant="ghost"
+                            className="h-10 rounded-xl px-3 font-medium"
                             style={{ background: theme.toolbar.panel, color: theme.node.text, boxShadow: "0 10px 30px rgba(28,25,23,.10)" }}
-                            icon={<BookOpen className="size-4" />}
+                            leadingIcon={<BookOpen className="size-4" />}
                             onClick={onOpenOnboarding}
                             aria-label={t("onboarding.title")}
                         >
                             <BarLabel>{t("onboarding.title")}</BarLabel>
-                        </Button>
+                        </UIButton>
                     </Tooltip>
                     <Tooltip title={t("membership.title")}>
-                        <Button
-                            type="text"
-                            className="!h-10 !rounded-xl !px-3 !font-medium"
+                        <UIButton
+                            variant="ghost"
+                            className="h-10 rounded-xl px-3 font-medium"
                             style={{ background: theme.toolbar.activeBg, color: theme.node.text, boxShadow: "0 10px 30px rgba(28,25,23,.10)" }}
-                            icon={<Crown className="size-4" />}
+                            leadingIcon={<Crown className="size-4" />}
                             onClick={onOpenMembership}
                             aria-label={t("membership.title")}
                         >
                             <BarLabel>{t("membership.title")}</BarLabel>
-                        </Button>
+                        </UIButton>
                     </Tooltip>
                 </div>
             </div>
@@ -461,10 +509,17 @@ function CompactAgentStatus({ status, onClick }: { status: { connected: boolean;
     const label = status.connected ? t("canvas.agentConnected") : status.enabled ? t("canvas.agentConnecting", { activity: status.activity || t("canvas.connecting") }) : t("canvas.agentDisconnected");
     const dotColor = status.connected ? "#22c55e" : status.enabled ? "#f59e0b" : theme.node.muted;
     return (
-        <button type="button" className="flex h-8 items-center gap-1.5 text-xs transition hover:opacity-75" style={{ color: status.connected ? "#16a34a" : status.enabled ? "#d97706" : theme.node.muted }} onClick={onClick} title={t("canvas.openAgent")}>
+        <UIButton
+            variant="ghost"
+            type="button"
+            className="flex h-8 items-center gap-1.5 px-2 text-xs transition hover:opacity-75"
+            style={{ color: status.connected ? "#16a34a" : status.enabled ? "#d97706" : theme.node.muted }}
+            onClick={onClick}
+            title={t("canvas.openAgent")}
+        >
             <span className="size-2 rounded-full" style={{ background: dotColor }} />
             <span className="max-w-[140px] truncate">{label}</span>
-        </button>
+        </UIButton>
     );
 }
 
