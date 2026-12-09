@@ -218,8 +218,10 @@ test("nodes, style, connections and viewport survive a page reload", async ({ pa
     await rectangle.dblclick();
     const stylePanel = page.getByTestId("canvas-shape-style-panel");
     await expect(stylePanel).toBeVisible();
-    await stylePanel.locator('[data-color-field="fill"] button[title="#2563eb"]').click();
+    await stylePanel.getByTestId("fill-color-trigger").click();
+    await page.getByTestId("ui-color-picker-content").locator('button[title="#2563eb"]').click();
     await expect(rectangle.locator('svg[data-shape-kind="rect"] rect')).toHaveAttribute("fill", "#2563eb");
+    await stylePanel.getByTestId("fill-color-trigger").click();
     await stylePanel.getByRole("button", { name: "关闭" }).click();
     await expect(stylePanel).toBeHidden();
 

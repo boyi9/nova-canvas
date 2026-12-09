@@ -1,4 +1,4 @@
-import type { ButtonHTMLAttributes, ReactNode } from "react";
+import type { ButtonHTMLAttributes, ReactNode, Ref } from "react";
 import { LoaderCircle } from "lucide-react";
 import { cva, type VariantProps } from "class-variance-authority";
 
@@ -47,6 +47,8 @@ const buttonVariants = cva(
 
 export type UIButtonProps = ButtonHTMLAttributes<HTMLButtonElement> &
     VariantProps<typeof buttonVariants> & {
+        /** React 19 ref-as-prop：antd Tooltip/Upload/Popconfirm(rc-trigger) 经 cloneElement 注入 ref 时直达 DOM button。 */
+        ref?: Ref<HTMLButtonElement>;
         loading?: boolean;
         /** 块级按钮（原型 .btn-block：宽度撑满容器） */
         block?: boolean;
@@ -55,9 +57,9 @@ export type UIButtonProps = ButtonHTMLAttributes<HTMLButtonElement> &
     };
 
 /** 通用按钮：统一尺寸、状态、焦点与图标布局，不绑定业务文案。 */
-export function UIButton({ className, variant, size, loading = false, block = false, leadingIcon, trailingIcon, children, disabled, type = "button", ...props }: UIButtonProps) {
+export function UIButton({ className, variant, size, loading = false, block = false, leadingIcon, trailingIcon, children, disabled, type = "button", ref, ...props }: UIButtonProps) {
     return (
-        <button type={type} className={cn(buttonVariants({ variant, size }), block && "w-full", className)} disabled={disabled || loading} aria-busy={loading || undefined} {...props}>
+        <button ref={ref} type={type} className={cn(buttonVariants({ variant, size }), block && "w-full", className)} disabled={disabled || loading} aria-busy={loading || undefined} {...props}>
             {loading ? <LoaderCircle className="animate-spin" aria-hidden /> : leadingIcon}
             {children}
             {loading ? null : trailingIcon}

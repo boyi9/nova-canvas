@@ -82,17 +82,17 @@
 - 判定：解析每个文件的 import 来源——组件从 `@/components/ui` 引入计为「复用」，从 `antd` 引入或裸标签计为「未复用」。
 - 整体复用率 = 5 个可量化分类的 `shared / (shared + legacy)`。
 
-### 3.1 当前基线（2026-12-09 批次 10 迁移后实测）
+### 3.1 当前基线（2026-12-09 批次 11 迁移后实测）
 
 | 分类 | 复用 | 未复用(antd/原生) | 总数 | 复用率 |
 | --- | --- | --- | --- | --- |
-| buttons | 205 | 280 | 485 | 42.3% |
+| buttons | 205 | 278 | 483 | 42.4% |
 | forms | 91 | 152 | 243 | 37.4% |
 | modals | 50 | 0 | 50 | **100%** |
-| dropdowns | 2 | 2 | 4 | 50% |
-| colors | 0 | 4 | 4 | 0% |
+| dropdowns | 4 | 0 | 4 | **100%** |
+| colors | 4 | 0 | 4 | **100%** |
 | property-panel（新增采纳） | 0 | — | — | 采纳计数 0 |
-| **整体** | **348** | **438** | **786** | **44.3%** |
+| **整体** | **354** | **430** | **784** | **45.2%** |
 
 - 批次 1：`canvas-compliance-modal`、`prompt-library`、`prompt-detail-dialog`、`prompt-select-dialog`、`version-release-modal`、`membership-onboarding`（2 处）、`ai-provider-chat` —— 8 处 `Modal→Dialog`，并顺带迁移同文件的 Button/Input/Select/TextArea/Tag。
 - 批次 2：`hit-fission`、`video-generator`、`batch-hero-image`、`ecommerce-full-flow`、`script-runner`、`scenario-studio` —— 6 处 `Modal→Dialog` + antd `Select/Input/TextArea/Button/Tag` 全量转库组件（Radix Select 为子树结构，一个下拉 = `Select/SelectTrigger/SelectContent/SelectItem×N` 多个标签实例，切换后实例计数被天然放大、总数分母也随之增长；口径偏乐观但均为真实采纳，后续批次可考虑按控件实例归一化）。
@@ -116,11 +116,13 @@
 
 - 批次 10（顶栏与下拉战场）：`canvas-top-bar` 16 处 antd Button→UIButton（ghost+canvasThemes 内联样式保留，`!` 前缀类修正为 twMerge 兼容写法）、1 处 Dropdown(menu 对象 API)→DropdownMenu(19 项+分隔线+destructive 删除当前项目+MenuLabel 快捷键)、4 处原生 button→UIButton ghost；`agent-skills-view` createMenu→DropdownMenu（conversation/canvas/manual 三项，删除 MenuProps 对象）。按钮 37.9%→42.3%，下拉 0%→50%，整体 41.3%→44.3%。剩余 dropdown 2 处在 `agent-chat-composer`（ConfirmationOption 选中态标签+Tooltip 嵌套，留下一批）。验证：typecheck/301单测/lint 0err/build/E2E 37/37。
 
-**结论：应用侧组件复用率当前为 44.3%（批次 10 后）。剩余集中地：** antd Button 280 个（project.tsx 与 prompts/config 系/散页/agent 组件——到 80% 的决定性工程）；forms 152（画布组件手写原生 input 为主，含合理保留的 file/range input）；dropdowns 2（agent-chat-composer）与 colors 4 为小尾巴；命令式 Modal.confirm（CollabPanel×3）待改状态驱动。该指标不是"组件不存在"，而是"存量页面尚未迁移"——按批次推进中。
+- 批次 11（colors/dropdowns 清零）：`ShapeStylePanel` 色板逻辑收敛到 UIColorPicker（移除手写色块网格与原生取色 input，触发器 testid 为 fill/stroke-color-trigger）、`NovaTextNode` 字体颜色、`SVGEditor` 填充/描边转 UIColorPicker；`agent-chat-composer` 2 处 Dropdown→DropdownMenu（ConfirmationOption 标签保留，Tooltip 外层不动）。**下拉 50%→100%、颜色 0%→100%**。E2E：canvas-shapes/canvas-state 颜色步骤改为弹层交互（发现 popover 选中后不自动关，会遮挡相邻触发器——脚本显式用自身 trigger 关闭），新增「色板自定义 HEX」回归用例（稳定子集 37→38，38/38 全绿）。另修正提交遗漏：button.tsx 的 ref 显式转发此前未入库，随本批提交。整体 44.3%→45.2%。验证：typecheck/301单测/lint 0err/build/E2E 38/38。
+
+**结论：应用侧组件复用率当前为 45.2%（批次 11 后）。弹窗/下拉/颜色三类已 100% 清零。剩余集中地：** antd Button 278 个（project.tsx 与 prompts/config 系/agent 组件/散页——到 80% 的决定性工程）；forms 152（画布组件手写原生 input，其中 file/hidden/range 属合理保留，真正可迁约百处）；命令式 Modal.confirm（CollabPanel×3）待改状态驱动。该指标不是“组件不存在”，而是“存量页面尚未迁移”——按批次推进中。
 
 ### 3.2 迁移到 ≥80% 的计划
 
-1. 已在 CI 加入 `UI Reuse Report` job（`node scripts/measure-ui-reuse.mjs --min=39`，随批次推进上调），作为**只增不减的棘轮**：任何删除/绕开复用导致低于地板的 PR 会被拦下。
+1. 已在 CI 加入 `UI Reuse Report` job（`node scripts/measure-ui-reuse.mjs --min=44`，随批次推进上调），作为**只增不减的棘轮**：任何删除/绕开复用导致低于地板的 PR 会被拦下。
 2. 按风险从低到高迁移：① 错误/空状态等无像素验收的独立页；② 弹窗 `Modal→Dialog`；③ 表单 `Input/Switch/Checkbox→UI*`；④ 高频 `Button→UIButton`（保留 loading/danger/size 映射）；⑤ 属性/样式面板（`ShapeStylePanel` 等重复色板逻辑收敛到 `UIColorPicker`）。
 3. 每迁完一批，上调 `--min` 与本文基线，直到整体 ≥80%，再把 `UI Reuse Report` 的 `--min` 设为 80 作为硬门禁。
 
@@ -138,7 +140,7 @@
 | --- | --- | --- |
 | 六大类 + 反馈组件存在且可用（含按钮矩阵/soft·ok·warn·block/input success/tag/callout/progress/skeleton/UISlider） | 单测 `ui-components.test.tsx` | 13/13 |
 | 展示页真实交互（含表单校验/弹窗计数/下拉选择/颜色/属性面板/反馈区可见） | `e2e/component-library.spec.ts` | 1/1 |
-| 令牌采纳与弹窗迁移未破坏已验收行为（画布/选择/状态/高级交互 + 画布内 Dialog 冒烟） | 稳定 E2E 子集 | 34/34 |
-| 复用率可度量、可回归拦截 | `measure-ui-reuse.mjs` + CI 棘轮 | 生效（41.3%，地板 39；声明式 Modal 100%） |
+| 令牌采纳与弹窗/下拉/色板迁移未破坏已验收行为（画布/选择/状态/高级交互 + 画布内 Dialog 冒烟 + 色板弹层回归） | 稳定 E2E 子集 | 38/38 |
+| 复用率可度量、可回归拦截 | `measure-ui-reuse.mjs` + CI 棘轮 | 生效（45.2%，地板 44；弹窗/下拉/颜色 100%） |
 | 类型 / 静态检查 / 构建 | `typecheck` / `lint:ci` / `build` | 通过 |
 

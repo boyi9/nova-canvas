@@ -2,8 +2,9 @@ import React, { useRef, useState, useEffect, useCallback } from "react";
 import type { CanvasNodeData } from "@/types/canvas";
 import type { canvasThemes } from "@/lib/canvas-theme";
 
+import { UIColorPicker } from "@/components/ui";
+
 const FONT_SIZES = [12, 14, 16, 18, 20, 24, 28, 32, 36, 48];
-const FONT_COLORS = ["#000000", "#333333", "#666666", "#999999", "#ff0000", "#ff7f00", "#ffff00", "#00ff00", "#00ffff", "#0000ff", "#8b00ff", "#ff00ff", "#ffffff", "#cccccc", "#888888", "#444444"];
 
 // 节点文本来自用户输入 / 导入项目 / AI 生成，渲染进 contentEditable 前必须转义，
 // 否则 `<img onerror=...>` 之类的字符串会被当作 HTML 执行（XSS）。
@@ -147,7 +148,13 @@ export function NovaTextNodeRenderer({ node, theme, isEditingContent, onContentC
                             </option>
                         ))}
                     </select>
-                    <input type="color" value={fontColor} onChange={(e) => executeFormat("foreColor", e.target.value)} className="size-7 cursor-pointer border-none" title="字体颜色" />
+                    <UIColorPicker
+                        value={fontColor}
+                        onChange={(next) => executeFormat("foreColor", next)}
+                        presets={["#000000", "#333333", "#666666", "#999999", "#ff0000", "#ff7f00", "#ffff00", "#00ff00", "#0000ff", "#ffffff"]}
+                        showValue={false}
+                        triggerTestId="nova-font-color-trigger"
+                    />
                 </div>
             )}
             <div

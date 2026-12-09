@@ -193,14 +193,19 @@ test("shape style panel configures fill, stroke, stroke width and corner radius"
     await expect(rect).toHaveAttribute("fill", "#dbeafe");
 
     // 点击预设色板改填充，点击“无”清空填充。
-    await panel.locator('[data-color-field="fill"] button[title="#2563eb"]').click();
+    await panel.getByTestId("fill-color-trigger").click();
+    const fillPop = page.getByTestId("ui-color-picker-content");
+    await fillPop.locator('button[title="#2563eb"]').click();
     await expect(rect).toHaveAttribute("fill", "#2563eb");
-    await panel.locator('[data-color-field="fill"] button', { hasText: "无" }).click();
+    await fillPop.getByRole("button", { name: "无" }).click();
     await expect(rect).toHaveAttribute("fill", "none");
+    await panel.getByTestId("fill-color-trigger").click();
 
     // 描边色 + 描边宽度滑杆（键盘步进 0.5）。
-    await panel.locator('[data-color-field="stroke"] button[title="#16a34a"]').click();
+    await panel.getByTestId("stroke-color-trigger").click();
+    await page.getByTestId("ui-color-picker-content").locator('button[title="#16a34a"]').click();
     await expect(rect).toHaveAttribute("stroke", "#16a34a");
+    await panel.getByTestId("stroke-color-trigger").click();
     const sliders = panel.getByRole("slider");
     await expect(sliders).toHaveCount(2);
     await sliders.nth(0).focus();
@@ -220,6 +225,27 @@ test("shape style panel configures fill, stroke, stroke width and corner radius"
     await node.hover();
     await page.locator('button[aria-label="配置图元样式"]').first().click();
     await expect(panel).toBeVisible();
+});
+
+test("shape style panel color picker sets fill via custom hex input", async ({ page }) => {
+    const container = await openNewCanvas(page);
+    const box = await waitForStableBox(page, container);
+    expect(box).not.toBeNull();
+
+    const center = { x: box!.x + box!.width * 0.5, y: box!.y + box!.height * 0.18 };
+    await createNodeAt(page, center.x, center.y, "rectangle");
+
+    const node = page.locator('[data-node-id^="rectangle-"]');
+    await expect(node).toBeVisible();
+    await node.dblclick();
+    const panel = page.getByTestId("canvas-shape-style-panel");
+    await expect(panel).toBeVisible();
+
+    const rect = node.locator('svg[data-shape-kind="rect"] rect');
+    await panel.getByTestId("fill-color-trigger").click();
+    const pop = page.getByTestId("ui-color-picker-content");
+    await pop.locator('input[type="text"]').fill("#7c3aed");
+    await expect(rect).toHaveAttribute("fill", "#7c3aed");
 });
 
 test("text node drafts render as plain text on the canvas", async ({ page }) => {
