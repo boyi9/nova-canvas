@@ -1,9 +1,9 @@
 import { useCallback, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { AlertTriangle, CalendarClock, ClipboardCheck, Copy, History, Loader2, Share2, Trash2, Users, X } from "lucide-react";
-import { Button, Input, Modal, Select, Tabs } from "antd";
+import { Input, Modal, Select, Tabs } from "antd";
 import { message } from "antd";
-import { Dialog, DialogContent, DialogHeader, DialogTitle, UIInput } from "@/components/ui";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, UIButton, UIInput } from "@/components/ui";
 
 import { cn } from "@/lib/utils";
 import {
@@ -198,8 +198,7 @@ export function CollabPanel({ projectId, open, onClose, getCanvasData }: CollabP
                                 <div className="flex gap-2">
                                     <Input placeholder={t("collab.members.userId")} value={newMemberId} onChange={(e) => setNewMemberId(e.target.value)} />
                                     <Select value={newMemberRole} onChange={setNewMemberRole} options={roleOptions} style={{ width: 120 }} />
-                                    <Button
-                                        type="primary"
+                                    <UIButton
                                         disabled={!newMemberId.trim() || !isOwner}
                                         title={isOwner ? undefined : t("collab.members.noPermission")}
                                         onClick={() =>
@@ -210,7 +209,7 @@ export function CollabPanel({ projectId, open, onClose, getCanvasData }: CollabP
                                         }
                                     >
                                         {t("collab.members.add")}
-                                    </Button>
+                                    </UIButton>
                                 </div>
                                 {members.length === 0 ? (
                                     <p className="py-8 text-center text-sm text-muted-foreground">{t("collab.empty")}</p>
@@ -227,9 +226,9 @@ export function CollabPanel({ projectId, open, onClose, getCanvasData }: CollabP
                                                     {isSelf && <span className="rounded-full bg-brand/15 px-2 py-0.5 text-xs text-brand">{t("collab.you")}</span>}
                                                     <span className={cn("rounded-full px-2 py-0.5 text-xs", roleBadge)}>{t(`collab.members.${m.role}`)}</span>
                                                 </div>
-                                                <Button
-                                                    size="small"
-                                                    type="text"
+                                                <UIButton
+                                                    size="xs"
+                                                    variant="ghost"
                                                     aria-label={`${t("collab.members.remove")} ${m.user_id}`}
                                                     disabled={!canRemove}
                                                     title={isSelf ? t("collab.members.removeSelfHint") : undefined}
@@ -242,9 +241,8 @@ export function CollabPanel({ projectId, open, onClose, getCanvasData }: CollabP
                                                             onOk: () => guard(() => removeMember(projectId!, m.user_id)),
                                                         })
                                                     }
-                                                >
-                                                    <Trash2 className="size-3.5" />
-                                                </Button>
+                                                    leadingIcon={<Trash2 className="size-3.5" />}
+                                                />
                                             </div>
                                         );
                                     })
@@ -259,8 +257,7 @@ export function CollabPanel({ projectId, open, onClose, getCanvasData }: CollabP
                                     <AlertTriangle className="size-3.5 shrink-0" />
                                     {t("collab.share.publicHint")}
                                 </div>
-                                <Button
-                                    type="primary"
+                                <UIButton
                                     disabled={!isOwner}
                                     title={isOwner ? undefined : t("collab.share.noPermission")}
                                     onClick={() =>
@@ -272,7 +269,7 @@ export function CollabPanel({ projectId, open, onClose, getCanvasData }: CollabP
                                     }
                                 >
                                     {t("collab.share.create")}
-                                </Button>
+                                </UIButton>
                                 {shares.length === 0 ? (
                                     <p className="py-8 text-center text-sm text-muted-foreground">{t("collab.empty")}</p>
                                 ) : (
@@ -287,19 +284,16 @@ export function CollabPanel({ projectId, open, onClose, getCanvasData }: CollabP
                                                     <span className="text-xs text-muted-foreground">{dead ? (s.revoked ? t("collab.share.revoked") : t("collab.share.expired")) : t("collab.share.views", { count: s.view_count })}</span>
                                                 </div>
                                                 <div className="flex shrink-0 gap-1">
-                                                    <Button size="small" type="text" aria-label={`${t("collab.share.copy")} ${fullUrl}`} disabled={dead} onClick={() => void copyText(fullUrl)}>
-                                                        <Copy className="size-3.5" />
-                                                    </Button>
-                                                    <Button
-                                                        size="small"
-                                                        type="text"
+                                                    <UIButton size="xs" variant="ghost" aria-label={`${t("collab.share.copy")} ${fullUrl}`} disabled={dead} leadingIcon={<Copy className="size-3.5" />} onClick={() => void copyText(fullUrl)} />
+                                                    <UIButton
+                                                        size="xs"
+                                                        variant="ghost"
                                                         aria-label={`${t("collab.share.revoke")} ${s.share_id}`}
                                                         disabled={s.revoked || !isOwner}
                                                         title={isOwner ? undefined : t("collab.share.noPermission")}
                                                         onClick={() => guard(() => revokeShare(projectId!, s.share_id))}
-                                                    >
-                                                        <X className="size-3.5" />
-                                                    </Button>
+                                                        leadingIcon={<X className="size-3.5" />}
+                                                    />
                                                 </div>
                                             </div>
                                         );
@@ -313,8 +307,7 @@ export function CollabPanel({ projectId, open, onClose, getCanvasData }: CollabP
                             <div className="space-y-3">
                                 <div className="flex gap-2">
                                     <Input placeholder={t("collab.version.notePlaceholder")} value={versionNote} onChange={(e) => setVersionNote(e.target.value)} />
-                                    <Button
-                                        type="primary"
+                                    <UIButton
                                         disabled={!isEditorOrAbove}
                                         title={isEditorOrAbove ? undefined : t("collab.version.noPermission")}
                                         onClick={() =>
@@ -325,7 +318,7 @@ export function CollabPanel({ projectId, open, onClose, getCanvasData }: CollabP
                                         }
                                     >
                                         {t("collab.version.create")}
-                                    </Button>
+                                    </UIButton>
                                 </div>
                                 {versions.length === 0 ? (
                                     <p className="py-8 text-center text-sm text-muted-foreground">{t("collab.empty")}</p>
@@ -339,8 +332,9 @@ export function CollabPanel({ projectId, open, onClose, getCanvasData }: CollabP
                                                     {v.created_by} · {fmtTime(v.created_at)}
                                                 </div>
                                             </div>
-                                            <Button
-                                                size="small"
+                                            <UIButton
+                                                size="sm"
+                                                variant="soft"
                                                 disabled={!isOwner}
                                                 title={isOwner ? undefined : t("collab.version.noPermission")}
                                                 onClick={() =>
@@ -353,7 +347,7 @@ export function CollabPanel({ projectId, open, onClose, getCanvasData }: CollabP
                                                 }
                                             >
                                                 {t("collab.version.restore")}
-                                            </Button>
+                                            </UIButton>
                                         </div>
                                     ))
                                 )}
@@ -365,8 +359,7 @@ export function CollabPanel({ projectId, open, onClose, getCanvasData }: CollabP
                             <div className="space-y-3">
                                 <div className="flex gap-2">
                                     <Input placeholder={t("collab.approval.subject")} value={approvalTitle} onChange={(e) => setApprovalTitle(e.target.value)} />
-                                    <Button
-                                        type="primary"
+                                    <UIButton
                                         disabled={!approvalTitle.trim() || !isEditorOrAbove}
                                         title={isEditorOrAbove ? undefined : t("collab.approval.noPermission")}
                                         onClick={() =>
@@ -377,7 +370,7 @@ export function CollabPanel({ projectId, open, onClose, getCanvasData }: CollabP
                                         }
                                     >
                                         {t("collab.approval.submit")}
-                                    </Button>
+                                    </UIButton>
                                 </div>
                                 {approvals.length === 0 ? (
                                     <p className="py-8 text-center text-sm text-muted-foreground">{t("collab.empty")}</p>
@@ -414,32 +407,32 @@ export function CollabPanel({ projectId, open, onClose, getCanvasData }: CollabP
                                                         }
                                                     />
                                                     <div className="flex gap-2">
-                                                        <Button
-                                                            size="small"
-                                                            type="primary"
+                                                        <UIButton
+                                                            size="sm"
                                                             disabled={!isOwner}
                                                             title={isOwner ? undefined : t("collab.approval.noPermission")}
                                                             onClick={() => guard(() => decideApproval(projectId!, a.request_id, true, approvalComments[a.request_id] ?? ""))}
                                                         >
                                                             {t("collab.approval.approve")}
-                                                        </Button>
-                                                        <Button
-                                                            size="small"
+                                                        </UIButton>
+                                                        <UIButton
+                                                            size="sm"
+                                                            variant="soft"
                                                             disabled={!isOwner}
                                                             title={isOwner ? undefined : t("collab.approval.noPermission")}
                                                             onClick={() => guard(() => decideApproval(projectId!, a.request_id, false, approvalComments[a.request_id] ?? ""))}
                                                         >
                                                             {t("collab.approval.reject")}
-                                                        </Button>
-                                                        <Button
-                                                            size="small"
-                                                            type="text"
+                                                        </UIButton>
+                                                        <UIButton
+                                                            size="sm"
+                                                            variant="ghost"
                                                             disabled={!isEditorOrAbove}
                                                             title={isEditorOrAbove ? undefined : t("collab.approval.noPermission")}
                                                             onClick={() => guard(() => cancelApproval(projectId!, a.request_id))}
                                                         >
                                                             {t("collab.approval.cancel")}
-                                                        </Button>
+                                                        </UIButton>
                                                     </div>
                                                 </div>
                                             ) : null}
@@ -459,8 +452,7 @@ export function CollabPanel({ projectId, open, onClose, getCanvasData }: CollabP
                                 <div className="flex flex-wrap gap-2">
                                     <Select value={scheduleChannel} onChange={setScheduleChannel} style={{ width: 150 }} options={CHANNELS.map((c) => ({ value: c, label: t(`collab.channels.${c}`) }))} />
                                     <Input type="datetime-local" value={scheduleAt} onChange={(e) => setScheduleAt(e.target.value)} style={{ width: 220 }} />
-                                    <Button
-                                        type="primary"
+                                    <UIButton
                                         disabled={!scheduleAt || !isOwner}
                                         title={isOwner ? undefined : t("collab.schedule.noPermission")}
                                         onClick={() =>
@@ -472,7 +464,7 @@ export function CollabPanel({ projectId, open, onClose, getCanvasData }: CollabP
                                         }
                                     >
                                         {t("collab.schedule.create")}
-                                    </Button>
+                                    </UIButton>
                                 </div>
                                 {schedules.length === 0 ? (
                                     <p className="py-8 text-center text-sm text-muted-foreground">{t("collab.empty")}</p>
@@ -486,9 +478,9 @@ export function CollabPanel({ projectId, open, onClose, getCanvasData }: CollabP
                                             <div className="flex items-center gap-2">
                                                 <span className="rounded-full bg-muted px-2 py-0.5 text-xs text-muted-foreground">{t(`collab.schedule.${s.status}`)}</span>
                                                 {s.status === "pending" ? (
-                                                    <Button
-                                                        size="small"
-                                                        type="text"
+                                                    <UIButton
+                                                        size="sm"
+                                                        variant="ghost"
                                                         disabled={!isOwner}
                                                         title={isOwner ? undefined : t("collab.schedule.noPermission")}
                                                         onClick={() =>
@@ -501,7 +493,7 @@ export function CollabPanel({ projectId, open, onClose, getCanvasData }: CollabP
                                                         }
                                                     >
                                                         {t("collab.schedule.cancel")}
-                                                    </Button>
+                                                    </UIButton>
                                                 ) : null}
                                             </div>
                                         </div>
@@ -515,9 +507,9 @@ export function CollabPanel({ projectId, open, onClose, getCanvasData }: CollabP
                 {error ? (
                     <div className="mt-2 flex items-center justify-between rounded bg-destructive/10 px-3 py-2 text-xs text-destructive">
                         {error}
-                        <Button size="small" type="text" onClick={() => void load()}>
+                        <UIButton size="sm" variant="ghost" onClick={() => void load()}>
                             {t("collab.retry")}
-                        </Button>
+                        </UIButton>
                     </div>
                 ) : null}
 

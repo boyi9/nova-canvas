@@ -1,9 +1,9 @@
-// Nova画 - 实时视频编辑器
+﻿// Nova画 - 实时视频编辑器
 // 集成 JoyAI-Video-Edit：WebSocket 流式编辑 + 自然语言指令 + 时间轴
 
 import { useState, useRef, useEffect, useCallback, useMemo } from "react";
-import { Button, Input, Select, Slider, Tag, Tooltip, Divider, Card, Collapse, Alert, Tabs, Upload, message, Timeline, Popconfirm, Empty, Badge } from "antd";
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui";
+import { Input, Select, Slider, Tag, Tooltip, Divider, Card, Collapse, Alert, Tabs, Upload, message, Timeline, Popconfirm, Empty, Badge } from "antd";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, UIButton } from "@/components/ui";
 import { Play, Pause, Square, Send, Zap, Image, Film, Download, Settings, Undo, Redo, Trash2, RotateCcw, Sparkles, Loader2, X, ChevronLeft, ChevronRight, Volume2, VolumeX, History, Camera, Save, Eye, EyeOff } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { JoyAIClient, createJoyAIClient, JoyAIConfig, JoyAIFrame, JOYAI_INSTRUCTION_TEMPLATES, type EditInstructionContext, type EditSnapshot } from "@/lib/joyai-video-edit";
@@ -299,21 +299,21 @@ export function VideoEditor({ sourceVideoUrl, duration = 30, onEditComplete, onE
                     {streaming && <span className="text-xs text-blue-500 animate-pulse">{t("videoEditor.live")}</span>}
                 </div>
                 <div className="flex gap-2">
-                    <Button size="small" onClick={clearAll} disabled={commands.length === 0 && editedFrames.length === 0}>
+                    <UIButton size="sm" variant="soft" onClick={clearAll} disabled={commands.length === 0 && editedFrames.length === 0}>
                         <RotateCcw className="size-3.5" /> {t("videoEditor.clear")}
-                    </Button>
-                    <Button size="small" onClick={undoLast} disabled={undoStack.length === 0}>
+                    </UIButton>
+                    <UIButton size="sm" variant="soft" onClick={undoLast} disabled={undoStack.length === 0}>
                         <Undo className="size-3.5" /> {t("videoEditor.undo")}
-                    </Button>
-                    <Button size="small" onClick={redoLast} disabled={redoStack.length === 0}>
+                    </UIButton>
+                    <UIButton size="sm" variant="soft" onClick={redoLast} disabled={redoStack.length === 0}>
                         <Redo className="size-3.5" /> {t("videoEditor.redo")}
-                    </Button>
-                    <Button size="small" onClick={createSnapshot} disabled={!connected}>
+                    </UIButton>
+                    <UIButton size="sm" variant="soft" onClick={createSnapshot} disabled={!connected}>
                         <Save className="size-3.5" /> {t("videoEditor.snapshot")}
-                    </Button>
-                    <Button size="small" onClick={() => setHistoryVisible(true)}>
+                    </UIButton>
+                    <UIButton size="sm" variant="soft" onClick={() => setHistoryVisible(true)}>
                         <History className="size-3.5" /> {t("videoEditor.history")}
-                    </Button>
+                    </UIButton>
                 </div>
             </div>
 
@@ -332,17 +332,18 @@ export function VideoEditor({ sourceVideoUrl, duration = 30, onEditComplete, onE
                         {!sourceVideoUrl && <div className="absolute inset-0 flex items-center justify-center text-muted-foreground">{t("videoEditor.noSourceVideo")}</div>}
                     </div>
                     <div className="mt-2 flex items-center gap-2">
-                        <Button size="small" icon={playing ? <Pause className="size-3.5" /> : <Play className="size-3.5" />} onClick={togglePlay} />
-                        <Button size="small" icon={<Square className="size-3.5" />} onClick={() => videoRef.current?.pause()} />
+                        <UIButton size="icon" className="size-7" leadingIcon={playing ? <Pause className="size-3.5" /> : <Play className="size-3.5" />} onClick={togglePlay} />
+                        <UIButton size="icon" className="size-7" leadingIcon={<Square className="size-3.5" />} onClick={() => videoRef.current?.pause()} />
                         <div className="flex-1">
                             <Slider value={currentTime} max={duration} step={0.1} onChange={seek} marks={{ 0: "0s", [duration]: `${duration}s` }} />
                         </div>
                         <span className="text-xs text-muted-foreground w-20 text-right">
                             {currentTime.toFixed(1)}s / {duration}s
                         </span>
-                        <Button
-                            size="small"
-                            icon={volume > 0 ? <Volume2 className="size-3.5" /> : <VolumeX className="size-3.5" />}
+                        <UIButton
+                            size="icon"
+                            className="size-7"
+                            leadingIcon={volume > 0 ? <Volume2 className="size-3.5" /> : <VolumeX className="size-3.5" />}
                             onClick={() => {
                                 if (videoRef.current) {
                                     videoRef.current.muted = !videoRef.current.muted;
@@ -376,9 +377,9 @@ export function VideoEditor({ sourceVideoUrl, duration = 30, onEditComplete, onE
                     </div>
                     <div className="mt-2 flex items-center gap-2">
                         <span className="text-xs text-muted-foreground">{t("videoEditor.framesGenerated", { count: editedFrames.length })}</span>
-                        <Button size="small" icon={<Download className="size-3.5" />} onClick={handleExport} loading={exporting} disabled={editedFrames.length === 0 || exporting}>
+                        <UIButton size="sm" variant="soft" leadingIcon={<Download className="size-3.5" />} onClick={handleExport} loading={exporting} disabled={editedFrames.length === 0 || exporting}>
                             {t("videoEditor.exportVideo")}
-                        </Button>
+                        </UIButton>
                     </div>
                 </Card>
             </div>
@@ -389,11 +390,11 @@ export function VideoEditor({ sourceVideoUrl, duration = 30, onEditComplete, onE
                     <span className="font-medium">{t("videoEditor.editInstruction")}</span>
                     <div className="flex items-center gap-2">
                         <Tooltip title={chainedMode ? t("videoEditor.chainedModeOn") : t("videoEditor.chainedModeOff")}>
-                            <Button type="text" size="small" onClick={() => setChainedMode(!chainedMode)} icon={chainedMode ? <Eye className="size-3.5" /> : <EyeOff className="size-3.5" />} />
+                            <UIButton size="icon" className="size-7" variant="ghost" aria-pressed={chainedMode} leadingIcon={chainedMode ? <Eye className="size-3.5" /> : <EyeOff className="size-3.5" />} onClick={() => setChainedMode(!chainedMode)} />
                         </Tooltip>
-                        <Button type="text" size="small" onClick={() => setShowTemplates(!showTemplates)}>
+                        <UIButton size="sm" variant="ghost" onClick={() => setShowTemplates(!showTemplates)}>
                             <Sparkles className="size-3.5 mr-1" /> {showTemplates ? t("videoEditor.hideTemplates") : t("videoEditor.showTemplates")}
-                        </Button>
+                        </UIButton>
                     </div>
                 </div>
 
@@ -406,9 +407,8 @@ export function VideoEditor({ sourceVideoUrl, duration = 30, onEditComplete, onE
                         style={{ flex: 1 }}
                         showCount
                     />
-                    <Button
-                        type="primary"
-                        icon={<Send className="size-3.5" />}
+                    <UIButton
+                        leadingIcon={<Send className="size-3.5" />}
                         onClick={() => {
                             sendInstruction(instruction);
                             setInstruction("");
@@ -416,7 +416,7 @@ export function VideoEditor({ sourceVideoUrl, duration = 30, onEditComplete, onE
                         disabled={!instruction.trim() || !connected}
                     >
                         {t("videoEditor.apply")}
-                    </Button>
+                    </UIButton>
                 </div>
 
                 {/* 对话上下文显示 */}
@@ -442,9 +442,9 @@ export function VideoEditor({ sourceVideoUrl, duration = 30, onEditComplete, onE
                                 <div className="mb-1 text-xs font-medium text-muted-foreground uppercase">{category}</div>
                                 <div className="flex flex-wrap gap-1">
                                     {Object.entries(templates).map(([key, template]) => (
-                                        <Button key={key} type="text" size="small" onClick={() => insertTemplate(template.replace(/\{(\w+)\}/g, ""))} className="h-6 px-2 text-xs">
+                                        <UIButton key={key} size="sm" variant="ghost" onClick={() => insertTemplate(template.replace(/\{(\w+)\}/g, ""))} className="h-6 px-2 text-xs">
                                             {key}
-                                        </Button>
+                                        </UIButton>
                                     ))}
                                 </div>
                             </div>
@@ -471,24 +471,23 @@ export function VideoEditor({ sourceVideoUrl, duration = 30, onEditComplete, onE
                             }
                         }}
                     >
-                        <Button icon={referenceImage ? <Image className="size-3.5" /> : <Image className="size-3.5" />} type={referenceImage ? "primary" : "default"}>
+                        <UIButton leadingIcon={referenceImage ? <Image className="size-3.5" /> : <Image className="size-3.5" />} variant={referenceImage ? "primary" : "soft"}>
                             {referenceImage ? t("videoEditor.changeReference") : t("videoEditor.uploadReference")}
-                        </Button>
+                        </UIButton>
                     </Upload>
                     {referenceImage && (
                         <div className="mt-2 flex items-center gap-2">
                             <img src={referenceImage} alt="Reference" className="size-16 rounded border" />
-                            <Button
-                                type="text"
-                                size="small"
-                                danger
+                            <UIButton
+                                size="sm"
+                                variant="danger"
                                 onClick={() => {
                                     setReferenceImage(null);
                                     clientRef.current?.setReferenceImage("");
                                 }}
                             >
                                 <X className="size-3.5" /> {t("videoEditor.removeReference")}
-                            </Button>
+                            </UIButton>
                         </div>
                     )}
                 </div>
@@ -530,9 +529,9 @@ export function VideoEditor({ sourceVideoUrl, duration = 30, onEditComplete, onE
                         <div>
                             <div className="flex items-center justify-between mb-2">
                                 <span className="font-medium">{t("videoEditor.snapshots")}</span>
-                                <Button size="small" onClick={createSnapshot} disabled={!connected}>
-                                    <Save className="size-3.5 mr-1" /> {t("videoEditor.createSnapshot")}
-                                </Button>
+                                <UIButton size="sm" variant="soft" leadingIcon={<Save className="size-3.5" />} onClick={createSnapshot} disabled={!connected}>
+                                    {t("videoEditor.createSnapshot")}
+                                </UIButton>
                             </div>
                             {snapshots.length === 0 ? (
                                 <Empty description={t("videoEditor.noSnapshots")} />
@@ -545,9 +544,9 @@ export function VideoEditor({ sourceVideoUrl, duration = 30, onEditComplete, onE
                                                 <div className="text-xs text-muted-foreground">{new Date(snapshot.timestamp).toLocaleString()}</div>
                                             </div>
                                             <div className="flex gap-1">
-                                                <Button size="small" onClick={() => restoreSnapshot(snapshot.id)}>
+                                                <UIButton size="sm" variant="soft" onClick={() => restoreSnapshot(snapshot.id)}>
                                                     {t("videoEditor.restore")}
-                                                </Button>
+                                                </UIButton>
                                                 <Popconfirm
                                                     title={t("videoEditor.confirmDelete")}
                                                     onConfirm={() => {
@@ -555,9 +554,9 @@ export function VideoEditor({ sourceVideoUrl, duration = 30, onEditComplete, onE
                                                         clientRef.current?.deleteSnapshot(snapshot.id);
                                                     }}
                                                 >
-                                                    <Button size="small" danger>
-                                                        <Trash2 className="size-3.5" />
-                                                    </Button>
+                                                    <UIButton size="sm" variant="destructive" leadingIcon={<Trash2 className="size-3.5" />}>
+                                                        <span className="sr-only">{t("videoEditor.confirmDelete")}</span>
+                                                    </UIButton>
                                                 </Popconfirm>
                                             </div>
                                         </div>
