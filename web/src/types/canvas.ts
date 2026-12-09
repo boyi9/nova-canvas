@@ -128,10 +128,22 @@ export type CanvasNodeData = {
     metadata?: CanvasNodeMetadata;
 };
 
+/** 连线锚点所在边；锚点固定在对应边的中点，渲染时按节点实时位置计算。 */
+export type CanvasAnchorSide = "left" | "right" | "top" | "bottom";
+
+/** 连线路径样式：贝塞尔曲线（默认）/ 直线 / 直角折线。 */
+export type CanvasConnectionRouting = "bezier" | "straight" | "orthogonal";
+
 export type CanvasConnection = {
     id: string;
     fromNodeId: string;
     toNodeId: string;
+    /** 起点锚点；缺省按 right 处理（兼容旧项目）。 */
+    fromAnchor?: CanvasAnchorSide;
+    /** 终点锚点；缺省按 left 处理（兼容旧项目）。 */
+    toAnchor?: CanvasAnchorSide;
+    /** 路径样式；缺省按 bezier 处理（兼容旧项目）。 */
+    routing?: CanvasConnectionRouting;
 };
 
 export type CanvasAssistantReference = {
@@ -171,6 +183,8 @@ export type CanvasAssistantSession = {
 export type ConnectionHandle = {
     nodeId: string;
     handleType: "source" | "target";
+    /** 起拖锚点；用于新连线记录用户选择的边。 */
+    anchor?: CanvasAnchorSide;
 };
 
 export type SelectionBox = {

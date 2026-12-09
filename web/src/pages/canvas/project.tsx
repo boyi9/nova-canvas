@@ -18,11 +18,12 @@ import { useAssetStore } from "@/stores/use-asset-store";
 import { useThemeStore } from "@/stores/use-theme-store";
 import { cropDataUrl, splitDataUrl, upscaleDataUrl } from "@/lib/canvas/canvas-image-data";
 import { fitNodeSize, nodeSizeFromRatio } from "@/lib/canvas/canvas-node-size";
-import { clientToWorld, createInitialViewport, fitViewportToBounds, getVisibleWorldRect, isUntouchedViewport, resizeViewport, sanitizeViewport, screenDeltaToWorld, setZoomAtScreenPoint } from "@/lib/canvas/viewport";
+import { clientToWorld, createInitialViewport, fitViewportToBounds, getVisibleWorldRect, isUntouchedViewport, resizeViewport, sanitizeViewport, screenDeltaToWorld, setZoomAtScreenPoint, worldToScreen } from "@/lib/canvas/viewport";
 import { normalizeWorldRect, selectionAfterClick, selectionAfterMarquee } from "@/lib/canvas/selection";
 import { App, List, Spin } from "antd";
 import { NODE_DEFAULT_SIZE, getNodeSpec } from "@/constant/canvas";
 import { ActiveConnectionPath, ConnectionPath } from "@/components/canvas/canvas-connections";
+import { ConnectionToolbar } from "@/components/canvas/canvas-connection-toolbar";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, UIButton } from "@/components/ui";
 import { analyzeAutoLinks } from "@/lib/canvas/auto-link";
 import { exportJianYingDraft } from "@/lib/canvas/video-draft-compiler";
@@ -77,7 +78,8 @@ import { exportCanvasSvg } from "@/lib/canvas/canvas-svg-export";
 import { exportCanvasPptx } from "@/lib/canvas/canvas-pptx-export";
 import { applyNodeConfigPatch, audioMetadata, buildAudioGenerationMetadata, buildImageGenerationMetadata, createCanvasNode, imageMetadata, videoMetadata } from "@/lib/canvas/canvas-node-factory";
 import { buildFissionNodes } from "@/lib/canvas/fission-nodes";
-import { findContainingGroupId, findGroupDropTarget, getConnectionTargetAnchor, nodeBounds, normalizeConnection, snapNodesIntoGroup } from "@/lib/canvas/canvas-node-geometry";
+import { findContainingGroupId, findGroupDropTarget, nodeBounds, normalizeConnection, snapNodesIntoGroup } from "@/lib/canvas/canvas-node-geometry";
+import { CONNECTION_ANCHOR_SIDES, getAnchorPoint, resolveConnectionAnchors, resolveConnectionCreationAnchors } from "@/lib/canvas/connection-geometry";
 import { groupCanvasNodes, ungroupCanvasNodes } from "@/lib/canvas/canvas-grouping";
 import { reorderCanvasNodes, type CanvasLayerOrder } from "@/lib/canvas/canvas-layer-order";
 import { CANVAS_GRID_SIZE, CANVAS_SNAP_SCREEN_THRESHOLD, snapNodeMovement, type CanvasSnapGuides } from "@/lib/canvas/canvas-snap";
@@ -107,6 +109,7 @@ import { CanvasTopBar } from "@/components/canvas/canvas-top-bar";
 import { ConnectionCreateMenu, NodeCreateMenu, type PendingConnectionCreate } from "@/components/canvas/canvas-create-menus";
 import {
     CanvasNodeType,
+    type CanvasAnchorSide,
     type CanvasAssistantImage,
     type CanvasAssistantSession,
     type CanvasConnection,
@@ -580,9 +583,12 @@ function NovaCanvasPage() {
                 return;
             }
             const { fromNodeId, toNodeId } = connection;
+            const fromNode = nodesRef.current.find((node) => node.id === fromNodeId);
+            const toNode = nodesRef.current.find((node) => node.id === toNodeId);
+            const anchors = fromNode && toNode ? resolveConnectionCreationAnchors(fromNode, toNode, current.nodeId, current.anchor) : undefined;
             const exists = connectionsRef.current.some((conn) => conn.fromNodeId === fromNodeId && conn.toNodeId === toNodeId);
             if (!exists) {
-                setConnections((prev) => [...prev, { id: `conn-${Date.now()}`, fromNodeId, toNodeId }]);
+                setConnections((prev) => [...prev, { id: `conn-${Date.now()}`, fromNodeId, toNodeId, ...(anchors ?? {}) }]);
             }
             setContextMenu(null);
         },
@@ -599,7 +605,10 @@ function NovaCanvasPage() {
                 return;
             }
             setNodes((prev) => [...prev, newNode]);
-            setConnections((prev) => [...prev, { id: nanoid(), ...connection }]);
+            const fromNode = connection.fromNodeId === newNode.id ? newNode : nodesRef.current.find((node) => node.id === connection.fromNodeId);
+            const toNode = connection.toNodeId === newNode.id ? newNode : nodesRef.current.find((node) => node.id === connection.toNodeId);
+            const anchors = fromNode && toNode ? resolveConnectionCreationAnchors(fromNode, toNode, pending.connection.nodeId, pending.connection.anchor) : undefined;
+            setConnections((prev) => [...prev, { id: nanoid(), ...connection, ...(anchors ?? {}) }]);
             setSelectedNodeIds(new Set([newNode.id]));
             setSelectedConnectionId(null);
             if (type !== CanvasNodeType.Text && type !== CanvasNodeType.Audio && type !== CanvasNodeType.Rectangle && type !== CanvasNodeType.Circle) setDialogNodeId(newNode.id);
@@ -664,10 +673,12 @@ function NovaCanvasPage() {
             let bestPriority = Number.POSITIVE_INFINITY;
 
             [...nodesRef.current].reverse().forEach((node) => {
-                const anchor = getConnectionTargetAnchor(node, current);
-                const dx = world.x - anchor.x;
-                const dy = world.y - anchor.y;
-                const hitsHandle = dx * dx + dy * dy <= handleRadius * handleRadius;
+                const hitsHandle = CONNECTION_ANCHOR_SIDES.some((side) => {
+                    const anchor = getAnchorPoint(node, side);
+                    const dx = world.x - anchor.x;
+                    const dy = world.y - anchor.y;
+                    return dx * dx + dy * dy <= handleRadius * handleRadius;
+                });
                 const hitsInside = world.x >= node.position.x && world.x <= node.position.x + node.width && world.y >= node.position.y && world.y <= node.position.y + node.height;
                 const hitsExpanded = world.x >= node.position.x - padding && world.x <= node.position.x + node.width + padding && world.y >= node.position.y - padding && world.y <= node.position.y + node.height + padding;
 
@@ -697,6 +708,19 @@ function NovaCanvasPage() {
     }, [nodes, size.height, size.width, viewport]);
 
     const nodeById = useMemo(() => new Map(nodes.map((node) => [node.id, node])), [nodes]);
+    const selectedConnection = selectedConnectionId ? connections.find((connection) => connection.id === selectedConnectionId) || null : null;
+    // 连线编辑条浮在两端锚点连线中点上方；用屏幕坐标定位，缩放时保持视觉尺寸。
+    const selectedConnectionToolbarPosition = useMemo(() => {
+        if (!selectedConnection) return null;
+        const fromNode = nodeById.get(selectedConnection.fromNodeId);
+        const toNode = nodeById.get(selectedConnection.toNodeId);
+        if (!fromNode || !toNode) return null;
+        const { fromAnchor, toAnchor } = resolveConnectionAnchors(selectedConnection);
+        const start = getAnchorPoint(fromNode, fromAnchor);
+        const end = getAnchorPoint(toNode, toAnchor);
+        const screen = worldToScreen(viewport, { x: (start.x + end.x) / 2, y: (start.y + end.y) / 2 });
+        return { x: screen.x, y: screen.y - 10 };
+    }, [nodeById, selectedConnection, viewport]);
     // The toolbar follows a single selected node selected by click, creation, marquee, or keyboard.
     // It stays hidden for multi-selection and while isNodeDragging is true.
     const singleSelectedNodeId = selectedNodeIds.size === 1 ? Array.from(selectedNodeIds)[0] : null;
@@ -848,6 +872,10 @@ function NovaCanvasPage() {
         setConnections((prev) => prev.filter((conn) => conn.id !== connectionId));
         setSelectedConnectionId((current) => (current === connectionId ? null : current));
         setContextMenu((current) => (current?.type === "connection" && current.connectionId === connectionId ? null : current));
+    }, []);
+
+    const updateConnection = useCallback((connectionId: string, patch: Partial<Pick<CanvasConnection, "fromAnchor" | "toAnchor" | "routing">>) => {
+        setConnections((prev) => prev.map((conn) => (conn.id === connectionId ? { ...conn, ...patch } : conn)));
     }, []);
 
     const handleAutoLink = useCallback(() => {
@@ -1640,10 +1668,10 @@ function NovaCanvasPage() {
     }, [copySelectedNodes, deleteConnection, deleteNodes, groupSelectedNodes, pasteCopiedNodes, pasteSystemClipboard, redoCanvas, reorderNodes, selectedConnectionId, setConnecting, undoCanvas, ungroupSelectedNodes]);
 
     const handleConnectStart = useCallback(
-        (event: ReactMouseEvent, nodeId: string, handleType: "source" | "target") => {
+        (event: ReactMouseEvent, nodeId: string, handleType: "source" | "target", anchor: CanvasAnchorSide) => {
             event.stopPropagation();
             setMouseWorld(screenToCanvas(event.clientX, event.clientY));
-            setConnecting({ nodeId, handleType });
+            setConnecting({ nodeId, handleType, anchor });
             connectionTargetNodeIdRef.current = null;
             setConnectionTargetNodeId(null);
             setSelectedConnectionId(null);
@@ -3387,6 +3415,10 @@ function NovaCanvasPage() {
                         />
                     ) : null}
                 </NovaCanvas>
+
+                {selectedConnection && selectedConnectionToolbarPosition ? (
+                    <ConnectionToolbar connection={selectedConnection} position={selectedConnectionToolbarPosition} onChange={(patch) => updateConnection(selectedConnection.id, patch)} onDelete={() => deleteConnection(selectedConnection.id)} />
+                ) : null}
 
                 <CanvasNodeHoverToolbar
                     node={isNodeDragging || isNodeResizing || nodeImageSettingsOpen || expandedImageNodeId ? null : toolbarNode}

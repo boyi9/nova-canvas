@@ -7,6 +7,7 @@
 
 import type { CanvasBackgroundMode } from "@/lib/canvas-theme";
 import type { CanvasAssistantSession, CanvasConnection, CanvasNodeData, ViewportSize, ViewportTransform } from "@/types/canvas";
+import { isCanvasAnchorSide, isCanvasConnectionRouting } from "./connection-geometry";
 import { sanitizeViewport } from "./viewport";
 
 export type CanvasDocumentSnapshot = {
@@ -88,12 +89,28 @@ export function createCanvasHistorySnapshot(document: CanvasDocumentLike = {}): 
     return history;
 }
 
+/** 只保留结构合法的连线，并丢弃非法锚点/样式值；仅在加载/导入时调用，避免影响历史快照引用。 */
+export function sanitizeConnections(value: unknown): CanvasConnection[] {
+    return asArray<CanvasConnection>(value).flatMap((connection) => {
+        if (!connection || typeof connection !== "object") return [];
+        if (typeof connection.id !== "string" || !connection.id) return [];
+        if (typeof connection.fromNodeId !== "string" || !connection.fromNodeId) return [];
+        if (typeof connection.toNodeId !== "string" || !connection.toNodeId) return [];
+        const next: CanvasConnection = { id: connection.id, fromNodeId: connection.fromNodeId, toNodeId: connection.toNodeId };
+        if (isCanvasAnchorSide(connection.fromAnchor)) next.fromAnchor = connection.fromAnchor;
+        if (isCanvasAnchorSide(connection.toAnchor)) next.toAnchor = connection.toAnchor;
+        if (isCanvasConnectionRouting(connection.routing)) next.routing = connection.routing;
+        return [next];
+    });
+}
+
 /** 校验并修复持久化/导入的项目数据，不让坏数据直接进入状态树。 */
 export function sanitizeCanvasProject<T extends { nodes?: unknown; connections?: unknown; chatSessions?: unknown; activeChatId?: unknown; backgroundMode?: unknown; showImageInfo?: unknown; viewport?: unknown; viewportSize?: unknown }>(project: T) {
     const document = createCanvasDocumentSnapshot(project as CanvasDocumentLike);
     return {
         ...project,
         ...document,
+        connections: sanitizeConnections(document.connections),
     };
 }
 

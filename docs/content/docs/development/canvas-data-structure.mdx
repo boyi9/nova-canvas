@@ -41,14 +41,25 @@ type CanvasNodeData = {
   metadata?: CanvasNodeMetadata;
 };
 
+type CanvasAnchorSide = "left" | "right" | "top" | "bottom";
+type CanvasConnectionRouting = "bezier" | "straight" | "orthogonal";
+
 type CanvasConnection = {
   id: string;
   fromNodeId: string;
   toNodeId: string;
+  /** Side of the source node; defaults to right. */
+  fromAnchor?: CanvasAnchorSide;
+  /** Side of the target node; defaults to left. */
+  toAnchor?: CanvasAnchorSide;
+  /** Path style; defaults to bezier. */
+  routing?: CanvasConnectionRouting;
 };
 ```
 
-Node positions and sizes use canvas-world coordinates. Edges store only node IDs; their paths are calculated while rendering. Deleting a node removes its connected edges.
+Node positions and sizes use canvas-world coordinates. Edges store only node IDs and the anchor side, never port coordinates. An anchor is fixed to the midpoint of its side and resolved from the node's current position and size at render time, so moving or resizing a node needs no edge migration. Older projects without anchors or routing render as `right → left` with `bezier`, matching previous versions.
+
+Selecting an edge shows a floating editor on the canvas for switching both anchors (left/right/top/bottom), changing the path style between `bezier`, `straight`, and `orthogonal`, or deleting the edge. Loading or importing a project keeps only well-formed connections and drops invalid anchor or routing values. Deleting a node removes its connected edges.
 
 Common metadata includes content, prompt, status, generation mode, model, size, count, natural dimensions, image results, input order, `storageKey`, MIME type, and byte size. A multi-image generation remains one image node: `images` creates all requested slots before generation starts and records each slot's `status`, `errorDetails`, and completed image data. `primaryImageId` selects the result mirrored by the node-level `content` and image metadata; the first successful slot becomes primary immediately. Image and video `content` values are normally session-scoped `blob:` URLs; `storageKey` is the persistent identity.
 

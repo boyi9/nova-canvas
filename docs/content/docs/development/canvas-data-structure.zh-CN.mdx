@@ -124,14 +124,25 @@ type CanvasNodeMetadata = {
 每条连线是一个 `CanvasConnection`：
 
 ```ts
+type CanvasAnchorSide = "left" | "right" | "top" | "bottom";
+type CanvasConnectionRouting = "bezier" | "straight" | "orthogonal";
+
 type CanvasConnection = {
   id: string;
   fromNodeId: string;
   toNodeId: string;
+  /** 起点锚点所在边，缺省 right。 */
+  fromAnchor?: CanvasAnchorSide;
+  /** 终点锚点所在边，缺省 left。 */
+  toAnchor?: CanvasAnchorSide;
+  /** 路径样式，缺省 bezier。 */
+  routing?: CanvasConnectionRouting;
 };
 ```
 
-连线只保存节点 ID，不保存端口坐标。渲染时根据节点位置和尺寸计算路径。
+连线只保存节点 ID 和锚点所在的边，不保存端口坐标。锚点固定在对应边的中点，渲染时按节点当前位置与尺寸计算；因此移动或缩放节点不需要迁移连线数据。缺少锚点或样式的旧项目按 `right → left`、`bezier` 渲染，与历史版本保持一致。
+
+选中连线后会在画布上显示浮动编辑条，可切换两端的锚点（左/右/上/下）、在曲线（`bezier`）、直线（`straight`）、直角（`orthogonal`）之间切换路径样式，或直接删除连线。加载/导入项目时只保留结构合法的连线，并丢弃非法的锚点与样式值。
 
 删除节点时会同步删除以该节点为起点或终点的连线。删除图片组根节点时，会把对应子节点一起删除。
 

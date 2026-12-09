@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { canvasDocumentSnapshotEquals, createCanvasDocumentSnapshot, sanitizeCanvasProject, sanitizeViewportSize, type CanvasDocumentLike } from "./canvas-state";
-import type { CanvasNodeData } from "@/types/canvas";
+import type { CanvasConnection, CanvasNodeData } from "@/types/canvas";
 
 describe("createCanvasDocumentSnapshot", () => {
     it("fills a persisted or imported document with safe defaults", () => {
@@ -90,5 +90,33 @@ describe("sanitizeCanvasProject", () => {
     it("preserves the saved viewport size for import/export round trips", () => {
         const project = sanitizeCanvasProject({ viewportSize: { width: 558, height: 800 } });
         expect(project.viewportSize).toEqual({ width: 558, height: 800 });
+    });
+
+    it("keeps only well-formed connections and valid anchor/routing fields", () => {
+        const project = sanitizeCanvasProject({
+            connections: [
+                { id: "c1", fromNodeId: "a", toNodeId: "b" },
+                { id: "c2", fromNodeId: "a", toNodeId: "b", fromAnchor: "top", toAnchor: "bottom", routing: "orthogonal" },
+                { id: "c3", fromNodeId: "a", toNodeId: "b", fromAnchor: "middle", routing: "wavy" },
+                { id: "", fromNodeId: "a", toNodeId: "b" },
+                { id: "c4", fromNodeId: "a" },
+                { id: "c5", fromNodeId: "a", toNodeId: "b", extra: true },
+                null,
+                "broken",
+            ],
+        });
+
+        expect(project.connections).toEqual([
+            { id: "c1", fromNodeId: "a", toNodeId: "b" },
+            { id: "c2", fromNodeId: "a", toNodeId: "b", fromAnchor: "top", toAnchor: "bottom", routing: "orthogonal" },
+            { id: "c3", fromNodeId: "a", toNodeId: "b" },
+            { id: "c5", fromNodeId: "a", toNodeId: "b" },
+        ]);
+    });
+
+    it("does not sanitize connections inside history snapshots (reference equality)", () => {
+        const connections = [{ id: "c1", fromNodeId: "a", toNodeId: "b", routing: "wavy" }] as unknown as CanvasConnection[];
+        const snapshot = createCanvasDocumentSnapshot({ connections });
+        expect(snapshot.connections).toBe(connections);
     });
 });
