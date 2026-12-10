@@ -82,17 +82,19 @@
 - 判定：解析每个文件的 import 来源——组件从 `@/components/ui` 引入计为「复用」，从 `antd` 引入或裸标签计为「未复用」。
 - 整体复用率 = 5 个可量化分类的 `shared / (shared + legacy)`。
 
-### 3.1 当前基线（2026-12-09 批次 12c 迁移后实测）
+### 3.1 当前基线（2026-12-10 连线功能合入后实测）
 
 | 分类 | 复用 | 未复用(antd/原生) | 总数 | 复用率 |
 | --- | --- | --- | --- | --- |
-| buttons | 483 | 0 | 483 | **100%** |
-| forms | 91 | 152 | 243 | 37.4% |
+| buttons | 485 | 0 | 485 | **100%** |
+| forms | 91 | 154 | 245 | 37.1% |
 | modals | 50 | 0 | 50 | **100%** |
 | dropdowns | 4 | 0 | 4 | **100%** |
 | colors | 4 | 0 | 4 | **100%** |
 | property-panel（新增采纳） | 0 | — | — | 采纳计数 0 |
-| **整体** | **632** | **152** | **784** | **80.6%** |
+| **整体** | **634** | **154** | **788** | **80.5%** |
+
+> forms 的 154 处 legacy 含连线编辑条（`canvas-connection-toolbar`）的 2 个 antd `Select`——按规则 4「复杂控件保留」计入未复用，属已知口径。
 
 - 批次 12c（Button 清零：82 文件，antd 46 处 + 原生 186 处）：29 个文件的 46 处 antd `Button→UIButton`（home/zoom-controls/ErrorBoundary/RouteErrorPage/app-top-nav/settings-popover×4/agent-skills-view/canvas-toolbar/nova 面板/散页等；映射：text→ghost、无 type→soft、primary→primary、dashed→outline、link→ghost+text-primary、danger→destructive 或 ghost+text-destructive、shape circle→size icon+rounded-full、small/large→sm/lg、icon→leadingIcon、iconPlacement end→trailingIcon、htmlType submit→type submit），**原生 `<button>` chrome 全量收敛**（canvas-side-panel 16、PSDLayerTree 13、SVGEditor 10、canvas-node 10、TimelineToolbar 9、ClipPropertiesPanel 8、Timeline 6、cmdhub 19、ExportPanel/JianyingDraftPreview 9、settings-panel pill/卡片 7、页面杂项等）。逐条尺寸/显示中和：图标方块 `size-N p-0`、块级/卡片 `h-auto`+`block`（防 inline-flex 塌陷多子元素）、左对齐菜单项 `justify-start`、多行文案 `whitespace-normal`（防基类 nowrap 破坏 line-clamp）、tab `rounded-none`、拖拽手柄与遮罩等结构件 `h-full p-0 rounded-none`、`Space.Compact` 尾部按钮 `rounded-l-none` 保拼接。另清理 settings-popover 调用方 `buttonClassName` 的失效 `!` 前缀串、pages/image 随 antd DOM 失效的 `[&_.ant-btn-icon]` 选择器（改 `<span>` + truncate）。**按钮 52%→100%，整体 51%→80.6%（达成 §3.2 的 80% 目标）**。CI 地板 48→80（按 §3.2 计划，整体 ≥80% 后把 `--min` 设为硬门禁）。验证：typecheck/301单测/lint 0err(495w=基线)/build/E2E 35/35（CI 子集）全绿；`nova-homepage.spec.ts` 7 例为存量失败（在未改动的 HEAD 上同样失败，不在 CI 子集内）。已知轻微偏差（如实记录）：无 `size-*` 类的裸 `<svg>` 图标被基类归一为 16px；ghost 统一带入 focus-visible ring 与 `active:translate-y-px`；`disabled:pointer-events-none` 使原 `disabled:cursor-not-allowed` 失效。格式说明：本批 82 个文件里 44 个在 HEAD 即非 prettier 合规（存量债，prettier 归一约 1.09 万行），为避免把无关重排混进重构 diff，仅对本批新产生不合规的 4 个文件跑了 prettier，其余留待独立 style 批次。
 
@@ -124,7 +126,9 @@
 
 - 批次 12a（agent 系 Button 清扫）：`agent-chat-composer`（发送/停止/上传图标钮→UIButton icon+rounded-full，清除失效的 `!h-10` 类）、`agent-history-view`（danger text→ghost+text-destructive）、`agent-log-view`（3 圆钮）、`agent-connect-view`（2 复制钮+连接开关）、`local-agent-panel`（面板头 3 钮）——共 13 处 antd Button→UIButton。按钮 42.4%→45.5%，整体 45.2%→47.1%。验证：typecheck/301单测/lint 0err/build/E2E 38/38/sandbox+script 2/2。agent-skills-view(3,Tooltip 内)与 agent-chat-message(5)留下一子批。
 
-**结论：应用侧组件复用率当前为 80.6%（批次 12c 后）。按钮/弹窗/下拉/颜色四类已 100% 清零（antd `Button` 与原生 `<button>` 共 232 处全部收敛进 `UIButton`）。剩余集中地：** forms 152 处未复用（画布手写原生 `input`/`select`/`textarea`，其中 file/hidden/range 等按口径本就合理保留）；命令式 `Modal.confirm`（CollabPanel×3，非声明式、不在度量口径）待改状态驱动；antd `Form`/`Input`/`Select`/`Segmented`/`Collapse`/`Popconfirm` 等复杂控件按规则 4 保留待后续批次；`globals.css` 中 `.canvas-composer-icon.ant-btn` 等 4 条选择器已随 Button 迁移成为死规则（`canvas-composer-icon`/`canvas-composer-tools` 在 TSX 中已无使用者），待随样式清理批次删除。该指标不是“组件不存在”，而是“存量页面尚未迁移”——forms 是当前唯一低于 50% 的分类，下一批从画布原生 input 收敛起。
+- 2026-12-10 评审修复（无新增复用计数）：P2 布局回归 3 处补 `p-0`（`asset-picker-modal` 卡片、`canvas-project-card` 标题、`canvas-top-bar` 菜单钮及同源侧栏钮），`UIButton` 的 `px-3.5` 不再内缩卡片内容；移除 `agent-skills-view` 未用 antd `Dropdown` 导入（回收 lint 配额）；停止生成确认 Dialog 补 `closeOnOverlayClick={false}` 对齐原 `modal.confirm` 语义；连线预览对「右→左」复用 legacy 曲率（拖拽松手线条不再跳变，含单测锁定）；组件库门面 `select/AiBadge/TaskStatus` 与 `canvas-side-panel` 完成 prettier/LF 归一。验证：typecheck/321单测/lint/build/E2E 通过。
+
+**结论：应用侧组件复用率当前为 80.5%（批次 12c + 连线功能后）。按钮/弹窗/下拉/颜色四类已 100% 清零（antd `Button` 与原生 `<button>` 共 232 处全部收敛进 `UIButton`）。剩余集中地：** forms 154 处未复用（画布手写原生 `input`/`select`/`textarea`，其中 file/hidden/range 等按口径本就合理保留，另含连线编辑条 2 个 antd `Select`）；命令式 `Modal.confirm`（CollabPanel×3，非声明式、不在度量口径）待改状态驱动；antd `Form`/`Input`/`Select`/`Segmented`/`Collapse`/`Popconfirm` 等复杂控件按规则 4 保留待后续批次；`globals.css` 中 `.canvas-composer-icon.ant-btn` 等 4 条选择器已随 Button 迁移成为死规则（`canvas-composer-icon`/`canvas-composer-tools` 在 TSX 中已无使用者），待随样式清理批次删除。该指标不是“组件不存在”，而是“存量页面尚未迁移”——forms 是当前唯一低于 50% 的分类，下一批从画布原生 input 收敛起。
 
 ### 3.2 迁移到 ≥80% 的计划（已达成，保留为后续批次路线）
 
@@ -138,7 +142,7 @@
 - 采纳状态（ADR 017）：app 语义令牌已映射到原型 v12.0.2——`styles/prototype-tokens.css`（`--nova-*` 双主题）+ globals/tokens/AntD 三处桥接；app 默认主题 dark 与原型一致。组件层已对齐按钮矩阵（7 态 × soft/ok/warn/danger × xs–xl/block）、输入 success、tag/kbd/callout/progress/skeleton。
 - 机制：`pnpm test:visual`（`playwright.visual.config.ts`，用例 `e2e/visual/component-library.spec.ts`，含 `components-feedback` 分区）；默认功能 E2E 通过 `testIgnore: ['**/visual/**']` 排除，互不影响。
 - 步骤：① `pnpm test:visual:update` 生成当前实现基线（防自身回退）；② 同视口渲染 `docs/prototype/components.html` 作为 1:1 对照基线；③ `pnpm test:visual`（严格模式 `maxDiffPixelRatio:0`）。
-- **剩余 1:1 差距（明说）**：令牌层已对齐；像素级仍有来源——`globals.css` utilities 历史硬编码 stone 色、各页面局部写死色值、存量 AntD 复杂控件（Form/Input/Select/Segmented 等）未迁移（整体复用率 80.6%，按钮/弹窗/下拉/颜色已 100%，剩余集中在 forms 的画布原生控件）。这些按迁移批次收敛，每批跑 `test:visual` 防回退。
+- **剩余 1:1 差距（明说）**：令牌层已对齐；像素级仍有来源——`globals.css` utilities 历史硬编码 stone 色、各页面局部写死色值、存量 AntD 复杂控件（Form/Input/Select/Segmented 等）未迁移（整体复用率 80.5%，按钮/弹窗/下拉/颜色已 100%，剩余集中在 forms 的画布原生控件）。这些按迁移批次收敛，每批跑 `test:visual` 防回退。
 
 ## 5. 已验证部分（本轮通过）
 
@@ -147,6 +151,6 @@
 | 六大类 + 反馈组件存在且可用（含按钮矩阵/soft·ok·warn·block/input success/tag/callout/progress/skeleton/UISlider） | 单测 `ui-components.test.tsx` | 13/13 |
 | 展示页真实交互（含表单校验/弹窗计数/下拉选择/颜色/属性面板/反馈区可见） | `e2e/component-library.spec.ts` | 1/1 |
 | 令牌采纳与弹窗/下拉/色板迁移未破坏已验收行为（画布/选择/状态/高级交互 + 画布内 Dialog 冒烟 + 色板弹层回归） | 稳定 E2E 子集 | 38/38（批次 12c 复验：CI 子集 35 + 导航壳 3 全绿；`nova-homepage` 7 例为存量失败，在 HEAD 上同样失败） |
-| 复用率可度量、可回归拦截 | `measure-ui-reuse.mjs` + CI 棘轮 | 生效（80.6%，地板 80；按钮/弹窗/下拉/颜色 100%） |
+| 复用率可度量、可回归拦截 | `measure-ui-reuse.mjs` + CI 棘轮 | 生效（80.5%，地板 80；按钮/弹窗/下拉/颜色 100%） |
 | 类型 / 静态检查 / 构建 | `typecheck` / `lint:ci` / `build` | 通过 |
 
