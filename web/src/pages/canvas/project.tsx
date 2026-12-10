@@ -3598,7 +3598,7 @@ function NovaCanvasPage() {
                 </Dialog>
 
                 <Dialog open={stopConfirmId !== null} onOpenChange={(next) => !next && setStopConfirmId(null)}>
-                    <DialogContent>
+                    <DialogContent closeOnOverlayClick={false}>
                         <DialogHeader>
                             <DialogTitle>{t("canvas.projectPage.stopTitle")}</DialogTitle>
                             <DialogDescription>{t("canvas.projectPage.stopDescription")}</DialogDescription>
