@@ -133,14 +133,38 @@ function TabButton({ label, active, theme, onClick }: { label: string; active: b
 // Canvas tab: list nodes and center, zoom, and select the clicked node.
 // ---------------------------------------------------------------------------
 
-const NODE_FILTER_VALUES = ["all", CanvasNodeType.Image, CanvasNodeType.Video, CanvasNodeType.Text, CanvasNodeType.NovaText, CanvasNodeType.Audio, CanvasNodeType.Config, CanvasNodeType.Group, CanvasNodeType.Product, CanvasNodeType.Storyboard, CanvasNodeType.VideoTrack, CanvasNodeType.Recipe, CanvasNodeType.Multimodal];
+const NODE_FILTER_VALUES = [
+    "all",
+    CanvasNodeType.Image,
+    CanvasNodeType.Video,
+    CanvasNodeType.Text,
+    CanvasNodeType.NovaText,
+    CanvasNodeType.Audio,
+    CanvasNodeType.Config,
+    CanvasNodeType.Group,
+    CanvasNodeType.Product,
+    CanvasNodeType.Storyboard,
+    CanvasNodeType.VideoTrack,
+    CanvasNodeType.Recipe,
+    CanvasNodeType.Multimodal,
+];
 
 function nodePreviewText(node: CanvasNodeData) {
     const m = node.metadata || {};
     if (node.type === CanvasNodeType.Text || node.type === CanvasNodeType.NovaText) return m.content || m.prompt || "";
     if (node.type === CanvasNodeType.Product) return [m.productName, m.price].filter(Boolean).join(" · ") || "";
     if (node.type === CanvasNodeType.Storyboard) return (m.scenes || []).join(" / ") || "";
-    if (node.type === CanvasNodeType.Recipe) return [m.recipeName, Object.entries(m.params || {}).map(([k, v]) => `${k}: ${v}`).join(", ")].filter(Boolean).join(" · ") || "";
+    if (node.type === CanvasNodeType.Recipe)
+        return (
+            [
+                m.recipeName,
+                Object.entries(m.params || {})
+                    .map(([k, v]) => `${k}: ${v}`)
+                    .join(", "),
+            ]
+                .filter(Boolean)
+                .join(" · ") || ""
+        );
     if (node.type === CanvasNodeType.Multimodal) return (m.modalities || []).join(", ") || "";
     if (node.type === CanvasNodeType.VideoTrack) return (m.clips || []).join(" / ") || "";
     return getNodeDefinition(node.type)?.title || node.type;
@@ -206,7 +230,16 @@ function CanvasNodesTab({ nodes, selectedNodeIds, onFocusNode, onPreviewNode, th
                     <ListChecks className="size-3.5" />
                     {selectMode ? t("common.cancel") : t("canvas.sidePanel.select")}
                 </UIButton>
-                {selectMode ? null : <Select size="small" variant="borderless" className="w-20" value={typeFilter} onChange={setTypeFilter} options={NODE_FILTER_VALUES.map((value) => ({ value, label: value === "all" ? t("common.all") : t(`canvas.sidePanel.filter.${value}`) }))} />}
+                {selectMode ? null : (
+                    <Select
+                        size="small"
+                        variant="borderless"
+                        className="w-20"
+                        value={typeFilter}
+                        onChange={setTypeFilter}
+                        options={NODE_FILTER_VALUES.map((value) => ({ value, label: value === "all" ? t("common.all") : t(`canvas.sidePanel.filter.${value}`) }))}
+                    />
+                )}
             </div>
             <div className="px-3 pb-2.5">
                 <Input size="small" allowClear prefix={<Search className="size-3.5 text-muted-foreground" />} placeholder={t("canvas.sidePanel.searchNodes")} value={keyword} onChange={(e) => setKeyword(e.target.value)} />
@@ -221,7 +254,13 @@ function CanvasNodesTab({ nodes, selectedNodeIds, onFocusNode, onPreviewNode, th
                             const active = selectMode ? isChecked : selectedNodeIds.has(node.id);
                             return (
                                 <div key={node.id} className={cn("group flex w-full items-center rounded-lg transition", active ? "" : "hover:bg-black/5 dark:hover:bg-white/5")} style={active ? { background: theme.toolbar.activeBg } : undefined}>
-                                    <UIButton variant="ghost" type="button" onClick={() => (selectMode ? toggleChecked(node.id) : onFocusNode(node.id))} className="flex min-w-0 flex-1 items-center gap-3 px-2 py-2 text-left h-auto justify-start" title={selectMode ? undefined : t("canvas.sidePanel.focusNode")}>
+                                    <UIButton
+                                        variant="ghost"
+                                        type="button"
+                                        onClick={() => (selectMode ? toggleChecked(node.id) : onFocusNode(node.id))}
+                                        className="flex min-w-0 flex-1 items-center gap-3 px-2 py-2 text-left h-auto justify-start"
+                                        title={selectMode ? undefined : t("canvas.sidePanel.focusNode")}
+                                    >
                                         {selectMode ? <CheckMark checked={isChecked} theme={theme} /> : null}
                                         <span className="grid size-10 shrink-0 place-items-center overflow-hidden rounded-md">
                                             {isImage ? <img src={node.metadata!.content} alt={node.title} className="size-full object-cover" /> : <Icon className="size-5 opacity-60" />}
@@ -234,7 +273,14 @@ function CanvasNodesTab({ nodes, selectedNodeIds, onFocusNode, onPreviewNode, th
                                     </UIButton>
                                     {selectMode || !isImage ? null : (
                                         <div className="flex shrink-0 flex-col items-center gap-0.5 pr-1.5">
-                                            <UIButton variant="ghost" type="button" onClick={() => onPreviewNode(node.id)} className="grid size-7 place-items-center rounded-md opacity-55 transition hover:bg-black/10 hover:opacity-100 dark:hover:bg-white/10 p-0" aria-label={t("canvas.sidePanel.preview")} title={t("canvas.sidePanel.preview")}>
+                                            <UIButton
+                                                variant="ghost"
+                                                type="button"
+                                                onClick={() => onPreviewNode(node.id)}
+                                                className="grid size-7 place-items-center rounded-md opacity-55 transition hover:bg-black/10 hover:opacity-100 dark:hover:bg-white/10 p-0"
+                                                aria-label={t("canvas.sidePanel.preview")}
+                                                title={t("canvas.sidePanel.preview")}
+                                            >
                                                 <Eye className="size-3.5" />
                                             </UIButton>
                                         </div>
@@ -325,11 +371,23 @@ const CanvasAssetsTab = memo(function CanvasAssetsTab({ onInsert, theme }: { onI
             for (const file of files) {
                 if (file.type.startsWith("image/")) {
                     const image = await uploadImage(file);
-                    addAsset({ kind: "image", title: file.name || t("assets.kinds.image"), coverUrl: image.url, tags: [], data: { dataUrl: image.url, storageKey: image.storageKey, width: image.width, height: image.height, bytes: image.bytes, mimeType: image.mimeType } });
+                    addAsset({
+                        kind: "image",
+                        title: file.name || t("assets.kinds.image"),
+                        coverUrl: image.url,
+                        tags: [],
+                        data: { dataUrl: image.url, storageKey: image.storageKey, width: image.width, height: image.height, bytes: image.bytes, mimeType: image.mimeType },
+                    });
                     added += 1;
                 } else if (file.type.startsWith("video/")) {
                     const media = await uploadMediaFile(file, "video");
-                    addAsset({ kind: "video", title: file.name || t("assets.kinds.video"), coverUrl: "", tags: [], data: { url: media.url, storageKey: media.storageKey, width: media.width || 0, height: media.height || 0, bytes: media.bytes, mimeType: media.mimeType } });
+                    addAsset({
+                        kind: "video",
+                        title: file.name || t("assets.kinds.video"),
+                        coverUrl: "",
+                        tags: [],
+                        data: { url: media.url, storageKey: media.storageKey, width: media.width || 0, height: media.height || 0, bytes: media.bytes, mimeType: media.mimeType },
+                    });
                     added += 1;
                 }
             }
@@ -479,19 +537,23 @@ const CanvasPromptsTab = memo(function CanvasPromptsTab({ onInsert, theme }: { o
             </div>
             <div className="min-h-0 flex-1 overflow-y-auto px-2 pb-3">
                 <div className="space-y-1">
-                    {enabledSources.length ? enabledSources.map((source) => (
-                        <PromptSourceGroup
-                            key={source.id}
-                            sourceId={source.id}
-                            sourceName={source.name}
-                            keyword={keyword}
-                            open={!!expanded[source.id]}
-                            theme={theme}
-                            onToggle={() => setExpanded((prev) => ({ ...prev, [source.id]: !prev[source.id] }))}
-                            onInsert={onInsert}
-                            onView={setDetail}
-                        />
-                    )) : <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description={t("canvas.sidePanel.noPrompts")} className="pt-12" />}
+                    {enabledSources.length ? (
+                        enabledSources.map((source) => (
+                            <PromptSourceGroup
+                                key={source.id}
+                                sourceId={source.id}
+                                sourceName={source.name}
+                                keyword={keyword}
+                                open={!!expanded[source.id]}
+                                theme={theme}
+                                onToggle={() => setExpanded((prev) => ({ ...prev, [source.id]: !prev[source.id] }))}
+                                onInsert={onInsert}
+                                onView={setDetail}
+                            />
+                        ))
+                    ) : (
+                        <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description={t("canvas.sidePanel.noPrompts")} className="pt-12" />
+                    )}
                 </div>
             </div>
             <PromptDetailDialog prompt={detail} onClose={() => setDetail(null)} onCopy={(prompt) => void copyPrompt(prompt)} />
@@ -581,7 +643,14 @@ function PromptRow({ item, theme, onInsert, onView }: { item: Prompt; theme: Can
                 <div className="mt-0.5 truncate text-xs leading-snug opacity-50">{item.prompt}</div>
             </UIButton>
             <div className="flex shrink-0 flex-col items-center gap-0.5">
-                <UIButton variant="ghost" type="button" onClick={onView} className="grid size-6 place-items-center rounded-md opacity-60 transition hover:bg-black/10 hover:opacity-100 dark:hover:bg-white/10 p-0" aria-label={t("canvas.sidePanel.viewDetails")} title={t("canvas.sidePanel.viewDetails")}>
+                <UIButton
+                    variant="ghost"
+                    type="button"
+                    onClick={onView}
+                    className="grid size-6 place-items-center rounded-md opacity-60 transition hover:bg-black/10 hover:opacity-100 dark:hover:bg-white/10 p-0"
+                    aria-label={t("canvas.sidePanel.viewDetails")}
+                    title={t("canvas.sidePanel.viewDetails")}
+                >
                     <Eye className="size-3.5" />
                 </UIButton>
                 <UIButton
