@@ -46,7 +46,7 @@ export function CanvasProjectCard({ project }: { project: CanvasProject }) {
                     <UIButton
                         variant="ghost"
                         type="button"
-                        className="min-w-0 cursor-pointer text-left block h-auto whitespace-normal justify-start"
+                        className="min-w-0 cursor-pointer p-0 text-left block h-auto whitespace-normal justify-start"
                         onClick={(event) => {
                             event.stopPropagation();
                             open();

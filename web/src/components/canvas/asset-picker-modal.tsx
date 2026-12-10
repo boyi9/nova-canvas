@@ -43,7 +43,7 @@ function PickerCard({ title, kind, cover, onClick }: { title: string; kind: stri
         <UIButton
             variant="ghost"
             type="button"
-            className="group relative cursor-pointer overflow-hidden rounded-lg border border-border bg-white text-left transition hover:border-muted-foreground hover:shadow-md dark:border-border dark:bg-card dark:hover:border-muted-foreground block h-auto whitespace-normal"
+            className="group relative cursor-pointer overflow-hidden rounded-lg border border-border bg-white p-0 text-left transition hover:border-muted-foreground hover:shadow-md dark:border-border dark:bg-card dark:hover:border-muted-foreground block h-auto whitespace-normal"
             onClick={onClick}
         >
             {cover ? (

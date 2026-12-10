@@ -155,7 +155,7 @@ export function CanvasTopBar({
                             type="button"
                             onClick={toggleSidePanel}
                             aria-label={sidePanelOpen ? t("canvas.collapsePanel") : t("canvas.expandPanel")}
-                            className="grid size-7 place-items-center rounded-full transition hover:bg-black/5 dark:hover:bg-white/10"
+                            className="grid size-7 place-items-center rounded-full p-0 transition hover:bg-black/5 dark:hover:bg-white/10"
                             style={{ color: theme.node.text }}
                         >
                             {sidePanelOpen ? <PanelLeftClose className="size-4" /> : <PanelLeftOpen className="size-4" />}
@@ -163,7 +163,7 @@ export function CanvasTopBar({
                     </Tooltip>
                     <DropdownMenu>
                         <DropdownMenuTrigger asChild>
-                            <UIButton variant="ghost" type="button" className="grid size-7 rounded-full transition hover:bg-black/5 dark:hover:bg-white/10" style={{ color: theme.node.text }} aria-label={t("canvas.openMenu")}>
+                            <UIButton variant="ghost" type="button" className="grid size-7 place-items-center rounded-full p-0 transition hover:bg-black/5 dark:hover:bg-white/10" style={{ color: theme.node.text }} aria-label={t("canvas.openMenu")}>
                                 <Menu className="size-4" />
                             </UIButton>
                         </DropdownMenuTrigger>
