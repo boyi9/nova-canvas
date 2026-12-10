@@ -125,4 +125,11 @@ describe("buildConnectionPreviewPathD", () => {
     it("draws a bezier preview once both anchors are known", () => {
         expect(buildConnectionPreviewPathD({ x: 0, y: 0 }, { x: 10, y: 10 }, "right", "left")).toContain(" C ");
     });
+
+    it("matches the saved curve for right-to-left previews so the line does not jump on drop", () => {
+        const from = box(0, 0);
+        const to = box(240, 0);
+        const preview = buildConnectionPreviewPathD(getAnchorPoint(from, "right"), getAnchorPoint(to, "left"), "right", "left");
+        expect(preview).toBe(buildConnectionPathD(from, to, "right", "left", "bezier"));
+    });
 });

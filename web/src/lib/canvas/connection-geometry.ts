@@ -132,6 +132,12 @@ function buildBezierPath(start: ConnectionPoint, startNormal: ConnectionPoint, e
     return `M ${pointTo(start)} C ${pointTo(c1)}, ${pointTo(c2)}, ${pointTo(end)}`;
 }
 
+/** 旧项目默认「右→左」曲率公式；预览与落库共用，避免拖拽松手时形状跳变。 */
+function buildLegacyBezierPath(start: ConnectionPoint, end: ConnectionPoint): string {
+    const curvature = Math.max(Math.abs(end.x - start.x) * 0.5, 50);
+    return `M ${pointTo(start)} C ${format(start.x + curvature)} ${format(start.y)}, ${format(end.x - curvature)} ${format(end.y)}, ${pointTo(end)}`;
+}
+
 /** 直角折线：先沿锚点法向离开节点，再在两条短边的中间位置拐弯。 */
 function buildOrthogonalPath(start: ConnectionPoint, startNormal: ConnectionPoint, end: ConnectionPoint, endNormal: ConnectionPoint): string {
     const startStub = { x: start.x + startNormal.x * ORTHOGONAL_STUB, y: start.y + startNormal.y * ORTHOGONAL_STUB };
@@ -167,15 +173,13 @@ export function buildConnectionPathD(fromNode: NodeBox, toNode: NodeBox, fromAnc
     const startNormal = getAnchorNormal(fromAnchor);
     const endNormal = getAnchorNormal(toAnchor);
     // 旧项目默认「右→左」保持原曲率公式，避免存量连线视觉回退。
-    if (fromAnchor === "right" && toAnchor === "left") {
-        const curvature = Math.max(Math.abs(end.x - start.x) * 0.5, 50);
-        return `M ${pointTo(start)} C ${format(start.x + curvature)} ${format(start.y)}, ${format(end.x - curvature)} ${format(end.y)}, ${pointTo(end)}`;
-    }
+    if (fromAnchor === "right" && toAnchor === "left") return buildLegacyBezierPath(start, end);
     return buildBezierPath(start, startNormal, end, endNormal);
 }
 
-/** 拖拽中的预览线：未吸附目标时画直线，吸附后按锚点画虚线贝塞尔。 */
+/** 拖拽中的预览线：未吸附目标时画直线，吸附后按锚点画虚线贝塞尔（右→左与落库同形）。 */
 export function buildConnectionPreviewPathD(start: ConnectionPoint, end: ConnectionPoint, startAnchor?: CanvasAnchorSide, endAnchor?: CanvasAnchorSide): string {
     if (!startAnchor || !endAnchor) return buildLinePath([start, end]);
+    if (startAnchor === "right" && endAnchor === "left") return buildLegacyBezierPath(start, end);
     return buildBezierPath(start, getAnchorNormal(startAnchor), end, getAnchorNormal(endAnchor));
 }
