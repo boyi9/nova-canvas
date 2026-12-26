@@ -2,20 +2,28 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
+<script src="assets/nova-api-base.js"></script>
+<script defer src="assets/nova-emergency.js?v=12.94.0"></script>
+<script defer src="assets/nova-dock.js?v=12.94.0"></script>
+<script defer src="assets/nova-back-guard.js?v=12.94.0"></script>
+<script defer src="assets/nova-action-feedback.js?v=12.94.0"></script>
+<script defer src="assets/nova-dom-hygiene.js?v=12.94.0"></script>
+<script src="assets/nova-nav-manifest.js?v=12.94.0"></script>
+<script defer src="assets/nova-identity.js?v=12.94.0"></script>
+<script defer src="assets/nova-breadcrumb.js?v=12.94.0"></script>
 <script>(function(){try{var t=localStorage.getItem("nova-theme");if(t!=="light"&&t!=="pro")t="dark";document.documentElement.setAttribute("data-theme",t);}catch(e){document.documentElement.setAttribute("data-theme","dark");}})();</script>
 <meta name="theme-color" content="#0A0C11">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Nova v11.3.4</title>
+<title>组件展示</title>
     <meta name="description" content="Nova Canvas · AI时代全媒体数字营销中台——实拍原生素材为基底，AI智能粗剪自动完成87%重复劳动，让科技服务真实创作。">
-    <meta property="og:title" content="Nova Canvas · AI时代全媒体数字营销中台 v>
+    <meta property="og:title" content="Nova Canvas · AI时代全媒体数字营销中台 v12.94.0">
     <meta property="og:type" content="website">
     <link rel="dns-prefetch" href="//cdn.jsdelivr.net">
     <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-    <meta name="theme-color" content="#0A0C11">
     <meta name="format-detection" content="telephone=no">
-    <link rel="preload" href="assets/v9.61-styles.min.css?v=10.5" as="style">
+    <link rel="preload" href="assets/v9.61-styles.min.css?v=12.94.0" as="style">
     <link rel="preload" href="assets/icons.svg" as="image" type="image/svg+xml">
-    <link rel="stylesheet" href="assets/v9.61-styles.min.css?v=10.5">
+    <link rel="stylesheet" href="assets/v9.61-styles.min.css?v=12.94.0">
 <style>
   body{overflow:auto}
   .page{max-width:1280px;margin:0 auto;padding:40px 32px 80px}
@@ -29,8 +37,9 @@
   .sec-desc{color:var(--text-2);font-size:var(--f3);margin-bottom:20px;max-width:780px;line-height:1.7}
 </style>
 <link rel="manifest" href="manifest.webmanifest">
-<style>.v948-flow-bar,.v949-goto-compliance,.qv-quicknav,#novaLegacyBar{display:none!important;pointer-events:none!important;visibility:hidden!important;}</style>
-<link rel="stylesheet" href="assets/global-purge.css?v=10.6.1">
+
+<link rel="stylesheet" href="assets/nova-global-baseline.css?v=12.94.0">
+<link rel="stylesheet" href="assets/nova-responsive-hardening.css?v=12.94.0">
 </head>
 <body>
 <div id="nova-icon-sprite-host" style="display:none" aria-hidden="true"><!-- SVG 图标 sprite：统一 24x24 viewBox，stroke 1.75；使用 <svg class="i"><use href="#i-xxx"/> 引用 -->
@@ -114,15 +123,15 @@
   <symbol id="i-model" viewBox="0 0 24 24"><circle cx="12" cy="6" r="3"/><path d="M6 21c0-3.3 2.7-6 6-6s6 2.7 6 6"/><path d="M12 9v2M8 13l4-1 4 1"/></symbol>
   <symbol id="i-clone" viewBox="0 0 24 24"><rect x="5" y="5" width="12" height="12" rx="2"/><rect x="8" y="8" width="12" height="12" rx="2" stroke-dasharray="3 2"/></symbol>
   <symbol id="i-cube" viewBox="0 0 24 24"><path d="m12 2 9 5v10l-9 5-9-5V7z"/><path d="m12 12 9-5M12 12 3 7M12 12v10"/></symbol>
-  <symbol id="i-cart" viewBox="0 0 24 24"><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M3 3h2l2 13h12l2-8H6"/></symbol>
+  
   <symbol id="i-rocket" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09z"/><path d="M12 15l-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2z"/><path d="M9 12H4s.55-3.03 2-4c1.62-1.08 5 0 5 0"/></symbol>
   <symbol id="i-wand" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m15 4-1.5 3L10.5 8.5l3 1.5L15 13l1.5-3 3-1.5-3-1.5z"/><path d="M4 20 14 10"/></symbol>
   <symbol id="i-grid-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></symbol>
-  <symbol id="i-filter" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></symbol>
-  <symbol id="i-tag" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.59 13.41 13.42 20.58a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></symbol>
-  <symbol id="i-layers" viewBox="0 0 24 24"><path d="m12 2 10 6-10 6L2 8l10-6z"/><path d="m2 14 10 6 10-6M2 11l10 6 10-6"/></symbol>
+  
+  
+  
   <symbol id="i-refresh" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M1 4v6h6M23 20v-6h-6"/><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M20.49 9A9 9 0 005.64 5.64L1 10m22 4l-4.64 4.36A9 9 0 013.51 15"/></symbol>
-  <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 2 4 5v7c0 5 3.5 9 8 10 4.5-1 8-5 8-10V5l-8-3z"/></symbol>
+  
   <symbol id="i-dash" viewBox="0 0 24 24"><path d="M3 3h7v8H3zM14 3h7v5h-7zM14 12h7v9h-7zM3 15h7v6H3z" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" fill="none"/></symbol>
   <symbol id="i-canvas" viewBox="0 0 24 24"><path d="M3 6.5 9 4l6 2.5L21 5v12.5L15 20l-6-2.5L3 19V6.5zM9 4v13.5M15 6.5V20" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" fill="none"/></symbol>
   <symbol id="i-film" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="2" width="20" height="20" rx="2"/><line x1="7" y1="2" x2="7" y2="22"/><line x1="17" y1="2" x2="17" y2="22"/><line x1="2" y1="12" x2="22" y2="12"/><line x1="2" y1="7" x2="7" y2="7"/><line x1="2" y1="17" x2="7" y2="17"/><line x1="17" y1="17" x2="22" y2="17"/><line x1="17" y1="7" x2="22" y2="7"/></symbol>
@@ -205,85 +214,85 @@
 <main class="v961-main" style="display:none" aria-hidden="true" role="main"></main>>
 <a class="skip-link" href="#main">跳到主内容</a>
 <svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true">
-  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></symbol>
-  <symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 7 3 9H3c0-2 3-2 3-9z"/><path d="M10 21a2 2 0 0 0 4 0"/></symbol>
-  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
-  <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6l-12 12"/></symbol>
-  <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12l5 5L20 7"/></symbol>
-  <symbol id="i-chevron-l" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></symbol>
-  <symbol id="i-chevron-r" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></symbol>
-  <symbol id="i-chevron-d" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></symbol>
-  <symbol id="i-play" viewBox="0 0 24 24"><path d="M6 4.5v15l13-7.5L6 4.5z" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" fill="none"/></symbol>
-  <symbol id="i-pause" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" fill="none"/></symbol>
-  <symbol id="i-skip-l" viewBox="0 0 24 24"><path d="M18 5v14L8 12l10-7zM6 5v14" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" fill="none"/></symbol>
-  <symbol id="i-skip-r" viewBox="0 0 24 24"><path d="M6 5v14l10-7L6 5zM18 5v14" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" fill="none"/></symbol>
-  <symbol id="i-volume" viewBox="0 0 24 24"><path d="M4 10v4h4l5 4V6l-5 4H4zM16 8c1.5 1.5 1.5 6.5 0 8M18.5 5.5c3 3 3 10 0 13" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" fill="none"/></symbol>
-  <symbol id="i-folder" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7z"/></symbol>
-  <symbol id="i-image" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m3 18 5-5 4 4 3-3 6 6"/></symbol>
-  <symbol id="i-video" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2"/></symbol>
-  <symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></symbol>
-  <symbol id="i-edit" viewBox="0 0 24 24"><path d="M4 20h4l10-10-4-4L4 16v4zM14 6l4 4"/></symbol>
-  <symbol id="i-save" viewBox="0 0 24 24"><path d="M5 3h11l3 3v13a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><path d="M7 3v6h8V3M7 21v-7h8v7"/></symbol>
-  <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 16V5m0 0-4 4m4-4 4 4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></symbol>
-  <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v12m0 0 4-4m-4 4-4-4M4 20h16"/></symbol>
-  <symbol id="i-link" viewBox="0 0 24 24"><path d="M10 14a5 5 0 0 0 7 0l3-3a5 5 0 1 0-7-7l-1 1"/><path d="M14 10a5 5 0 0 0-7 0l-3 3a5 5 0 1 0 7 7l1-1"/></symbol>
-  <symbol id="i-zap" viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7l1-8z" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" fill="none"/></symbol>
-  <symbol id="i-sparkles" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M12 3v4m0 10v4M3 12h4m10 0h4M6 6l2.8 2.8m6.4 6.4L18 18M6 18l2.8-2.8m6.4-6.4L18 6"/></symbol>
-  <symbol id="i-home" viewBox="0 0 24 24"><path d="m3 11 9-8 9 8v9a2 2 0 0 1-2 2h-4v-7h-6v7H5a2 2 0 0 1-2-2v-9z"/></symbol>
-  <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></symbol>
-  <symbol id="i-settings" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></symbol>
-  <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></symbol>
-  <symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><circle cx="17" cy="9" r="3"/><path d="M14 20a5 5 0 0 1 7.5-4.3"/></symbol>
-  <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-13M9 7V4h6v3"/></symbol>
-  <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></symbol>
-  <symbol id="i-undo" viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/></symbol>
-  <symbol id="i-redo" viewBox="0 0 24 24"><path d="M15 14l5-5-5-5"/><path d="M20 9H9a5 5 0 0 0 0 10h3"/></symbol>
-  <symbol id="i-scissors" viewBox="0 0 24 24"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="m20 4-9 8M8.5 11.5 20 20"/></symbol>
-  <symbol id="i-music" viewBox="0 0 24 24"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></symbol>
-  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
-  <symbol id="i-trending" viewBox="0 0 24 24"><path d="m3 17 6-6 4 4 8-8"/><path d="M14 7h7v7"/></symbol>
-  <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 3 2 20h20L12 3z"/><path d="M12 10v4M12 17v.01"/></symbol>
-  <symbol id="i-alert-oct" viewBox="0 0 24 24"><path d="M12 2 3 7v10l9 5 9-5V7l-9-5z"/><path d="M12 8v5M12 16v.01"/></symbol>
-  <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8v.01"/></symbol>
-  <symbol id="i-check-circle" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></symbol>
-  <symbol id="i-x-circle" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m9 9 6 6M15 9l-6 6"/></symbol>
-  <symbol id="i-lock" viewBox="0 0 24 24"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 1 1 8 0v4"/></symbol>
-  <symbol id="i-wifi" viewBox="0 0 24 24"><path d="M5 12.5a10 10 0 0 1 14 0M8.5 16a5 5 0 0 1 7 0M12 19.5h.01" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" fill="none"/></symbol>
-  <symbol id="i-wifi-off" viewBox="0 0 24 24"><path d="M5 12.5a10 10 0 0 1 6-2.9M14 10.2a10 10 0 0 1 5 2.3M8.5 16a5 5 0 0 1 7 0M12 19.5h.01M3 3l18 18" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" fill="none"/></symbol>
-  <symbol id="i-server" viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="8" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><rect x="2" y="14" width="20" height="8" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path fill="none" stroke="currentColor" stroke-linecap="round" d="M6 6h.01M6 18h.01"/></symbol>
-  <symbol id="i-database" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v6c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 11v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6"/></symbol>
-  <symbol id="i-code" viewBox="0 0 24 24"><path d="m8 8-5 4 5 4M16 8l5 4-5 4M14 4l-4 16"/></symbol>
-  <symbol id="i-api" viewBox="0 0 24 24"><path d="M4 7h16M4 12h10M4 17h16"/><circle cx="18" cy="12" r="2"/></symbol>
-  <symbol id="i-terminal" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="m7 9 3 3-3 3M12 15h5"/></symbol>
-  <symbol id="i-chart" viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></symbol>
-  <symbol id="i-target" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></symbol>
-  <symbol id="i-flame" viewBox="0 0 24 24"><path d="M12 3c2 3 4 5 4 8.5a4 4 0 1 1-8 0c0-1 .3-1.8.8-2.5" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" fill="none"/></symbol>
-  <symbol id="i-cart" viewBox="0 0 24 24"><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M3 3h2l2 13h12l2-8H6"/></symbol>
-  <symbol id="i-tag" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.59 13.41 13.42 20.58a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></symbol>
-  <symbol id="i-palette" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18c1 0 1.6-.7 1.6-1.5 0-.4-.2-.7-.4-1-.2-.2-.3-.5-.3-.8 0-.8.6-1.4 1.4-1.4H16a5 5 0 0 0 5-5c0-4.4-4-8-9-8zM7.5 10.5h.01M10.5 7.5h.01M14.5 8.5h.01" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" fill="none"/></symbol>
-  <symbol id="i-magic" viewBox="0 0 24 24"><path d="M15 4V2M15 10V8M10 7h2M18 7h2M16.5 5.5l1.5-1.5M16.5 8.5l1.5 1.5M4 20l10-10"/></symbol>
-  <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 2 4 5v7c0 5 3.5 9 8 10 4.5-1 8-5 8-10V5l-8-3z"/></symbol>
-  <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s3.5-8 10-8 10 8 10 8-3.5 8-10 8S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></symbol>
-  <symbol id="i-eye-off" viewBox="0 0 24 24"><path d="m3 3 18 18M10.6 6.1C11 6 11.5 6 12 6c6.5 0 10 6 10 6a17 17 0 0 1-3.2 4M6.2 7.2C3.5 9 2 12 2 12s3.5 8 10 8c2 0 3.7-.6 5.1-1.5"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/></symbol>
-  <symbol id="i-send" viewBox="0 0 24 24"><path d="m3 11 18-8-8 18-2-8z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
-  <symbol id="i-coins" viewBox="0 0 24 24"><circle cx="9" cy="9" r="6"/><path d="M15 15a6 6 0 1 0-6-6"/><path d="M9 6v6l2 1"/></symbol>
-  <symbol id="i-cloud" viewBox="0 0 24 24"><path d="M7 18a5 5 0 1 1 1-9.9A6 6 0 0 1 19 10a4 4 0 0 1 0 8H7z"/></symbol>
-  <symbol id="i-cpu" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="2"/><rect x="9" y="9" width="6" height="6"/><path d="M9 2v2M15 2v2M9 20v2M15 20v2M2 9h2M2 15h2M20 9h2M20 15h2"/></symbol>
-  <symbol id="i-layers" viewBox="0 0 24 24"><path d="m12 2 10 6-10 6L2 8l10-6z"/><path d="m2 14 10 6 10-6M2 11l10 6 10-6"/></symbol>
-  <symbol id="i-brush" viewBox="0 0 24 24"><path d="M9.5 14.5 3 21l6.5-6.5M14 3l7 7-9 9-7-7z"/><path d="M14 3c2 0 3 1 3 3"/></symbol>
-  <symbol id="i-crop" viewBox="0 0 24 24"><path d="M6 2v14a2 2 0 0 0 2 2h14M2 6h14a2 2 0 0 1 2 2v14"/></symbol>
-  <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
-  <symbol id="i-filter" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></symbol>
-  <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/></symbol>
-  <symbol id="i-smile" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 14s1.5 2 4 2 4-2 4-2M9 9h.01M15 9h.01"/></symbol>
-  <symbol id="i-frown" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 16s1.5-2 4-2 4 2 4 2M9 9h.01M15 9h.01"/></symbol>
-  <symbol id="i-external" viewBox="0 0 24 24"><path d="M14 4h6v6M10 14 20 4M20 14v6H4V4h6"/></symbol>
-  <symbol id="i-command" viewBox="0 0 24 24"><path d="M9 9V6a3 3 0 1 0-3 3h3zm0 0v6m0-6h6m-6 6H6a3 3 0 1 0 3 3v-3zm0 0h6m0 0v3a3 3 0 1 0 3-3h-3zm0 0V9m0 0h3a3 3 0 1 0-3-3v3z"/></symbol>
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
 </svg>
 
 <div class="page" id="main">
   <div style="margin-bottom:40px">
-    <h1 style="font-size:var(--f8);font-weight:700;letter-spacing:-.5px">Nova Canvas 组件库（v2.0）</h1>
+    <h1 style="font-size:var(--f8);font-weight:700;letter-spacing:-.5px">组件展示</h1>
     <p class="sec-desc">本页集中展示所有组件的完整状态（default / hover / active(pressed) / focus / disabled / loading / error）、
       间距与色值，作为前端开发的<strong>验收基准</strong>。要求：每个组件在任何状态下对比度都达到 WCAG 2.1 AA，键盘可聚焦可见。
       页内可按 <kbd class="kbd">Tab</kbd> 切换焦点查看焦点环。</p>
@@ -558,36 +567,24 @@
   </div>
 </div>
 <footer class="statusbar" role="contentinfo" aria-label="状态栏">
+  <span class="ver-pill" aria-label="版本号" style="color:#C7CDD8;font-weight:600;">v12.94.0</span>
   <span class="item"><span class="status-dot"></span>所有系统正常</span>
   <span class="item">模型档位：<b style="color:var(--ok)">性价比档</b></span>
-  <span class="item">预估成本 <b class="num">¥ 2.30</b></span>
+  <span class="item">预估成本 <b class="num">¥2.30</b></span>
   <span class="spacer"></span>
   <span class="item">SLA ≥99.5%</span>
   <span class="item"><kbd class="kbd">?</kbd> 快捷键</span>
-</footer>
-    <script defer src="assets/v9.61-app.min.js?v=10.5"></script>
-<script src="assets/v9.75-p2-fixes.js?v=10.5"></script>
-<script src="assets/v9.76-p3-fixes.js?v=10.5" defer></script>
-<script src="assets/nova-iframe-bridge.js?v=10.5"></script>
-<script src="assets/v9.78-p2-fixes.js?v=10.5" defer></script>
-<script src="assets/v9.81-fixes.js?v=10.5" defer></script>
-<script src="assets/v11.3.4-ai-disclosure.js?v=10.5" defer></script>
-<script src="assets/v11.3.4-fixes.js?v=10.5" defer></script>
-  <script src="assets/v11.3.4-p3-fixes.js?v=10.5" defer></script>
-<div class="statusbar" role="contentinfo" aria-label="状态栏">
-  <div class="statusbar-left">
-    <span class="ver-pill" aria-label="版本号">v11.3.4</span>
-    <span class="status-item"><span class="status-dot" aria-hidden="true"></span>就绪</span>
-    <span class="status-item" id="statusbar-context">创作工作台</span>
-  </div>
-  <div class="statusbar-center">
-    <span class="status-hint">按 <kbd>?</kbd> 查看快捷键 · <kbd>⌘K</kbd> 命令中心 · <kbd>⌘S</kbd> 保存</span>
-  </div>
-  <div class="statusbar-right">
-    <span class="compliance-tag" aria-label="AI内容合规标识">AI内容已标识</span>
-    <span class="env-tag" aria-label="环境">DEV</span>
-  </div>
-</div>
-<script src="assets/nova-feedback.js?v=10.5" defer></script>
+<span class="compliance-tag" aria-label="AI内容合规标识">AI内容已标识</span></footer>
+    <script defer src="assets/v9.61-app.min.js?v=12.94.0"></script>
+<script src="assets/v9.75-p2-fixes.js?v=12.94.0"></script>
+<script src="assets/v9.76-p3-fixes.js?v=12.94.0" defer></script>
+<script src="assets/nova-iframe-bridge.js?v=12.94.0"></script>
+<script src="assets/v9.78-p2-fixes.js?v=12.94.0" defer></script>
+<script src="assets/v9.81-fixes.js?v=12.94.0" defer></script>
+<script src="assets/v11.3.4-ai-disclosure.js?v=12.94.0" defer></script>
+<script src="assets/v11.3.4-fixes.js?v=12.94.0" defer></script>
+  <script src="assets/v11.3.4-p3-fixes.js?v=12.94.0" defer></script>
+
+<script src="assets/nova-feedback.js?v=12.94.0" defer></script>
 <script src="assets/v12.0-menu-addon.js"></script></body>
 </html>

@@ -1,0 +1,833 @@
+/* ============================================================
+   Nova Canvas v12.80.0 · 窄档响应式加固（assets/nova-responsive-hardening.css）
+   目的：消除 768px 及以下（重点 480px）的真实横向溢出（body 口径），
+        而非依赖 html{overflow-x:hidden} 掩盖。
+   成因：① flex/grid 子项 min-width:auto 导致长文本不收缩；
+        ② 超长无断点文本撑开容器；③ 固定多列栅格未在窄档降列。
+   约束：全部规则限定在 @media (max-width:768px) 内 —— 桌面（≥769px）零影响；
+        不使用全局 * 选择器，逐类收敛，避免破坏性注入。
+   ============================================================ */
+@media (max-width: 768px) {
+  /* 1. 媒体与嵌入元素不超出视口 */
+  img, svg, video, canvas, iframe { max-width: 100%; }
+
+  /* 2. 关键容器与 flex/grid 子项允许收缩（消除 min-width:auto 撑破） */
+  .app, .app-shell, .app-main, .app-sidebar, .app-topbar, .app-statusbar,
+  .topbar, .top-actions, .topbar-right, .main, .page, .page-content, .content,
+  .section, .section-head, .card, .panel, .statusbar,
+  [class*="-list"], [class*="-grid"], [class*="-row"], [class*="-body"],
+  [class*="-head"], [class*="-item"], [class*="-card"], [class*="-bar"],
+  [class*="-chips"], [class*="-actions"], [class*="-nav"] {
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  /* 3. 文本级允许任意断点换行（仅在需要时生效） */
+  p, li, td, th, h1, h2, h3, h4, h5, h6,
+  span, b, strong, em, small, a, div, dd, dt { overflow-wrap: anywhere; }
+
+  /* 4. 表格不撑破容器 */
+  table { max-width: 100%; }
+
+  /* 5. 固定多列栅格在窄档收敛为单列 / 自适应列 */
+  .kpi-grid, .an-bar, .an-chips,
+  [class*="kpi-grid"], [class*="stat-grid"], [class*="metric-grid"] {
+    grid-template-columns: 1fr !important;
+    display: grid;
+  }
+}
+
+@media (max-width: 560px) {
+  /* 更窄档：双列及以上栅格统一降为单列，表格允许局部横向滚动 */
+  [class*="-grid"] { grid-template-columns: minmax(0, 1fr) !important; }
+  table { display: block; overflow-x: auto; }
+}
+
+@media (max-width: 768px) {
+  /* 6. 顶栏 / 工具条 / 流程条：窄档收敛为局部滚动容器，避免整页被撑破 */
+  .app-topbar, .topbar, header[class*="topbar"], .dr-topbar,
+  .nwf, [data-workflow-bar] > .nwf, [class*="toolbar"], [class*="-toolbar"] {
+    max-width: 100%;
+    overflow-x: auto;
+  }
+  .top-actions, .topbar-right, [class*="topbar"] > *, .app-topbar > * {
+    min-width: 0;
+  }
+  .top-actions, .topbar-right { flex-wrap: wrap; }
+}
+
+@media (max-width: 768px) {
+  /* 7. 顶栏 / 状态栏 / 文档标签条 / 工具条：窄档容器内横向滚动 */
+  header, footer, .statusbar, .app-statusbar,
+  [class*="topbar"], [class*="appbar"], [class*="app-bar"], [class*="top-bar"],
+  [class*="doctabs"], [class*="toolbar"], [class*="menubar"] {
+    max-width: 100%;
+    overflow-x: auto;
+  }
+  /* 8. 宽工作区（时间轴轨道 / 图谱 / 编辑画布）：窄档于容器内滚动 */
+  [class*="track"], [class*="timeline"], [class*="graph"], [class*="stage"],
+  [class*="canvas-wrap"], [class*="editor-body"], [class*="ps-body"] {
+    max-width: 100%;
+    overflow-x: auto;
+  }
+}
+
+@media (max-width: 768px) {
+  /* 9. 页面最外层容器与宽卡片：窄档内部横向滚动，页面主体不溢出 */
+  .app, .app-shell, .app-wrap, .app-frame, main, .main,
+  .tg-wrap, .tg-canvas, .mem-wrap, .mem-topbar, .game-wrap, .game-top,
+  .wf-host, .creator-profile, .earnings-card {
+    max-width: 100%;
+    overflow-x: auto;
+  }
+}
+
+@media (max-width: 768px) {
+  /* 10. 页面直接子容器不超出视口宽度（最后一道收口） */
+  body > * { max-width: 100vw; }
+  main, nav, .nav-cta, [class*="nav-cta"] { max-width: 100%; }
+}
+
+@media (max-width: 768px) {
+  /* 11. 收口（窄档覆盖内联固定宽度）：仅 max-width，不改变桌面 */
+  body > *, main, nav, .nav-cta, [class*="nav-cta"], .app, .app-shell {
+    max-width: 100vw !important;
+  }
+  .nav-cta, [class*="nav-cta"], nav { overflow-x: auto; }
+}
+
+@media (max-width: 768px) {
+  /* 12. components.html 组件演示区：toast 堆叠演示在窄档内收口，避免撑破 body 口径。
+        .demo-block 全站仅 components.html 使用（1 页），作用域安全；桌面档零影响。 */
+  .demo-block { overflow-x: hidden; }
+}
+
+/* ============================================================
+   13. v12.80.0 · 修复 ≤768px 下 .app-shell 顶栏/状态栏塌陷（P0，红线控件不可达）
+   根因（实测）：共享表内窄档规则自相矛盾——grid-template-areas 已按单列写为
+        "topbar"/"main"/"bottomdock"，但同表更靠后的 ≤768/≤480 规则又用
+        `0px 1fr 0px !important` 把列覆盖回多列。命名区域 topbar/bottomdock 因此
+        落进 0px 窄列（被内容撑成 ~28px），.app-topbar/.app-statusbar 整体塌陷，
+        顶栏内部 flex-wrap 换行向上溢出，紧急暂停等红线控件被顶到视口之外（y<0）。
+   修法：仅 ≤768px 内，使列定义与单列命名区域一致；顶栏单行不换行、隐藏次要
+        控件、保证紧急暂停常驻可视。用双类 + body 前缀提高特异性以稳压覆盖源；
+        禁掉该属性在窄档的过渡，避免读取/渲染卡在旧轨道。桌面（≥769px）零命中。
+   ============================================================ */
+@media (max-width: 768px) {
+  body .app-shell.app-shell {
+    transition: none !important;
+    grid-template-columns: 1fr !important;
+  }
+  body .app-shell .app-main.app-main { grid-column: 1 / -1 !important; }
+
+  .app-topbar {
+    flex-wrap: nowrap !important;
+    height: var(--topbar-h, 44px) !important;
+    min-height: 0 !important;
+    overflow: hidden !important;
+    padding: 0 8px !important;
+    gap: 8px !important;
+  }
+  .app-topbar .breadcrumb { display: none !important; }
+  .app-topbar .brand { flex: 0 0 auto !important; min-width: 0 !important; }
+  .app-topbar .nws-switcher { flex: 0 0 auto !important; }
+
+  .top-actions {
+    flex-wrap: nowrap !important;
+    overflow: visible !important;
+    width: auto !important;
+    max-width: none !important;
+    flex: 0 1 auto !important;
+    gap: 6px !important;
+  }
+  /* 窄档仅保留：紧急暂停 + 用户 chip + 规则红点；隐藏搜索框与其他图标按钮 */
+  .app-topbar .top-search,
+  .app-topbar .top-actions > .top-icon-btn:not(.ncem-btn) { display: none !important; }
+  .app-topbar .ncem-btn { flex: 0 0 auto !important; }
+
+  /* 13b. 无 .top-actions 的页面，紧急暂停走 <body> 直接子元素的 fixed 兜底定位；
+          窄档该坐标会被算到左缘甚至出屏且竖排（实测 p15/p19/p59/p62/p8/p66/p2 等）。
+          这里统一把它钉到右上角、横向 32px。选择器 body > .ncem-btn 特异性 0,1,1，
+          低于 hub 三页的 body.pg-*-hub .ncem-btn（0,2,1），hub 专用定位继续优先；
+          流内（.top-actions 内）按钮不是 body 直接子元素，不会命中。桌面零影响。 */
+  body > .ncem-btn {
+    position: fixed !important;
+    top: 7px !important;
+    right: 12px !important;
+    bottom: auto !important;
+    left: auto !important;
+    margin: 0 !important;
+    transform: none !important;
+    flex-direction: row !important;
+    writing-mode: horizontal-tb !important;
+    width: auto !important;
+    height: 32px !important;
+    z-index: 60 !important;
+  }
+}
+
+/* ============================================================
+   14. v12.80.0 · 修复 769–1280px 中档（平板竖/横屏）顶栏右侧控件溢出右缘
+   根因（实测）：.top-actions（旧布局为 header.topbar 下的 .top-actions /
+        .topbar-right）内容总宽超过可用宽度且 flex-wrap:nowrap、子项不收缩，
+        把末尾的规则红点（93px）、协作按钮（36px 角标）推出视口右缘，造成
+        body 横向溢出（1024 下最多 125px、1280 下 21~80px）。
+   修法：中档让操作区可收缩、压缩搜索框、隐藏最次要的全局协作按钮；
+        ≤1024 进一步隐藏搜索框与零散图标按钮，旧顶栏红点只留数字徽标。
+        1600px 及以上桌面档不命中任何规则（已实测协作按钮可见、搜索框 280px）。
+   ============================================================ */
+@media (min-width: 769px) and (max-width: 1440px) {
+  .app-topbar .top-actions,
+  header.topbar .top-actions,
+  header.topbar .topbar-right {
+    flex-wrap: nowrap !important;
+    min-width: 0;
+  }
+  .app-topbar .nc-global-collab,
+  header.topbar .nc-global-collab { display: none !important; }
+  .app-topbar .top-actions > .rule-indicator,
+  header.topbar .rule-indicator { flex: 0 0 auto !important; }
+  .app-topbar .breadcrumb {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    flex: 0 1 auto;
+  }
+  .app-topbar .top-search,
+  header.topbar .top-search {
+    min-width: 0 !important;
+    width: auto !important;
+    flex: 0 1 120px !important;
+  }
+}
+
+@media (min-width: 769px) and (max-width: 1024px) {
+  .app-topbar .top-actions .top-search,
+  header.topbar .top-search { display: none !important; }
+  .app-topbar .top-actions > .top-icon-btn:not(.ncem-btn),
+  header.topbar .top-icon-btn:not(.ncem-btn):not(.nc-global-collab) {
+    display: none !important;
+  }
+  .app-topbar .top-actions > div:not(.user-chip):not(.rule-indicator) {
+    display: none !important;
+  }
+  /* 旧顶栏（无 .app-topbar）：≤1024 隐藏规则红点的文字标签，只留数字，避免越界 */
+  header.topbar .rule-indicator .ri-label { display: none !important; }
+  /* v12.77.0 · 769-1024 档隐藏顶栏内面包屑：面包屑在顶栏占位（约 110-160px），
+     挤压右侧控件组，致 1024 档出现体系级横向溢出（实测 p11/p35/p50/p56 body 溢出 22-53px）。
+     与 ≤768 档既有规则（第 8 节 .app-topbar .breadcrumb{display:none}）保持同一处理原则；
+     .nova-crumb 为脚本统一后的类名，一并命中。 */
+  .app-topbar > .breadcrumb,
+  .app-topbar > .nova-crumb,
+  header.topbar > .breadcrumb,
+  header.topbar > .nova-crumb { display: none !important; }
+}
+
+/* ============================================================
+   v12.13 追加 · 旧顶栏 header.topbar 中档右侧控件越界修复
+   现象：769-1024 / 1025-1280 档，旧页 header.topbar 内
+   brand+nav+.topbar-right 总宽超出视口，规则红点/theme-btn 被推出右缘。
+   原则：仅中档生效；769-1024 隐藏搜索、压缩分段；1025-1280 只收缩不隐藏；
+   桌面 ≥1600 完全不命中（1600 下搜索框保持 280px）。
+   ============================================================ */
+/* 旧顶栏：769-1024 档，隐藏搜索、分段器与按钮组可收缩、红点常驻 */
+@media (min-width: 769px) and (max-width: 1024px) {
+  header.topbar .nav { min-width: 0; overflow: hidden; }
+  header.topbar .topbar-right { flex-wrap: nowrap !important; min-width: 0; }
+  header.topbar .topbar-right .search { display: none !important; }
+  header.topbar .topbar-right .seg { flex: 0 1 auto; min-width: 0; overflow: hidden; }
+  header.topbar .topbar-right > .rule-indicator { flex: 0 0 auto !important; }
+  body.old-layout header.topbar .topbar-right { justify-content: flex-end; }
+  /* 按钮/胶囊可收缩：不限页面类，覆盖 body.old-layout 与 .legacy-page 容器（p1 等） */
+  header.topbar .topbar-right > .btn {
+    flex: 0 1 auto !important; min-width: 0 !important;
+    overflow: hidden; white-space: nowrap; text-overflow: ellipsis;
+  }
+  header.topbar .topbar-right > .role-chip,
+  header.topbar .topbar-right > .mode-pill { flex: 0 1 auto; min-width: 0; }
+  /* 图片编辑器应用栏：自身限宽，文档页签/操作区可收缩，工作区/头像常驻（p28） */
+  .ps-appbar {
+    width: 100% !important; max-width: 100vw !important;
+    flex-wrap: nowrap !important; overflow: hidden;
+  }
+  .ps-appbar .ps-doctabs,
+  .ps-appbar .ps-top-actions { flex: 0 1 auto !important; min-width: 0 !important; overflow: hidden; }
+  .ps-appbar .ps-top-actions { display: flex; }
+  .ps-appbar .ps-workspace,
+  .ps-appbar .ps-avatar { flex: 0 0 auto !important; min-width: 0; }
+  .ps-appbar .back-btn,
+  .ps-appbar .ps-appicon { flex: 0 0 auto; }
+  /* 架构页固定两列矩阵：≤1024 等宽可收缩（p60） */
+  .matrix-grid { grid-template-columns: minmax(0,1fr) minmax(0,1fr) !important; }
+}
+/* 旧顶栏：1025-1280 档，搜索框/分段器/按钮可收缩，不隐藏任何功能，红点/theme-btn 不缩 */
+@media (min-width: 1025px) and (max-width: 1280px) {
+  header.topbar .nav { min-width: 0; flex: 0 1 auto; overflow: hidden; }
+  header.topbar .topbar-right { flex-wrap: nowrap !important; min-width: 0; }
+  header.topbar .topbar-right .search { flex: 0 1 170px !important; min-width: 120px; }
+  header.topbar .topbar-right .seg { flex: 0 1 auto; min-width: 0; overflow: hidden; }
+  header.topbar .topbar-right > .rule-indicator { flex: 0 0 auto !important; }
+  header.topbar .topbar-right > .top-icon-btn,
+  header.topbar .topbar-right > .icon-btn { flex: 0 0 auto; }
+  header.topbar .topbar-right > .btn {
+    flex: 0 1 auto !important; min-width: 0 !important;
+    overflow: hidden; white-space: nowrap; text-overflow: ellipsis;
+  }
+  header.topbar .topbar-right > .mode-pill,
+  header.topbar .topbar-right > .role-chip { flex: 0 1 auto; min-width: 0; }
+}
+
+/* ============================================================
+   v12.13 追加 · main.main(flex 容器)中档被宽内容撑出视口修复
+   现象：769-1280 档，无 app-shell 的旧页 main.main 作为 flex 容器，
+   子项 min-width:auto 不收缩，自身被撑到 >100vw（如 p60 1301px）。
+   ============================================================ */
+@media (min-width: 769px) and (max-width: 1280px) {
+  html body main.main { max-width: 100vw !important; min-width: 0 !important; }
+  html body main.main > * { min-width: 0 !important; max-width: 100%; }
+}
+
+/* ============================================================
+   15. v12.80.0 · 修复 ≤768px 下 .app-shell 子项显式栅格定位产生的"隐式第二列"
+   根因（实测 + 截图证实）：共享表内 `.app-shell>main,.app-main{grid-column:2}`
+        等规则在单列窄档未被重置。虽 grid-template-columns 已收敛为 1fr，但 main
+        被钉在 col2，浏览器为它生成隐式第二列（宽 = 内容宽 452px），把 1fr 第一列
+        挤成 28px；而 .app-topbar/.app-statusbar 的 `grid-column:1/-1` 中 -1 只算到
+        显式网格边界，两者因此被困在 28px，顶栏右侧留下 452px 死区。
+   修法：窄档把 .app-shell 所有直接子元素显式指派回命名区域
+        （topbar=row1 / main=row2 / bottomdock=row3 / statusbar=row4），消掉隐式列。
+        用重复类把特异性提到 (0,3,1) 以上，稳压共享表的 (0,2,1) 规则；桌面零命中。
+   ============================================================ */
+@media (max-width: 768px) {
+  .app-shell > .app-topbar.app-topbar,
+  .app-shell > .topbar.topbar,
+  .app-shell > header.topbar.topbar {
+    grid-column: 1 / -1 !important;
+    grid-row: 1 !important;
+  }
+  .app-shell > main.app-main.app-main,
+  .app-shell > main.main.main,
+  .app-shell > main.ws-main.ws-main,
+  .app-shell > #main.app-main,
+  .app-shell > #mainContent.app-main {
+    grid-column: 1 / -1 !important;
+    grid-row: 2 !important;
+  }
+  .app-shell > .app-sidebar.app-sidebar,
+  .app-shell > aside.sidebar.sidebar {
+    grid-column: 1 / -1 !important;
+    grid-row: 3 !important;
+  }
+  .app-shell > .app-statusbar.app-statusbar,
+  .app-shell > footer.statusbar.statusbar {
+    grid-column: 1 / -1 !important;
+    grid-row: 4 !important;
+  }
+}
+
+/* ============================================================
+   16. v12.80.0 · 含文档标签条（doctabs）的 .app-shell 窄档补正（p59 等）
+   根因：共享表用 `.app-shell:has(>.app-doctabs)>#main.app-main{grid-column:2}`
+        （特异性 (1,3,0)）钉住主区，15 节的 (0,3,1)/(1,2,0) 不足以致胜。
+   修法：用 (1,4,0) 选择器在窄档把 doctabs 与主区收回单列第一列。
+   ============================================================ */
+@media (max-width: 768px) {
+  .app-shell > .app-doctabs.app-doctabs,
+  .app-shell > nav.app-doctabs,
+  .app-shell > #doctabs.app-doctabs {
+    grid-column: 1 / -1 !important;
+    grid-row: 2 !important;
+  }
+  .app-shell:has(> .app-doctabs) > main.app-main.app-main,
+  .app-shell:has(> .app-doctabs) > #main.app-main.app-main,
+  .app-shell:has(> .app-doctabs) > main.main.main {
+    grid-column: 1 / -1 !important;
+    grid-row: 3 !important;
+  }
+  .app-shell:has(> .app-doctabs) > .app-statusbar.app-statusbar,
+  .app-shell:has(> .app-doctabs) > footer.statusbar {
+    grid-column: 1 / -1 !important;
+    grid-row: 4 !important;
+  }
+}
+
+/* ============================================================
+   17. v12.80.0 · appbar 变体（header.app-appbar）窄档补正（p40/p43 等）
+   根因：这类页顶栏用 .app-appbar 而非 .app-topbar，共享表把它钉在
+        `grid-column:2/-1`，窄档未被收回，生成隐式列并把主区压成窄条。
+   修法：窄档收回第一列第一行。
+   ============================================================ */
+@media (max-width: 768px) {
+  .app-shell > .app-appbar.app-appbar,
+  .app-shell > header.app-appbar,
+  .app-shell > .app-topbar.app-appbar {
+    grid-column: 1 / -1 !important;
+    grid-row: 1 !important;
+  }
+}
+
+/* ============================================================
+   18. v12.80.0 · ≤1024px「单列栅格 + doctabs 页」主区隐式第二列修复（p59）
+   根因（CDP 实测）：共享表 assets/v9.61-styles.min.css 内一条**无媒体查询**的
+        `.app-shell:has(>.app-doctabs) > #main.app-main { grid-column:2!important; grid-row:3!important }`
+        （含 #main，特异性 (1,4,0)）在 ≤1024 档仍然生效；而该类页在 ≤1024 档的
+        `grid-template-areas` 已被页内规则收敛为单列（"topbar"/"doctabs"/"main"/"statusbar"），
+        显式网格只有 1 列 —— 被钉在 column 2 的主区因此生成**隐式第二列**（宽 485px），
+        其自身被挤到 x=539 的右半幅，顶栏/页签/状态栏只占左半 539px，正文被压成窄列。
+   修法：仅 ≤1024 档、仅命中「同时含 .app-doctabs 与 .app-topbar 的 .app-shell」页面
+        （全站唯一：svml-templates.html，经全库检索确认，零误伤），用双重 ID
+        + 重复类把特异性提到 (2,7,0)，稳胜共享表的 (1,4,0)，把顶栏/页签/主区/状态栏
+        收回唯一列。行号沿用页内既有 row1/2/3/4 布局，不改 rows/areas。
+   ============================================================ */
+@media (max-width: 1024px) {
+  .app-shell.app-shell:has(> .app-doctabs):has(> .app-topbar) > #main#main.app-main.app-main,
+  .app-shell.app-shell:has(> .app-doctabs):has(> .app-topbar) > .app-main.app-main.app-main,
+  .app-shell.app-shell:has(> .app-doctabs):has(> .app-topbar) > .app-topbar.app-topbar.app-topbar,
+  .app-shell.app-shell:has(> .app-doctabs):has(> .app-topbar) > .app-doctabs.app-doctabs.app-doctabs,
+  .app-shell.app-shell:has(> .app-doctabs):has(> .app-topbar) > .app-statusbar.app-statusbar.app-statusbar {
+    grid-column: 1 / -1 !important;
+  }
+  /* 行号指派（与页内既有 4 行栅格对齐）：顶栏1 / 页签2 / 主区3 / 状态栏4，
+     防止主区与状态栏同占第 3 行造成叠加 */
+  .app-shell.app-shell:has(> .app-doctabs):has(> .app-topbar) > .app-topbar.app-topbar.app-topbar { grid-row: 1 !important; }
+  .app-shell.app-shell:has(> .app-doctabs):has(> .app-topbar) > .app-doctabs.app-doctabs.app-doctabs { grid-row: 2 !important; }
+  .app-shell.app-shell:has(> .app-doctabs):has(> .app-topbar) > #main#main.app-main.app-main,
+  .app-shell.app-shell:has(> .app-doctabs):has(> .app-topbar) > .app-main.app-main.app-main { grid-row: 3 !important; }
+  .app-shell.app-shell:has(> .app-doctabs):has(> .app-topbar) > .app-statusbar.app-statusbar.app-statusbar { grid-row: 4 !important; }
+}
+
+/* ============================================================
+   17. v12.80.0 · 组件库页「文档流内演示 toast」隐藏位移导致的体级溢出
+   现象（实测）：components.html 把 .toast 以内联 `position:relative;right:auto`
+        放回文档流（脱离 fixed 通知栈）做组件演示，而 .toast 的隐藏态是
+        `transform:translate(120%);opacity:0`。构建压缩后 `translateX(120%)`
+        被写成 `translate(120%)`，位移按 toast 自身宽度 320px 计为 384px，
+        把 body.scrollWidth 撑大 64px（1024 档实测；宽档可用空间大故不明显）。
+   修法：文档流内的演示 toast 取消隐藏位移——opacity:0 已足以表达「未弹出」；
+        不影响 fixed 通知栈（真实通知 toast 无此内联样式）。
+   ============================================================ */
+.toast[style*="position:relative"] { transform: none !important; }
+
+/* ============================================================
+   19. v12.80.0 · ≤1440 档隐藏「顶栏内」面包屑（v12.80.0 P1-1 扩档：1281–1440 原为空档）
+   现象（实测）：旧顶栏 header.topbar / 新顶栏 .app-topbar 内插入面包屑后
+        占位约 110-180px，把顶栏内容推过右缘——1280 档实测
+        operation-dashboard body 溢出 21px、editing-techniques 溢出 22px；
+        ≥1366 档（1366/1440/1600）可用空间足够，溢出为 0。
+   修法：把上面第 17 节的隐藏档位从 769-1024 扩到 ≤1280；≥1366 仍保留面包屑。
+        本规则只命中「顶栏直接子级」的面包屑，页头 / 主区内的面包屑不受影响。
+   ============================================================ */
+@media (max-width: 1440px) {
+  .app-topbar > .breadcrumb,
+  .app-topbar > .nova-crumb,
+  header.topbar > .breadcrumb,
+  header.topbar > .nova-crumb { display: none !important; }
+}
+
+/* ============================================================
+   20. v12.80.0 · P1-1 桌面宽档（≥1281px）顶栏右侧控件越界修复
+   现象（实测）：live-commerce 在 1281 / 1366 / 1440 / 1600 档，
+        .top-actions 内容总宽超出可用宽约 22px，把末尾的全局协作按钮与
+        .nc-badge 角标挤出顶栏右缘 6–8px（角标被裁掉一半）；1920 档
+        可用空间充足，实测无越界（越出为 0）。
+   修法：宽档让搜索框可收缩、由它承担挤压（280px 为上限而非下限），
+        操作区允许收缩；1920 及以上有剩余空间时仍保持 280px，视觉零变化。
+        窄档（13 / 14 节）与 ≤768 规则不动。
+   ============================================================ */
+@media (min-width: 1441px) {
+  /* 宽档改为「操作区不缩、阶段导航承担收缩」：若允许操作区缩到小于其内容，
+     末尾固定宽度的图标按钮会溢出操作区边界再次越出视口（实测 1441 档 7 页）。 */
+  .app-topbar .top-actions,
+  header.topbar .top-actions,
+  header.topbar .topbar-right { flex: 0 0 auto !important; min-width: auto !important; flex-wrap: nowrap; }
+  .app-topbar .breadcrumb,
+  .app-topbar .nova-crumb,
+  header.topbar .breadcrumb,
+  header.topbar .nova-crumb {
+    min-width: 0; overflow: hidden; text-overflow: ellipsis;
+    white-space: nowrap; flex: 0 1 auto;
+  }
+  .app-topbar .top-search,
+  header.topbar .top-search { min-width: 0 !important; flex: 0 1 280px !important; }
+}
+
+/* ============================================================
+   21. v12.80.0 · P1-1 中窄档（769–1280px）状态栏与编辑器工具条右侧被裁修复
+   现象（实测）：.statusbar 是单行 nowrap 且自带 overflow:hidden，空间不足时
+        右侧项不收缩、直接越出右缘被硬切——ecommerce @1024 越出 6–142px
+        （.item / .compliance-tag / 运行时注入的 #__pf 性能项）；image-editor
+        @1280 越出 49–217px（ps-sb-right / env-badge / compliance-tag 等），
+        @1024 另有工具条 .ps-opt-group / .ps-opt-right / .ps-pressure 越出 63–248px。
+   修法：中窄档让状态栏各项可收缩并以省略号收尾，状态点与合规标识常驻不缩；
+        编辑器工具条同级处理（可收缩 + 裁剪），避免右侧控件被硬切。
+   ============================================================ */
+@media (min-width: 769px) and (max-width: 1440px) {
+  .statusbar, .app-statusbar { flex-wrap: nowrap !important; }
+  .statusbar .item, .app-statusbar .item {
+    min-width: 0; flex-shrink: 1; overflow: hidden; text-overflow: ellipsis;
+  }
+  .statusbar .status-dot, .app-statusbar .status-dot { flex: 0 0 auto !important; }
+  .statusbar .compliance-tag, .app-statusbar .compliance-tag { flex: 0 0 auto !important; }
+
+  .ps-opt-group, .ps-opt-right, .ps-pressure { min-width: 0 !important; overflow: hidden; }
+  .ps-opt-btn {
+    flex: 0 1 auto !important; min-width: 0 !important;
+    overflow: hidden; white-space: nowrap; text-overflow: ellipsis;
+  }
+  /* v12.77.0 · P1-3：命中区下限优先于本档位收缩策略（WCAG 2.5.8 ≥24×24）。
+     以 body 前缀提升特异性压过上面的 min-width:0 !important；禁止收缩到
+     24px 以下。组容器 .ps-opt-group / .ps-pressure 已 overflow:hidden，
+     超宽部分在组内裁剪，不越出视口。 */
+  body .ps-opt-btn, body .ps-opt-btn.icon-btn,
+  body .ps-nav-zoom button, body .ps-curves-ctrl button, body .ps-tool-opts button {
+    min-width: 24px !important; min-height: 24px !important;
+    flex: 0 0 auto !important;
+  }
+  /* v12.77.0 · P1-1 收尾：p1 指挥中心顶栏右侧在 1366 档越出 20px
+     （.topbar-right 子项 flex-shrink:0、间隙 8px）。以收窄间隙 + 允许搜索框
+     收缩换空间，不压缩任何控件命中区（P1-3 下限不受影响）。 */
+  .topbar-right { min-width: 0 !important; gap: 4px !important; }
+  .topbar-right > .search { min-width: 0 !important; flex: 0 1 140px !important; }
+  .topbar-right > .search input { min-width: 0 !important; width: 100% !important; }
+  .ps-statusbar, .ps-sb-right, .ps-sb { min-width: 0 !important; }
+  .ps-statusbar > *, .ps-sb-right > * { min-width: 0 !important; text-overflow: ellipsis; }
+}
+
+/* ============================================================
+   22. v12.80.0 · P1-4 无障碍目标尺寸（WCAG 2.5.8 ≥24×24 CSS 像素）
+   现象（Playwright 真实测量）：分段器按钮 .seg>button / .seg>span 高 23px、
+   顶部提示条关闭钮 .nova-hub-tip .ht-close 宽 21px、网络提示条
+   「稍后再说」.nws-skip 高 19px、跳转链接组 .skip-links a 高 19px，
+   均不足 24×24 下限。
+   修法：只补足下限（min-height / min-width），不改变配色、圆角与字号，
+   视觉增量 ≤1px；卡片内行内文本链接（如「查看完整体检报告 →」）按
+   WCAG 2.5.8 内联文本例外不做改动。
+   ============================================================ */
+.seg > button, .seg > span { min-height: 24px; }
+.nova-hub-tip .ht-close { min-width: 24px; min-height: 24px; }
+.nws-skip, .nwf-chip { min-height: 24px; }
+.skip-links a { display: inline-flex; align-items: center; min-height: 24px; }
+.skip-link:focus { padding: 12px 16px; }
+
+/* ============================================================
+   23. v12.80.0 · P1-1 顶栏行业阶段导航空间不足时收窄（769–1599px）
+   现象（实测）：ecommerce @1366 顶栏仍越出 23px（末位图标按钮被挤出右缘）、
+        @1441 越出 6px；阶段导航 .nav.ind-stages 固定 319px 不让步，挤压右侧控件组。
+   修法：让顶栏内阶段导航成为可收缩项，空间不足时收窄并可横向滚动，
+        不改变其可点性；≥1600 空间充足时保持原宽，视觉零变化。
+   ============================================================ */
+@media (min-width: 769px) and (max-width: 1599px) {
+  .app-topbar .nav, .app-topbar .nav.ind-stages,
+  header.topbar .nav {
+    min-width: 0 !important; flex: 0 1 auto !important;
+    overflow-x: auto; overflow-y: hidden;
+  }
+}
+
+/* ============================================================
+   24. v12.80.0 · P1-4 主要交互控件命中区补足（WCAG 2.5.8 ≥24×24）
+   现象（Playwright 实测 · 全站 46 页）：主要交互控件尺寸不足 24px——
+   .btn 高 22px（覆盖约 30 页，出现频次最高）、.ps-opt-btn 24×22、
+   .ai-act / .art-btn 高 23px、.top-cta 高 20px、.brand-mark 宽 23px、
+   .tb-logo 宽 20px、.input-suffix 高 22px。
+   修法：只补足下限（min-height / min-width），不改配色、圆角、字号与内边距，
+   视觉增量 ≤2px；卡片内行内文本链接按 WCAG 2.5.8 内联文本例外不改。
+   ============================================================ */
+.btn, a.btn, button.btn,
+.ai-act, .art-btn, .top-cta, .ps-opt-btn, .input-suffix, .seg > button, .seg > span {
+  min-height: 24px;
+}
+.brand-mark, .tb-logo { min-width: 24px; }
+
+/* ============================================================
+   25. v12.80.0 · P1-4 密集工具条内 22px 档控件补足
+   现象（Playwright 实测）：图像/视频/音频编辑器的工具选择器
+   .ps-tool（39 处）、.ps-align-btn、.ps-layer-op-btn、.trk-btn、.dr-th-btn、
+   .toggle-switch、.copy-btn 均为 22px 高，低于 24px 下限。
+   修法：补足 min-height / min-width 至 24px（视觉增量 2px，不触碰 16px 档的
+   时间轴刻度按钮 .tl-c 与图层列内联开关，二者尺寸受密集排布约束，
+   按 WCAG 2.5.8 Essential 例外在报告中登记）。
+   ============================================================ */
+.ps-tool, .ps-align-btn, .ps-layer-op-btn, .trk-btn, .dr-th-btn, .toggle-switch, .copy-btn {
+  min-height: 24px; min-width: 24px;
+}
+
+/* ============================================================
+   26. v12.80.0 · P1-4 工具栏与列表内 19–23px 高控件补高
+   现象（Playwright 实测）：p29 .vbtn 15×20、p56 .vc-btn 24×22、p6 .i-btn 40×23、
+   p68 .tab-btn 132×22、p7/p9 .svml-tl-btn 48×19、p44 .act-btn 57×23、
+   p32 .more 94×21 等高度仍不足 24px。
+   修法：补 min-height 至 24px。宽度仍小于 24px 的控件（.vbtn 15、.ctx-btn 16、
+   .icon-btn 17、.add-btn 18、无类微调按钮）位于密集工具条内，加宽会挤压同排
+   控件、破坏专业工具的排版密度，按 WCAG 2.5.8 Essential 例外在审查报告中登记，
+   不在本阶段强行加宽。
+   ============================================================ */
+.vbtn, .vc-btn, .i-btn, .tab-btn, .act-btn, .svml-tl-btn, .more, .dr-top-btn, .sb-link {
+  min-height: 24px;
+}
+
+/* ============================================================
+   27. v12.80.0 · P1-3 可点目标命中区 ≥24×24 收敛（WCAG 2.5.8）
+   现象（Playwright 实测 · 全站 1441 档，全量无截断）：残留 116 处
+   <24×24，集中在图像/视频编辑器工具条、曲线与缩放微调控件、
+   卡片头小按钮、行业导航占位项。
+   第 26 节只补了高度，宽度仍 <24px 的档位未收敛；本节补齐宽度，
+   并把第 24–26 节漏列的类与无类微调控件一并纳入：
+   - 有类名：.dr-viewer-bar .vbtn(15×24)、.ps-opt-btn(20×24)、
+     .icon-btn(17×32)、.vc-btn(24×24)、.ctx-btn(16×26)、
+     .rq-btn(37×22)、.panel-h .add-btn(18×18)、.cut-side-close(22×22)、
+     .tb-logo(24×22)；
+   - 无类微调控件：.ps-nav-zoom / .ps-curves-ctrl 内 button（8×18、49×20）；
+   - 行内文本链接（面包屑 .crumbs、文档锚点、登录页脚链接）按
+     WCAG 2.5.8 内联文本例外保留，在 scripts/a11y-target-exceptions.json
+     显式登记。
+   修法：只补 min-width / min-height 至 24px，不改配色、字号、内边距与
+   排版方向；统一加 body 前缀提升特异性（0,1,1 起），确保覆盖各页
+   内联 <style> 与页内专属 css 的同名规则。
+   ============================================================ */
+body .vbtn, body .dr-viewer-bar .vbtn,
+body .ps-opt-btn, body .ps-opt-btn.icon-btn,
+body .icon-btn, body .vc-btn, body .ctx-btn,
+body .rq-btn, body .cut-side-close, body .trk-btn,
+body .tb-logo, body .panel-h .add-btn,
+body .ps-nav-zoom button, body .ps-curves-ctrl button,
+body .ps-tool-opts button, body .ps-layer-op-btn {
+  min-width: 24px;
+  min-height: 24px;
+}
+
+/* ============================================================
+   28. v12.80.0 · P1-5 未就绪阶段导航项语义（.nav-item.is-soon）
+   现象：行业工作台阶段导航中的筹备态项仅有 title 提示，缺
+   aria-disabled，且无禁用视觉反馈。
+   修法：样式层补禁用光标与降透明，配合标记层 aria-disabled="true"
+   与承诺时点（计划 v12.80.0 排期）。共 4 处：p44 选品排品、
+   p5 策略规划 / 技术与新兴 / 数据与合规。
+   ============================================================ */
+.nav-item.is-soon { cursor: not-allowed; opacity: .55; }
+.nav-item.is-soon:hover { background: transparent; color: var(--text-2); }
+
+/* ============================================================
+   29. v12.80.0 · P1-3 第二轮：残留可补足命中区（Playwright 探针定位）
+   现象（1441 档定向探针）：第 27 节补足后残余的 <24×24 中，仍有一批
+   有明确类名或可父容器限定的控件未收敛：
+   - p28 .ps-layer-vis(14×18) / .ps-layer-lock(12×16)——图层面板行内
+     显隐与锁定开关（inline-flex，位于 28px 行高内，补足后仍不挤压图层名）；
+   - p2 .minimap-header 内无类按钮(18×18)、.inspector-link(22×22)；
+   - p11 .msg-copy 内复制/点赞/重新生成按钮(30×23–58×23)；
+   - p58 .status-item.status-btn(72×16)——状态栏"查看记忆库"；
+   - p29 .svml-select / .dr-input-sm(23×22)、.dr-row 内重置按钮(30×22)、
+     .fl-ch-btn(20×18)、.cp-ch-btn(49×20)、.cp-curve-chs 内通道按钮(38×21)。
+   修法：统一补 min-width / min-height 至 24px，视觉增量 ≤6px，不改排版方向；
+   时间轴轨道控制 .tl-c（16×16）与紧凑 chip 内移除按钮（7×17）因密集排布
+   约束，按 WCAG 2.5.8 Essential 例外在 scripts/a11y-target-exceptions.json 登记。
+   ============================================================ */
+body .ps-layer-vis, body .ps-layer-lock,
+body .minimap-header button, body .inspector-link,
+body .msg-copy button,
+body .status-item, body .status-btn,
+body .svml-select, body .dr-input-sm, body .dr-row button,
+body .fl-ch-btn, body .cp-ch-btn, body .cp-curve-chs button,
+body .ps-sb-zoom button {
+  min-width: 24px;
+  min-height: 24px;
+}
+
+/* ============================================================
+   30. v12.80.0 · P1-3 第三轮：产物态全局组件命中区
+   现象（产物态 Playwright 实测 · 1441 档）：7 个嵌入态行业页
+   （ad-creative / ad-insight / game-content-plan / game-ua-buying /
+   live-prep / music-mastering / music-songwriting，均 data-embed=1）
+   在构建后由全局 shell 注入顶部组件，暴露出三类未覆盖的小目标：
+   .rule-indicator(49×23)、.top-icon-btn(22×66)、.theme-opt(137×23 等，
+   即审查报告所指「主题色板」)。这些组件在源码态由宿主页承载，
+   故前两轮未覆盖。
+   修法：补 min-width / min-height 至 24px；主题项与规则指示器为整行控件，
+   仅需补高度（视觉增量 1px），图标按钮补宽度（+2px）。
+   ============================================================ */
+body .rule-indicator, body .top-icon-btn,
+body .theme-opt, body .theme-opt-contrast {
+  min-width: 24px;
+  min-height: 24px;
+}
+
+/* ============================================================
+   31. v12.80.0 · P1-1：原生下拉/选择控件命中区下限
+   现象（Playwright 全站实测 · 源码态 1441 档）：image-editor 的
+   .ps-opt-select 与内联 SELECT（74×22 / 41×16 / 42×20 / 133×20 / 223×22）、
+   omnichannel 的 SELECT（90×22）高度不足 24px。
+   修法：仅补 min-height 至 24px（宽度均已达标），视觉增量 ≤8px 且为表单
+   控件标准高度，不改配色/圆角/字号。
+   ============================================================ */
+body select,
+body .ps-opt-select,
+body .cp-mode {
+  min-height: 24px;
+}
+
+/* 补宽度：p29 .cp-mode（紧凑模式钮 18×24） */
+body .cp-mode {
+  min-width: 24px;
+}
+
+/* ============================================================
+   32. v12.80.0 · P1-2 命中区残留收敛（Playwright 实测 · 三档）
+   现象：p29 协作抽屉页签 .co-tab（24×20 / 58×20 @1441、@1280）、
+   p38 面包屑根 a.crumb-root（48×21 @1441）高度不足 WCAG 2.5.8 的
+   24px 下限。二者均为「切换 / 导航」类控件，不属内联文本例外，
+   故按「只补足下限」原则实修，而非登记豁免。
+   修法：仅补 min-height 至 24px（宽度均已达标），不改配色、字号、
+   圆角与内边距；统一加 body 前缀提升特异性（0,1,1 起）。
+   ============================================================ */
+body .co-tab,
+body .crumb-root {
+  min-height: 24px;
+}
+
+/* ============================================================
+   33. v12.80.0 · P1-3 命中区残留清零（Playwright 实测 · 五档）
+   现象：canvas-tech-choice.html @1920 的页脚返回链接「返回旧版画布 →」
+   实测 87×19，高度不足 WCAG 2.5.8 的 24px 下限；该链接独立成项、
+   非行内文本流例外，故按「只补足下限」原则实修。
+   修法：仅补 min-height 至 24px + inline-flex 垂直居中，并保留原
+   accent 配色与去下划线，视觉增量 ≤5px；统一加 body 前缀提升特异性。
+   ============================================================ */
+body a.foot-link-24 {
+  display: inline-flex;
+  align-items: center;
+  min-height: 24px;
+  color: var(--accent);
+  text-decoration: none;
+}
+
+
+/* ============================================================
+   34. v12.80.0 · P1-3 命中区残余清零（Playwright 实测 · 五档）
+   现象：video-editor.html 的曲线/节点面板紧凑按钮
+   （#cpCurveReset 实测 79×19）高度不足 WCAG 2.5.8 的 24px 下限；
+   同面板 #cnReset / #cnBypass 为同族控件，一并补足以免复发。
+   修法：仅补 min-height / min-width 至 24px + 内容居中，
+   不改配色、圆角、字号与内边距，视觉增量 ≤5px；
+   统一加 body 前缀提升特异性，避免影响其他页同名控件。
+   ============================================================ */
+body #cpCurveReset,
+body #cnReset,
+body #cnBypass {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 24px;
+  min-width: 24px;
+}
+
+/* 37. v12.85.0 · video-editor page-head 固定高规则废止
+   v12.77.0 曾为本页 .page-head 静态固定 height:126px（CLS 治理）；但 .page-head 内容实际仅
+   约 33px，固定 126px 在仿 DaVinci 编辑器 chrome 下方形成大面积黑带。v12.85.0 该重复导航壳
+   （.page-head/.page-toolbar/.next-step-bar）已在 p29-video-editor-inline.css 中 display:none
+   脱流（本就为静态 HTML，不再依赖注入占位），故固定高规则同步删除，无 CLS 回归面。 */
+
+/* 38. v12.77.0 · project-hub 概览面板改覆盖层（CLS 治理）
+   现象：#hubOverview 初始 display:none，运行期脚本先显示再隐藏，
+   把 hub-panel/iframe 在"全高 ↔ 半高"之间来回挤动，裸 CLS 0.34。
+   修法：让概览面板脱离文档流（绝对定位覆盖在内容区之上），
+   显示/隐藏不再影响 iframe 的盒尺寸。不改配色/字号/圆角。 */
+body.pg-project-hub #hubOverview { position: absolute; inset: 0; z-index: 3; }
+
+/* ============================================================
+   39. v12.80.0 · P0-G1 旧式「裸 nav」顶栏 769–1280 档溢出兜底
+   现象（Playwright 实测 · scripts/_ov_probe_v1244.json）：
+   architecture-governance.html 顶栏为页内私有变体
+   `.topbar > .logo + <nav> + .actions`——导航元素是**裸 <nav> 标签**（无 .nav 类），
+   动作区类名为 .actions（非全站 .top-actions / .topbar-right）。
+   而本表中档规则（第 23 节 header.topbar .nav、第 14 节 .top-actions/.topbar-right）
+   全部按类名选择，故 769–1280 区间漏命中 → nav 的 min-width:auto
+   把顶栏撑到 1323px，body 横向溢出 1280 档 43px、1024 档 263px。
+   修法：仅给裸 nav 补 min-width:0（不覆盖页内 .topbar nav{flex:1} 的占位与右推语义），
+   配合页内既有 overflow-x:auto 形成内部滚动兜底；不改配色、字号、间距、高度，
+   ≥1600 档不生效（空间充足时保持原状）。
+   ============================================================ */
+@media (min-width: 769px) and (max-width: 1599px) {
+  /* 关键：该页 <body class="old-layout"> 为 display:grid，header.topbar 是其 grid item，
+     默认 min-width:auto 会把 item 最小尺寸钉在 min-content（＝logo+nav+actions 内容宽，
+     实测 1287/1323px），轨道随之被撑破视口。故须同时解锁 item 自身与其内部裸 nav。 */
+  header.topbar { min-width: 0 !important; }
+  header.topbar > nav { min-width: 0 !important; overflow-y: hidden; }
+}
+
+/* ============================================================
+   40. v12.80.0 · 焦点可见性全局兜底（WCAG 2.2 · 2.4.12 / 2.4.13）
+   现象（Playwright 实测 · scripts/_residual_probe_v1247.json）：
+   ① 全站设计系统焦点环规则集中在 assets/design-system.css 第 2 节
+      （:focus-visible{outline:2px solid var(--accent);outline-offset:2px}），
+      而 7 个页面（api-docs / ai-voiceover / film-preparation +
+      film-preparation-alias / hit-replication-alias / personal-memory-alias /
+      proposal-factory-alias）为自包含样式页，**未加载 design-system.css**，
+      焦点环因此退化为浏览器默认环（outline-width 实测 1px、outline-style:auto），
+      333 次键盘焦点采样中有 65 次落入该形态。
+   ② 滚动后焦点测位：90 次采样中 10 次出现被测元素被 44px 固定顶栏遮挡
+      （最差重叠 36px），AAA 级 2.4.12 要求「完全不被遮挡」。
+   修法：本表由全站 107/107 页引用，在此补一条与设计系统同形制的全局焦点环，
+        并给所有可获得焦点的元素补 scroll-margin-top（Tab 触发滚动时自动留出
+        64px 安全带，避开 44px 顶栏；实测页内最高的固定表头为 api-docs 的 60px
+        .api-header，故安全带取 64px 而非 56px）。不写 !important：已加载
+        design-system.css 的页面仍由其既有规则（含 !important）优先，本兜底只在
+        缺该表的页面生效，不改变任何现有页面的视觉与布局。
+   v12.80.0（P2-2）：并把 iframe 自身纳入兜底选择器——ws-frame / hub-frame 内嵌视图
+        获焦（Tab 停驻）时同样渲染可见环；此前仅浏览器默认环（实测 1px / outline-style:auto），
+        肉眼难辨，键盘用户无法确认焦点位置。
+   v12.80.0（P2-2 收尾 · 实测修正）：仅写 iframe:focus-visible 不生效——Chromium 把 iframe 的
+        键盘焦点视觉指示交给其内部文档，父文档中 iframe 元素的 :focus-visible 实测判定为
+        false（matches(':focus-visible')=false、outline-style:none），规则因此不命中、仍无环。
+        故曾补 iframe:focus 分支。v12.80.0（P1-2 死规则清理）实测复核：父文档 iframe 元素的
+        :focus 与 :focus-visible 均恒为 false（Chromium 把焦点视觉指示交内部文档），该分支
+        永不命中，属死规则，已删除；iframe 获焦的可见环改由下方 .nova-frame-focus 标记类
+        承担，本表只保留通用 :focus-visible 分支。
+   ============================================================ */
+:focus-visible {
+  /* v12.77.0 · 相邻融色修订（WCAG 1.4.11）：与设计系统同形制改为「内亮 4px + 外深 2px」双色环。
+     本表供未加载 design-system.css 的自包含样式页（7 页）使用，环色 fallback 恰为 #5B9BFF，
+     与全站穷举实测的 545 处融色同源；外层深色 --bg-base 与相邻主色块（#79AEFF）对比 8.61:1。 */
+  outline: 2px solid #000 !important;
+  outline-offset: 4px !important;
+  box-shadow: 0 0 0 4px #5B9BFF !important;
+  border-radius: 3px;
+  scroll-margin-top: 64px;
+  scroll-margin-bottom: 64px;
+}
+
+/* v12.77.0（P2-2 收尾）：焦点落入内嵌 iframe 内部时，Chromium 不对父文档 iframe 元素匹配
+   :focus / :focus-visible（实测两伪类均为 false），纯 CSS 画不出环；故由
+   assets/nova-iframe-bridge.js 跟踪窗口 blur 事件、给获焦 iframe 打 .nova-frame-focus 标记，
+   在此渲染可见环。环画在内侧（负 offset），避免被容器 overflow 裁剪。
+   v12.80.0（2.4.13 AAA 最小面积口径）：内侧环的有效带厚被 |outline-offset| 截断为
+       t = min(outline-width, |outline-offset|)，其面积 = 2t(w+h) − 4t²；t=2 时为
+       4(w+h) − 16，恒比 W3C 最小面积阈值（未聚焦态 2 CSS px 厚周长带 = 4(w+h)）
+       少 16 CSS px²，故 4 页带内容 iframe（ai-room / knowledge-hub / media-editor /
+       project-hub）两态实测均差 16px²。
+       实测（scripts/_p2413_cand_v1251.py 沿边缘像素扫描）：offset 取 0 或正值时环整体
+       落进容器 `overflow` 外被裁（框内可见环 0px，变成无环）；只把偏移量加到 -3px 而宽度
+       仍为 2px 亦无效（有效带厚仍被截断在 2px）。故按 W3C《Understanding 2.4.13》
+       Figure 5 的通过范例（内侧环略内缩、加厚到 3px 以补偿面积）取 3px / -3px：环完全
+       落在框内（实测框内 3px、框外 0px，无裁剪），面积 6(w+h) − 36 = 12876 ≥ A_min 8608。 */
+iframe.nova-frame-focus {
+  outline: 3px solid var(--accent-hi, var(--accent, #5B9BFF));
+  outline-offset: -3px;
+  border-radius: 3px;
+}
+
+/* ============================================================
+   CLS 余量加固 · 页头面包屑下边距前置（共享响应式加固层）
+   现象：assets/nova-breadcrumb.js 在运行期把
+     main>.nova-crumb,.app-main>.nova-crumb,…{margin:0 0 12px}
+   注入 <head> 的 <style>，晚于首帧生效 —— 页头面包屑下边距由 0px 跳到 12px，
+   把整块工作区整体下移 12px；1441 档实测该单次位移即 0.0532
+   （team-knowledge 该页 CLS 近八成由此而来）。
+   修法：把与运行期注入**完全同值**的声明前置到首帧即生效的本表，
+   最终版式不变，仅消除「首帧 → 注入」这一跳；桌面/中档/窄档一视同仁。
+   ============================================================ */
+main > .nova-crumb,
+.app-main > .nova-crumb,
+.main-inner > .nova-crumb,
+.wrap > .nova-crumb,
+.container > .nova-crumb { margin: 0 0 12px; }

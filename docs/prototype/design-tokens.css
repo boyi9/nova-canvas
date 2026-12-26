@@ -1,6 +1,7 @@
-﻿/* Nova Canvas 高保真UI原型 v12.0.2 — 设计令牌权威摘录（供组件库视觉对齐参考，非运行时代码）。
-   来源: E:\共享文档\九地文件夹\九地营销Marketing\AI电商\拍摄项目\Nova_Canvas_v12.0.2.zip / assets/design-system.css
+﻿/* Nova Canvas 高保真UI原型 v12.94.0 — 设计令牌权威摘录（供组件库视觉对齐参考，非运行时代码）。
+   来源: E:\共享文档\九地文件夹\九地营销Marketing\AI电商\拍摄项目\Nova_Canvas_v12.94.0_src.zip / assets/design-system.css
    生成: 从 design-system.css 抽取 :root 与 html[data-theme] 块；v12 相对 v11.1.0 仅 --ui-t3 #9AA0AC->#8A8A8A 一处变化
+   复核: 2026-12-26 对照 v12.94.0 逐值核对——:root / light / pro 三个权威块、高对比度 @media 块与响应式断点覆盖全部一致，**令牌零变化**（v12.0.2→v12.94.0 的 design-system.css 体积变化来自页面专属 CSS 拆分去重，非令牌改动）
 
 :root {
   /* === 底色体系（深色专业创作工具风，对比度 AA 达标） === */

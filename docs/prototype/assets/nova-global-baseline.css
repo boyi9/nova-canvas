@@ -1,0 +1,80 @@
+/* ============================================================
+   Nova Canvas v12.80.0 · 全局布局基线（assets/nova-global-baseline.css）
+   历史：本层规则原以 assets/global-purge.css（v10.6.1「全局净化层」）承载，
+        共 8 条；其中 4 条（重复顶栏 / 协同画布侧栏 / 误注入内容块 / SVML 空占位）
+        所指向元素在全站已无任何匹配，属随版本演进的死规则，本次直接移除。
+   本次归位：
+     · 冗余紧急「熔断」按钮不再用 CSS 隐藏，改由 assets/nova-dock.js 在 DOM 层根治；
+     · 其余仍有实际作用的 3 组基线规则（视口滚动 / 顶栏右侧间距 / 状态栏统一）
+       迁入本文件，作为正式布局基线层，语义与命名归位。
+   加载位置：保持原 global-purge.css 的位置（各页样式链末位），确保覆盖基础层。
+   ============================================================ */
+
+/* 1. 视口滚动基线
+   设计系统基础样式（v9.61-styles / design-system）将 html、body 设为固定视口
+   （height:100% + overflow:hidden）。资产库、合规中心、决策面板等长页面内容高于
+   视口，需要在视口内滚动，故在此放开纵向滚动并解除高度锁死。 */
+html, body {
+  overflow-y: auto !important;
+  overflow-x: hidden !important;
+  height: auto !important;
+  min-height: 100vh !important;
+}
+
+/* 融合工作区 / 媒体编辑器等内部主容器滚动基线 */
+.legacy-page .body,
+.media-editor-page .workspace,
+.fusion-workspace .main-container,
+.knowledge-page .content-area,
+.ai-war-room .main-area,
+.one-click-film .page-body {
+  overflow-y: auto !important;
+  height: auto !important;
+  min-height: calc(100vh - 56px) !important;
+}
+
+/* 清除会使滚动条消失的 overflow-hidden 标记 */
+body.overflow-hidden,
+html.overflow-hidden {
+  overflow: auto !important;
+}
+
+/* 2. 顶栏右侧操作区间距统一，避免组件重叠 */
+.app-topbar .top-right,
+.topbar-right-group {
+  gap: 12px !important;
+  align-items: center !important;
+}
+
+/* 3. 状态栏类名统一：.statusbar 与 .app-statusbar 互为等价选择器，消除双轨口径 */
+.statusbar, .app-statusbar {
+  grid-column: 1 / -1;
+  grid-row: 3;
+  display: flex !important;
+  align-items: center;
+  gap: var(--s4, 8px);
+  padding: 0 14px;
+  min-height: 28px;
+  height: 28px;
+  max-height: 28px;
+  box-sizing: border-box;
+  font-size: 11px;
+  color: var(--text-3);
+  background: var(--bg-panel);
+  border-top: 1px solid var(--line);
+  overflow: hidden;
+}
+.statusbar .item, .statusbar .sb-item,
+.app-statusbar .item, .app-statusbar .sb-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  white-space: nowrap;
+}
+.statusbar .dot, .statusbar .sb-dot,
+.app-statusbar .dot, .app-statusbar .sb-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--ok);
+}
