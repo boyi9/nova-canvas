@@ -1,8 +1,8 @@
 ﻿# 通用组件库文档
 
-> 对齐原型 `components.html`（v12.0.2，见 `docs/prototype/`）的六大类控件：按钮、表单、弹窗、下拉菜单、颜色选择器、属性面板，另含标签/键帽/提示块/进度/骨架。
+> 对齐原型 `components.html`（v12.94.0，见 `docs/prototype/`）的六大类控件：按钮、表单、弹窗、下拉菜单、颜色选择器、属性面板，另含标签/键帽/提示块/进度/骨架。
 > 代码位置：`web/src/components/ui/`；展示页：`/components`。
-> 视觉基线：app 令牌已采纳原型 v12.0.2（`web/src/styles/prototype-tokens.css` + ADR 017）。
+> 视觉基线：app 令牌已采纳原型 v12.94.0（`web/src/styles/prototype-tokens.css` + ADR 017；2026-12-26 对照复核 v12.0.2→v12.94.0 令牌零变化）。
 
 ## 1. 组件清单与 API
 
@@ -138,8 +138,8 @@
 
 ## 4. 视觉 1:1 校验
 
-- 参照物：原型 v12.0.2 归档于 `docs/prototype/`（`components.html` + 令牌摘录 + 其引用的 `assets/*.css`，**仓库内可直接 `file://` 渲染出有样式基线**）。
-- 采纳状态（ADR 017）：app 语义令牌已映射到原型 v12.0.2——`styles/prototype-tokens.css`（`--nova-*` 双主题）+ globals/tokens/AntD 三处桥接；app 默认主题 dark 与原型一致。组件层已对齐按钮矩阵（7 态 × soft/ok/warn/danger × xs–xl/block）、输入 success、tag/kbd/callout/progress/skeleton。
+- 参照物：原型 v12.94.0 归档于 `docs/prototype/`（`components.html` + 令牌摘录 + 其引用的 `assets/*.css`，**仓库内可直接 `file://` 渲染出有样式基线**）。
+- 采纳状态（ADR 017）：app 语义令牌已映射到原型 v12.94.0——`styles/prototype-tokens.css`（`--nova-*` 双主题）+ globals/tokens/AntD 三处桥接；app 默认主题 dark 与原型一致。组件层已对齐按钮矩阵（7 态 × soft/ok/warn/danger × xs–xl/block）、输入 success、tag/kbd/callout/progress/skeleton。
 - 机制：`pnpm test:visual`（`playwright.visual.config.ts`，用例 `e2e/visual/component-library.spec.ts`，含 `components-feedback` 分区）；默认功能 E2E 通过 `testIgnore: ['**/visual/**']` 排除，互不影响。
 - 步骤：① `pnpm test:visual:update` 生成当前实现基线（防自身回退）；② 同视口渲染 `docs/prototype/components.html` 作为 1:1 对照基线；③ `pnpm test:visual`（严格模式 `maxDiffPixelRatio:0`）。
 - **剩余 1:1 差距（明说）**：令牌层已对齐；像素级仍有来源——`globals.css` utilities 历史硬编码 stone 色、各页面局部写死色值、存量 AntD 复杂控件（Form/Input/Select/Segmented 等）未迁移（整体复用率 80.5%，按钮/弹窗/下拉/颜色已 100%，剩余集中在 forms 的画布原生控件）。这些按迁移批次收敛，每批跑 `test:visual` 防回退。

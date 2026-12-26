@@ -1,4 +1,4 @@
-/* Nova Canvas 原型 v12.0.2 设计令牌（docs/prototype/design-tokens.css 的运行时映射）。
+/* Nova Canvas 原型 v12.94.0 设计令牌（docs/prototype/design-tokens.css 的运行时映射）。
    前缀 --nova-* 避免与 shadcn 语义变量冲突：
    :root（app 浅色）← 原型 html[data-theme=light]；.dark（app 深色）← 原型 :root 默认（dark-first）。 */
 
