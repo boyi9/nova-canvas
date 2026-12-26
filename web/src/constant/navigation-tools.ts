@@ -1,4 +1,4 @@
-import { Film, FileText, Gauge, ImagePlus, Images, Layers, Maximize2, Settings2, Terminal, Video } from "lucide-react";
+import { Film, FileText, Gauge, ImagePlus, Images, Layers, Maximize2, Settings2, Terminal, Video, WandSparkles } from "lucide-react";
 
 import { ROUTES } from "@/router/routes";
 
@@ -13,6 +13,12 @@ export const navigationTools = [
         slug: "canvas",
         path: ROUTES.canvas,
         icon: Maximize2,
+        group: "create",
+    },
+    {
+        slug: "editor",
+        path: ROUTES.editor,
+        icon: WandSparkles,
         group: "create",
     },
     {

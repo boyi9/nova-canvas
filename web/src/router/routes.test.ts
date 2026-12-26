@@ -33,6 +33,10 @@ describe("route table", () => {
         expect(ROUTES.components).toBe("/components");
     });
 
+    it("exposes the smart editor route", () => {
+        expect(ROUTES.editor).toBe("/editor");
+    });
+
     it("exposes shell-free entry and status routes", () => {
         expect(ROUTES.login).toBe("/login");
         expect(ROUTES.onboarding).toBe("/onboarding");

@@ -82,17 +82,17 @@
 - 判定：解析每个文件的 import 来源——组件从 `@/components/ui` 引入计为「复用」，从 `antd` 引入或裸标签计为「未复用」。
 - 整体复用率 = 5 个可量化分类的 `shared / (shared + legacy)`。
 
-### 3.1 当前基线（2026-12-10 连线功能合入后实测）
+### 3.1 当前基线（2026-12-26 智能编辑器合入后实测）
 
 | 分类 | 复用 | 未复用(antd/原生) | 总数 | 复用率 |
 | --- | --- | --- | --- | --- |
-| buttons | 485 | 0 | 485 | **100%** |
-| forms | 91 | 154 | 245 | 37.1% |
-| modals | 50 | 0 | 50 | **100%** |
+| buttons | 501 | 0 | 501 | **100%** |
+| forms | 99 | 154 | 253 | 39.1% |
+| modals | 51 | 0 | 51 | **100%** |
 | dropdowns | 4 | 0 | 4 | **100%** |
-| colors | 4 | 0 | 4 | **100%** |
-| property-panel（新增采纳） | 0 | — | — | 采纳计数 0 |
-| **整体** | **634** | **154** | **788** | **80.5%** |
+| colors | 6 | 0 | 6 | **100%** |
+| property-panel（新增采纳） | 1 | — | — | 采纳计数 1 |
+| **整体** | **661** | **154** | **815** | **81.1%** |
 
 > forms 的 154 处 legacy 含连线编辑条（`canvas-connection-toolbar`）的 2 个 antd `Select`——按规则 4「复杂控件保留」计入未复用，属已知口径。
 
@@ -151,6 +151,7 @@
 | 六大类 + 反馈组件存在且可用（含按钮矩阵/soft·ok·warn·block/input success/tag/callout/progress/skeleton/UISlider） | 单测 `ui-components.test.tsx` | 13/13 |
 | 展示页真实交互（含表单校验/弹窗计数/下拉选择/颜色/属性面板/反馈区可见） | `e2e/component-library.spec.ts` | 1/1 |
 | 令牌采纳与弹窗/下拉/色板迁移未破坏已验收行为（画布/选择/状态/高级交互 + 画布内 Dialog 冒烟 + 色板弹层回归） | 稳定 E2E 子集 | 38/38（批次 12c 复验：CI 子集 35 + 导航壳 3 全绿；`nova-homepage` 7 例为存量失败，在 HEAD 上同样失败） |
-| 复用率可度量、可回归拦截 | `measure-ui-reuse.mjs` + CI 棘轮 | 生效（80.5%，地板 80；按钮/弹窗/下拉/颜色 100%） |
+| 智能编辑器（文本/图片基础编辑 + AI 入口预留） | 单测 `src/lib/editor/editor-state.test.ts`、`src/pages/editor/index.test.tsx` + `e2e/smart-editor.spec.ts` | 10/10 单测 + 2/2 E2E（已纳入 CI `Canvas E2E`） |
+| 复用率可度量、可回归拦截 | `measure-ui-reuse.mjs` + CI 棘轮 | 生效（81.1%，地板 80；按钮/弹窗/下拉/颜色 100%，智能编辑器新用组件全部走通用组件库） |
 | 类型 / 静态检查 / 构建 | `typecheck` / `lint:ci` / `build` | 通过 |
 

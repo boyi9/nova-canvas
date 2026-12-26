@@ -20,6 +20,7 @@ import {
     NovaHomePage,
     OnboardingPage,
     PromptsPage,
+    SmartEditorPage,
     SourcePreviewPage,
     StatusPage,
     TimelinePage,
@@ -140,6 +141,16 @@ export const router = createBrowserRouter([
                         <CanvasErrorBoundary>
                             <CanvasProjectPage />
                         </CanvasErrorBoundary>
+                    </LazyPage>
+                ),
+            },
+            {
+                path: ROUTES.editor,
+                element: (
+                    <LazyPage>
+                        <NovaWorkbenchErrorBoundary>
+                            <SmartEditorPage />
+                        </NovaWorkbenchErrorBoundary>
                     </LazyPage>
                 ),
             },
