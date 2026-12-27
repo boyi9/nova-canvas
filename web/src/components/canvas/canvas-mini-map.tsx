@@ -1,17 +1,33 @@
 import { useCallback, useMemo, useRef, useState } from "react";
+import { X } from "lucide-react";
+import { useTranslation } from "react-i18next";
 
+import { UIButton } from "@/components/ui";
 import { canvasThemes } from "@/lib/canvas-theme";
 import { getNodeDefinition } from "@/lib/canvas/node-registry";
 import { centerViewportOnWorld, getVisibleWorldRect } from "@/lib/canvas/viewport";
 import { useThemeStore } from "@/stores/use-theme-store";
 import { type CanvasNodeData, type ViewportTransform } from "@/types/canvas";
 
-export function Minimap({ nodes, viewport, viewportSize, onViewportChange }: { nodes: CanvasNodeData[]; viewport: ViewportTransform; viewportSize: { width: number; height: number }; onViewportChange: (viewport: ViewportTransform) => void }) {
+export function Minimap({
+    nodes,
+    viewport,
+    viewportSize,
+    onViewportChange,
+    onHide,
+}: {
+    nodes: CanvasNodeData[];
+    viewport: ViewportTransform;
+    viewportSize: { width: number; height: number };
+    onViewportChange: (viewport: ViewportTransform) => void;
+    onHide?: () => void;
+}) {
     const theme = canvasThemes[useThemeStore((state) => state.theme)];
+    const { t } = useTranslation();
     const containerRef = useRef<HTMLDivElement>(null);
     const [isDragging, setIsDragging] = useState(false);
-    const width = 240;
-    const height = 160;
+    const width = 220;
+    const height = 150;
 
     const { worldBounds, scale, offset } = useMemo(() => {
         if (!nodes.length) {
@@ -90,10 +106,25 @@ export function Minimap({ nodes, viewport, viewportSize, onViewportChange }: { n
     };
 
     return (
-        <div data-testid="canvas-minimap" className="absolute bottom-24 left-6 z-50 overflow-hidden rounded-lg border shadow-2xl backdrop-blur-sm" style={{ width, height, background: theme.toolbar.panel, borderColor: theme.toolbar.border }}>
+        <div
+            data-testid="canvas-minimap"
+            data-canvas-no-zoom
+            className="absolute bottom-24 left-6 z-50 flex flex-col overflow-hidden rounded-xl border shadow-2xl backdrop-blur-sm"
+            style={{ width, background: theme.toolbar.panel, borderColor: theme.toolbar.border }}
+        >
+            <div className="flex h-7 shrink-0 items-center justify-between border-b px-2.5" style={{ borderColor: theme.toolbar.border }}>
+                <span className="text-xs font-medium" style={{ color: theme.toolbar.item }}>
+                    {t("canvas.miniMap.title")}
+                </span>
+                {onHide ? (
+                    <UIButton type="button" variant="ghost" size="icon" className="size-5 rounded p-0" style={{ color: theme.toolbar.item }} aria-label={t("canvas.miniMapClose")} data-testid="canvas-minimap-hide" onClick={onHide}>
+                        <X className="size-3" />
+                    </UIButton>
+                ) : null}
+            </div>
             <div
                 ref={containerRef}
-                className="relative h-full w-full cursor-crosshair"
+                className="relative min-h-0 w-full flex-1 cursor-crosshair"
                 onPointerDown={(event) => {
                     event.preventDefault();
                     event.currentTarget.setPointerCapture(event.pointerId);

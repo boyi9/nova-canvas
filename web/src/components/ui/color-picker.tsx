@@ -114,7 +114,7 @@ export function UIColorPicker({
                     sideOffset={6}
                     align="start"
                     data-testid="ui-color-picker-content"
-                    className="z-50 w-64 rounded-xl border border-border bg-popover p-3 text-popover-foreground shadow-xl outline-none data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95"
+                    className="z-[1200] w-64 rounded-xl border border-border bg-popover p-3 text-popover-foreground shadow-xl outline-none data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95"
                 >
                     <ColorInputs key={draftValue} value={draftValue} safeColor={safeColor} isNone={isNone} disabled={disabled} noneValue={noneValue} noneLabel={noneLabel} hexLabel={hexLabel} onChange={onChange} />
                     <div className="mt-3 flex flex-wrap gap-1.5">

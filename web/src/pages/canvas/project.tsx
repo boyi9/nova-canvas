@@ -57,6 +57,8 @@ import { buildNodeGenerationContext, buildNodeGenerationInputs, buildNodeRespons
 import { CanvasNodeHoverToolbar, CanvasNodeInfoModal } from "@/components/canvas/canvas-node-hover-toolbar";
 import { NovaCanvas } from "@/components/canvas/nova-canvas";
 import { Minimap } from "@/components/canvas/canvas-mini-map";
+import { CanvasPropertyPanel, type NodeGeometryPatch } from "@/components/canvas/canvas-property-panel";
+import { CanvasToolRail } from "@/components/canvas/canvas-tool-rail";
 import { CanvasNode } from "@/components/canvas/canvas-node";
 import { CanvasNodePromptPanel, type CanvasNodeGenerationMode } from "@/components/canvas/canvas-node-prompt-panel";
 import { ShapeStylePanel } from "@/components/canvas/nodes/ShapeStylePanel";
@@ -239,6 +241,8 @@ function NovaCanvasPage() {
     const [activeChatId, setActiveChatId] = useState<string | null>(null);
     const [viewport, setViewport] = useState<ViewportTransform>({ x: 0, y: 0, k: 1 });
     const [canvasTool, setCanvasTool] = useState<"select" | "pan">("select");
+    // 属性检查器：宽屏（≥1600）默认展开，窄屏默认收起，避免与 Agent 面板挤压画布。
+    const [isPropertyPanelOpen, setIsPropertyPanelOpen] = useState(() => typeof window !== "undefined" && window.innerWidth >= 1600);
     const [size, setSize] = useState({ width: 1200, height: 720 });
     const [selectedNodeIds, setSelectedNodeIds] = useState<Set<string>>(new Set());
     const [selectedConnectionId, setSelectedConnectionId] = useState<string | null>(null);
@@ -1637,6 +1641,16 @@ function NovaCanvasPage() {
                 return;
             }
 
+            // 画布工具快捷键（对齐原型 tool-bar-v 的 V/H 角标）。
+            if (!isModifierShortcut && !event.altKey && key === "v") {
+                setCanvasTool("select");
+                return;
+            }
+            if (!isModifierShortcut && !event.altKey && key === "h") {
+                setCanvasTool("pan");
+                return;
+            }
+
             if (event.key === "Delete" || event.key === "Backspace") {
                 if (selectedNodeIdsRef.current.size) {
                     deleteNodes(new Set(selectedNodeIdsRef.current));
@@ -1708,6 +1722,21 @@ function NovaCanvasPage() {
 
     const handleNodeMetadataChange = useCallback((nodeId: string, patch: Partial<CanvasNodeMetadata>) => {
         setNodes((prev) => prev.map((node) => (node.id === nodeId ? { ...node, metadata: { ...node.metadata, ...patch } } : node)));
+    }, []);
+
+    // 属性检查器提交的几何变更（位置/宽高），与手柄缩放走同一数据路径。
+    const handleNodeGeometryChange = useCallback((nodeId: string, patch: NodeGeometryPatch) => {
+        setNodes((prev) =>
+            prev.map((node) =>
+                node.id === nodeId
+                    ? {
+                          ...node,
+                          ...(patch.width != null || patch.height != null ? { width: patch.width ?? node.width, height: patch.height ?? node.height } : null),
+                          ...(patch.position ? { position: patch.position } : null),
+                      }
+                    : node,
+            ),
+        );
     }, []);
 
     // Newton physics sandbox: when enabled, gravity + AABB collisions settle nodes;
@@ -3403,10 +3432,20 @@ function NovaCanvasPage() {
                             <rect width="100%" height="100%" fill={theme.canvas.selectionFill} stroke={theme.canvas.selectionStroke} strokeOpacity={0.55} strokeWidth={1 / viewport.k} strokeDasharray={`${6 / viewport.k} ${4 / viewport.k}`} />
                         </svg>
                     ) : null}
-                    {pendingConnectionCreate ? <ConnectionCreateMenu pending={pendingConnectionCreate} onCreate={(type) => createConnectedNode(type, pendingConnectionCreate)} onClose={cancelPendingConnectionCreate} /> : null}
+                </NovaCanvas>
+
+                {/* 创建菜单浮层：世界层之外的屏幕坐标层；不随画布缩放，也不被世界层内容遮挡。 */}
+                <div className="pointer-events-none absolute inset-0 [&>*]:pointer-events-auto">
+                    {pendingConnectionCreate ? (
+                        <ConnectionCreateMenu
+                            pending={{ ...pendingConnectionCreate, position: worldToScreen(viewport, pendingConnectionCreate.position) }}
+                            onCreate={(type) => createConnectedNode(type, pendingConnectionCreate)}
+                            onClose={cancelPendingConnectionCreate}
+                        />
+                    ) : null}
                     {nodeCreatePosition ? (
                         <NodeCreateMenu
-                            position={nodeCreatePosition}
+                            position={worldToScreen(viewport, nodeCreatePosition)}
                             onCreate={(type) => {
                                 createNode(type, nodeCreatePosition);
                                 setNodeCreatePosition(null);
@@ -3414,7 +3453,7 @@ function NovaCanvasPage() {
                             onClose={() => setNodeCreatePosition(null)}
                         />
                     ) : null}
-                </NovaCanvas>
+                </div>
 
                 {selectedConnection && selectedConnectionToolbarPosition ? (
                     <ConnectionToolbar connection={selectedConnection} position={selectedConnectionToolbarPosition} onChange={(patch) => updateConnection(selectedConnection.id, patch)} onDelete={() => deleteConnection(selectedConnection.id)} />
@@ -3478,9 +3517,11 @@ function NovaCanvasPage() {
                     onPhysicsToggle={() => setPhysicsEnabled((value) => !value)}
                 />
 
-                {isMiniMapOpen ? <Minimap nodes={nodes} viewport={viewport} viewportSize={size} onViewportChange={setViewport} /> : null}
+                {isMiniMapOpen ? <Minimap nodes={nodes} viewport={viewport} viewportSize={size} onViewportChange={setViewport} onHide={() => setIsMiniMapOpen(false)} /> : null}
 
                 <CanvasZoomControls scale={viewport.k} onScaleChange={setZoomScale} onReset={resetViewport} isMiniMapOpen={isMiniMapOpen} onToggleMiniMap={() => setIsMiniMapOpen((value) => !value)} />
+
+                <CanvasToolRail tool={canvasTool} onToolChange={setCanvasTool} onCreateNode={(type) => createNode(type)} propertyPanelOpen={isPropertyPanelOpen} onTogglePropertyPanel={() => setIsPropertyPanelOpen((value) => !value)} />
 
                 {contextMenu ? (
                     <CanvasNodeContextMenu
@@ -3699,6 +3740,18 @@ function NovaCanvasPage() {
                     </Dialog>
                 )}
             </section>
+
+            {isPropertyPanelOpen ? (
+                <CanvasPropertyPanel
+                    node={singleSelectedNodeId ? nodeById.get(singleSelectedNodeId) || null : null}
+                    selectionCount={selectedNodeIds.size}
+                    nodeCount={nodes.length}
+                    connectionCount={connections.length}
+                    onGeometryChange={handleNodeGeometryChange}
+                    onMetadataChange={handleNodeMetadataChange}
+                    onClose={() => setIsPropertyPanelOpen(false)}
+                />
+            ) : null}
         </main>
     );
 }

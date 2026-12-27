@@ -6,7 +6,7 @@ import { UIButton, UIColorPicker } from "@/components/ui";
 import { canvasThemes } from "@/lib/canvas-theme";
 import { useThemeStore } from "@/stores/use-theme-store";
 import { CanvasNodeType, type CanvasNodeData, type CanvasNodeMetadata } from "@/types/canvas";
-import { resolveShapeStyle } from "./shape-geometry";
+import { FILL_PRESETS, STROKE_PRESETS, resolveShapeStyle } from "./shape-geometry";
 
 type ShapeStylePanelProps = {
     node: CanvasNodeData;
@@ -14,9 +14,7 @@ type ShapeStylePanelProps = {
     onClose: () => void;
 };
 
-// 预设色板随 UIColorPicker 弹层统一呈现（点击即改、含自定义/无填充），不再手写色板与原生取色 input。
-const FILL_PRESETS = ["#dbeafe", "#bfdbfe", "#93c5fd", "#2563eb", "#dcfce7", "#bbf7d0", "#22c55e", "#fef3c7", "#f8fafc", "#1e293b"];
-const STROKE_PRESETS = ["#2563eb", "#1d4ed8", "#16a34a", "#15803d", "#ea580c", "#dc2626", "#7c3aed", "#0f172a", "#94a3b8"];
+// 预设色板统一从 shape-geometry 提供（UIColorPicker 弹层：点击即改、含自定义/无填充）。
 
 function ColorField({ field, label, value, presets, onPick, onClear }: { field: "fill" | "stroke"; label: string; presets: string[]; value: string; onPick: (color: string) => void; onClear: () => void }) {
     const { t } = useTranslation();

@@ -82,19 +82,21 @@
 - 判定：解析每个文件的 import 来源——组件从 `@/components/ui` 引入计为「复用」，从 `antd` 引入或裸标签计为「未复用」。
 - 整体复用率 = 5 个可量化分类的 `shared / (shared + legacy)`。
 
-### 3.1 当前基线（2026-12-26 智能编辑器合入后实测）
+### 3.1 当前基线（2026-12-26 画布主页面 p2_canvas 集成后实测）
 
 | 分类 | 复用 | 未复用(antd/原生) | 总数 | 复用率 |
 | --- | --- | --- | --- | --- |
-| buttons | 501 | 0 | 501 | **100%** |
-| forms | 99 | 154 | 253 | 39.1% |
+| buttons | 503 | 0 | 503 | **100%** |
+| forms | 103 | 154 | 257 | 40.1% |
 | modals | 51 | 0 | 51 | **100%** |
 | dropdowns | 4 | 0 | 4 | **100%** |
-| colors | 6 | 0 | 6 | **100%** |
-| property-panel（新增采纳） | 1 | — | — | 采纳计数 1 |
-| **整体** | **661** | **154** | **815** | **81.1%** |
+| colors | 8 | 0 | 8 | **100%** |
+| property-panel（新增采纳） | 2 | — | — | 采纳计数 2 |
+| **整体** | **669** | **154** | **823** | **81.3%** |
 
 > forms 的 154 处 legacy 含连线编辑条（`canvas-connection-toolbar`）的 2 个 antd `Select`——按规则 4「复杂控件保留」计入未复用，属已知口径。
+
+- 画布主页面集成（p2_canvas.html → 三栏布局，2026-12-27）：新增垂直工具条 `canvas-tool-rail.tsx`（选择/抓手 UIButton×2 + 快速创建矩形/圆/文字/AI 节点 UIButton×4，带 V/H 角标与属性面板开关，快捷键 V/H 接入全局键表）、右侧属性检查器 `canvas-property-panel.tsx`（**PropertyPanel/PropertyRow 首次业务采纳**：设计分区 UIInput×4 提交位置/尺寸、外观分区 UIColorPicker×2 + UISlider×2 复用 `canvas.shape.*` 口径、排版 UISlider 字号；空态画布概览；头部可收起）、迷你地图按原型改造（`canvas-mini-map.tsx`：标题栏「迷你地图」+隐藏按钮+面板 chrome，保留原左下定位与拖拽交互）。**布局为自适应三栏**：宽屏（≥1600px）属性面板默认展开，窄屏默认收起由工具条开关——避免与 Agent 右坞挤压画布（1280 下画布宽度与集成前一致，存量用例零回归）。创建菜单（`NodeCreateMenu`/`ConnectionCreateMenu`）从世界层内迁至世界层外的屏幕坐标浮层（`z-[1200]`，不随画布缩放、不被容器/面板裁剪，双击锚点语义不变）。`UIColorPicker` 弹层 z-50→z-[1200]（修复被 Agent 右坞 z-[70] 遮挡）。整体 81.1%→81.3%，property-panel 采纳 1→2。新增 e2e `canvas-main-page.spec.ts`（2 例）入 CI 子集、单测 `canvas-property-panel.test.tsx`（5 例）。验证：typecheck/lint 0err(494w=基线)/vitest 337/E2E 42/42 通过。
 
 - 批次 12c（Button 清零：82 文件，antd 46 处 + 原生 186 处）：29 个文件的 46 处 antd `Button→UIButton`（home/zoom-controls/ErrorBoundary/RouteErrorPage/app-top-nav/settings-popover×4/agent-skills-view/canvas-toolbar/nova 面板/散页等；映射：text→ghost、无 type→soft、primary→primary、dashed→outline、link→ghost+text-primary、danger→destructive 或 ghost+text-destructive、shape circle→size icon+rounded-full、small/large→sm/lg、icon→leadingIcon、iconPlacement end→trailingIcon、htmlType submit→type submit），**原生 `<button>` chrome 全量收敛**（canvas-side-panel 16、PSDLayerTree 13、SVGEditor 10、canvas-node 10、TimelineToolbar 9、ClipPropertiesPanel 8、Timeline 6、cmdhub 19、ExportPanel/JianyingDraftPreview 9、settings-panel pill/卡片 7、页面杂项等）。逐条尺寸/显示中和：图标方块 `size-N p-0`、块级/卡片 `h-auto`+`block`（防 inline-flex 塌陷多子元素）、左对齐菜单项 `justify-start`、多行文案 `whitespace-normal`（防基类 nowrap 破坏 line-clamp）、tab `rounded-none`、拖拽手柄与遮罩等结构件 `h-full p-0 rounded-none`、`Space.Compact` 尾部按钮 `rounded-l-none` 保拼接。另清理 settings-popover 调用方 `buttonClassName` 的失效 `!` 前缀串、pages/image 随 antd DOM 失效的 `[&_.ant-btn-icon]` 选择器（改 `<span>` + truncate）。**按钮 52%→100%，整体 51%→80.6%（达成 §3.2 的 80% 目标）**。CI 地板 48→80（按 §3.2 计划，整体 ≥80% 后把 `--min` 设为硬门禁）。验证：typecheck/301单测/lint 0err(495w=基线)/build/E2E 35/35（CI 子集）全绿；`nova-homepage.spec.ts` 7 例为存量失败（在未改动的 HEAD 上同样失败，不在 CI 子集内）。已知轻微偏差（如实记录）：无 `size-*` 类的裸 `<svg>` 图标被基类归一为 16px；ghost 统一带入 focus-visible ring 与 `active:translate-y-px`；`disabled:pointer-events-none` 使原 `disabled:cursor-not-allowed` 失效。格式说明：本批 82 个文件里 44 个在 HEAD 即非 prettier 合规（存量债，prettier 归一约 1.09 万行），为避免把无关重排混进重构 diff，仅对本批新产生不合规的 4 个文件跑了 prettier，其余留待独立 style 批次。
 
@@ -128,7 +130,7 @@
 
 - 2026-12-10 评审修复（无新增复用计数）：P2 布局回归 3 处补 `p-0`（`asset-picker-modal` 卡片、`canvas-project-card` 标题、`canvas-top-bar` 菜单钮及同源侧栏钮），`UIButton` 的 `px-3.5` 不再内缩卡片内容；移除 `agent-skills-view` 未用 antd `Dropdown` 导入（回收 lint 配额）；停止生成确认 Dialog 补 `closeOnOverlayClick={false}` 对齐原 `modal.confirm` 语义；连线预览对「右→左」复用 legacy 曲率（拖拽松手线条不再跳变，含单测锁定）；组件库门面 `select/AiBadge/TaskStatus` 与 `canvas-side-panel` 完成 prettier/LF 归一。验证：typecheck/321单测/lint/build/E2E 通过。
 
-**结论：应用侧组件复用率当前为 80.5%（批次 12c + 连线功能后）。按钮/弹窗/下拉/颜色四类已 100% 清零（antd `Button` 与原生 `<button>` 共 232 处全部收敛进 `UIButton`）。剩余集中地：** forms 154 处未复用（画布手写原生 `input`/`select`/`textarea`，其中 file/hidden/range 等按口径本就合理保留，另含连线编辑条 2 个 antd `Select`）；命令式 `Modal.confirm`（CollabPanel×3，非声明式、不在度量口径）待改状态驱动；antd `Form`/`Input`/`Select`/`Segmented`/`Collapse`/`Popconfirm` 等复杂控件按规则 4 保留待后续批次；`globals.css` 中 `.canvas-composer-icon.ant-btn` 等 4 条选择器已随 Button 迁移成为死规则（`canvas-composer-icon`/`canvas-composer-tools` 在 TSX 中已无使用者），待随样式清理批次删除。该指标不是“组件不存在”，而是“存量页面尚未迁移”——forms 是当前唯一低于 50% 的分类，下一批从画布原生 input 收敛起。
+**结论：应用侧组件复用率当前为 81.3%（批次 12c + 连线功能 + 智能编辑器 + 画布主页面集成后）。按钮/弹窗/下拉/颜色四类已 100% 清零（antd `Button` 与原生 `<button>` 共 232 处全部收敛进 `UIButton`）。剩余集中地：** forms 154 处未复用（画布手写原生 `input`/`select`/`textarea`，其中 file/hidden/range 等按口径本就合理保留，另含连线编辑条 2 个 antd `Select`）；命令式 `Modal.confirm`（CollabPanel×3，非声明式、不在度量口径）待改状态驱动；antd `Form`/`Input`/`Select`/`Segmented`/`Collapse`/`Popconfirm` 等复杂控件按规则 4 保留待后续批次；`globals.css` 中 `.canvas-composer-icon.ant-btn` 等 4 条选择器已随 Button 迁移成为死规则（`canvas-composer-icon`/`canvas-composer-tools` 在 TSX 中已无使用者），待随样式清理批次删除。该指标不是“组件不存在”，而是“存量页面尚未迁移”——forms 是当前唯一低于 50% 的分类，下一批从画布原生 input 收敛起。
 
 ### 3.2 迁移到 ≥80% 的计划（已达成，保留为后续批次路线）
 

@@ -4,6 +4,10 @@ const FALLBACK_FILL = "#dbeafe";
 const FALLBACK_STROKE = "#2563eb";
 const FALLBACK_STROKE_WIDTH = 2;
 
+// 预设色板随 UIColorPicker 弹层统一呈现（点击即改、含自定义/无填充），供图元样式面板与属性检查器共用。
+export const FILL_PRESETS = ["#dbeafe", "#bfdbfe", "#93c5fd", "#2563eb", "#dcfce7", "#bbf7d0", "#22c55e", "#fef3c7", "#f8fafc", "#1e293b"];
+export const STROKE_PRESETS = ["#2563eb", "#1d4ed8", "#16a34a", "#15803d", "#ea580c", "#dc2626", "#7c3aed", "#0f172a", "#94a3b8"];
+
 // 图元描边以世界坐标为单位，缩放画布时描边随内容一起缩放，与导出坐标保持一致。
 export function resolveShapeStyle(metadata?: CanvasNodeMetadata) {
     const strokeWidth = metadata?.strokeWidth;
