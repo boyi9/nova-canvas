@@ -27,7 +27,9 @@ export function Minimap({
     const containerRef = useRef<HTMLDivElement>(null);
     const [isDragging, setIsDragging] = useState(false);
     const width = 220;
+    /** 地图内容区高度（不含标题栏）；scale 与布局都按内容区计算，纵向不溢出。 */
     const height = 150;
+    const headerHeight = 28;
 
     const { worldBounds, scale, offset } = useMemo(() => {
         if (!nodes.length) {
@@ -110,9 +112,9 @@ export function Minimap({
             data-testid="canvas-minimap"
             data-canvas-no-zoom
             className="absolute bottom-24 left-6 z-50 flex flex-col overflow-hidden rounded-xl border shadow-2xl backdrop-blur-sm"
-            style={{ width, background: theme.toolbar.panel, borderColor: theme.toolbar.border }}
+            style={{ width, height: height + headerHeight, background: theme.toolbar.panel, borderColor: theme.toolbar.border }}
         >
-            <div className="flex h-7 shrink-0 items-center justify-between border-b px-2.5" style={{ borderColor: theme.toolbar.border }}>
+            <div className="flex shrink-0 items-center justify-between border-b px-2.5" style={{ borderColor: theme.toolbar.border, height: headerHeight }}>
                 <span className="text-xs font-medium" style={{ color: theme.toolbar.item }}>
                     {t("canvas.miniMap.title")}
                 </span>

@@ -63,12 +63,11 @@ export function CanvasToolRail({
                 aria-pressed={options.ariaPressed}
                 data-canvas-tool={options.testId}
                 className="size-9 rounded-lg p-0"
-                style={{ color: options.active ? theme.toolbar.activeText : theme.toolbar.item }}
+                style={{ color: options.active ? theme.toolbar.activeText : theme.toolbar.item, background: options.active ? theme.toolbar.activeBg : undefined }}
                 onClick={options.onClick}
             >
                 {icon}
             </UIButton>
-            {options.active ? <span className="pointer-events-none absolute inset-0 rounded-lg" style={{ background: theme.toolbar.activeBg }} /> : null}
             {options.kbd ? (
                 <span className="pointer-events-none absolute -right-1 -top-1 rounded-[3px] px-1 text-[9px] font-bold leading-[14px]" style={{ background: theme.toolbar.panel, border: `1px solid ${theme.toolbar.border}`, color: theme.toolbar.item }}>
                     {options.kbd}

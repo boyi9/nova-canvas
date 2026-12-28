@@ -59,6 +59,18 @@ test("工具条创建图元、属性面板编辑几何与填充、V/H 切换工�
     await expect(rail).toBeVisible();
     await expect(rail.locator('[data-canvas-tool="select"]')).toHaveAttribute("aria-pressed", "true");
 
+    // 激活态图标必须真实渲染在按钮内（防激活态覆盖层遮挡图标的回归）。
+    const activeButton = rail.locator('[data-canvas-tool="select"]');
+    const buttonBox = await activeButton.boundingBox();
+    const iconBox = await activeButton.locator("svg").boundingBox();
+    expect(buttonBox).not.toBeNull();
+    expect(iconBox).not.toBeNull();
+    expect(iconBox!.width).toBeGreaterThan(10);
+    expect(iconBox!.x + iconBox!.width / 2).toBeGreaterThan(buttonBox!.x);
+    expect(iconBox!.x + iconBox!.width / 2).toBeLessThan(buttonBox!.x + buttonBox!.width);
+    expect(iconBox!.y + iconBox!.height / 2).toBeGreaterThan(buttonBox!.y);
+    expect(iconBox!.y + iconBox!.height / 2).toBeLessThan(buttonBox!.y + buttonBox!.height);
+
     // 窄屏（1280）默认收起属性面板；经工具条开关展开。
     const panel = page.getByTestId("canvas-property-panel");
     await expect(panel).toHaveCount(0);
@@ -129,15 +141,32 @@ test("工具条创建图元、属性面板编辑几何与填充、V/H 切换工�
     await expect(page.getByTestId("canvas-property-panel")).toHaveCount(0);
 });
 
-test("迷你地图按原型呈现标题栏并可隐藏", async ({ page }) => {
+test("迷你地图按原型呈现标题栏、地图区可用并可隐藏", async ({ page }) => {
     const container = await openNewCanvas(page);
     await waitForStableBox(page, container);
+
+    // 先建一个节点，让地图有内容与远端锚点。
+    await page.getByTestId("canvas-tool-rail").locator('[data-canvas-tool="rectangle"]').click();
+    await expect(page.locator('[data-node-id^="rectangle-"]')).toHaveCount(1);
 
     await page.getByTestId("canvas-toggle-minimap").click();
     const minimap = page.getByTestId("canvas-minimap");
     await expect(minimap).toBeVisible();
     await expect(minimap.getByText("迷你地图")).toBeVisible();
     await expect(minimap.getByTestId("canvas-minimap-hide")).toBeVisible();
+
+    // 地图内容区必须可见且有高度（防内容区塌陷回归）。
+    const mapArea = minimap.locator(".cursor-crosshair");
+    const mapBox = await mapArea.boundingBox();
+    expect(mapBox).not.toBeNull();
+    expect(mapBox!.height, "迷你地图内容区高度").toBeGreaterThan(100);
+    expect(mapBox!.width, "迷你地图内容区宽度").toBeGreaterThan(200);
+
+    // 点击地图远角：视口应移动（点击/拖拽换视口的交互不回归）。
+    const before = await viewportState(page);
+    await page.mouse.click(mapBox!.x + 18, mapBox!.y + 18);
+    const after = await viewportState(page);
+    expect(Math.abs(after.x - before.x) + Math.abs(after.y - before.y), "点击迷你地图应移动视口").toBeGreaterThan(50);
 
     await minimap.getByTestId("canvas-minimap-hide").click();
     await expect(page.getByTestId("canvas-minimap")).toHaveCount(0);
