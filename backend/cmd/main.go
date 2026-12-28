@@ -127,6 +127,15 @@ func main() {
 			auth.GET("/recipes", h.ListRecipes)
 			auth.GET("/recipes/:id", h.GetRecipe)
 			auth.POST("/recipes/:id/apply", h.ApplyRecipe)
+
+			// 画布（创作域核心页）：整体保存/加载 + 图元 CRUD
+			auth.PUT("/projects/:id/canvas", h.SaveCanvas)
+			auth.GET("/projects/:id/canvas", h.LoadCanvas)
+			auth.POST("/projects/:id/canvas/elements", h.CreateElement)
+			auth.GET("/projects/:id/canvas/elements", h.ListElements)
+			auth.GET("/projects/:id/canvas/elements/:element_id", h.GetElement)
+			auth.PUT("/projects/:id/canvas/elements/:element_id", h.UpdateElement)
+			auth.DELETE("/projects/:id/canvas/elements/:element_id", h.DeleteElement)
 		}
 	}
 
