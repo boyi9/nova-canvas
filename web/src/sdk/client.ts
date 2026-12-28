@@ -71,6 +71,16 @@ export class NovaSDK {
         });
     }
 
+    /** 当前登录用户（GET /auth/user/profile，按访问令牌解析）。 */
+    me() {
+        return this.request<Record<string, unknown>>("/auth/user/profile");
+    }
+
+    /** 登出（POST /auth/logout，撤销 refresh 会话并清 Cookie；访问令牌由调用方本地清除）。 */
+    logout() {
+        return this.request<{ message?: string }>("/auth/logout", { method: "POST" });
+    }
+
     // ----- Projects -----
     listProjects(limit = 20, offset = 0) {
         return this.request<{ projects: unknown[]; total: number }>(`/projects?limit=${limit}&offset=${offset}`);

@@ -8,6 +8,8 @@ import { navigationToolFromPath } from "@/constant/navigation-tools";
 import { AppConfigModal } from "@/components/layout/app-config-modal";
 import { CommandPalette } from "@/components/layout/command-palette";
 import { MobileNavDrawer } from "@/components/layout/mobile-nav-drawer";
+import { UserMenu } from "@/components/layout/user-menu";
+import { NotificationCenter } from "@/components/layout/notification-center";
 import { UserStatusActions } from "@/components/layout/user-status-actions";
 import { isCanvasProjectPath, ROUTES } from "@/router/routes";
 import { useEffect, useRef, useState } from "react";
@@ -91,10 +93,12 @@ export function AppTopNav() {
                         <Tooltip title={t("commandPalette.open")}>
                             <UIButton variant="ghost" size="icon" leadingIcon={<Search className="size-4" />} onClick={() => setPaletteOpen(true)} aria-label={t("commandPalette.open")} />
                         </Tooltip>
+                        <NotificationCenter />
                         <Tooltip title={t(panelOpen ? "topNav.closeAgent" : "topNav.openAgent")}>
                             <UIButton variant="ghost" size="icon" leadingIcon={<Bot className="size-4" />} onClick={togglePanel} aria-label={t(panelOpen ? "topNav.closeAgent" : "topNav.openAgent")} />
                         </Tooltip>
                         <UserStatusActions />
+                        <UserMenu />
                     </div>
                 </header>
             ) : null}

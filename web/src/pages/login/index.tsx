@@ -1,32 +1,44 @@
+import { useState } from "react";
 import { App, Checkbox, Form, Input } from "antd";
-import { Check, LockKeyhole, Mail, MoveLeft } from "lucide-react";
+import { Check, LockKeyhole, Mail, MoveLeft, UserRound } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 
 import { UIButton } from "@/components/ui";
 import { ROUTES } from "@/router/routes";
+import { signIn, signUp } from "@/services/auth-session";
 
 interface LoginValues {
     email: string;
     password: string;
+    name?: string;
     remember: boolean;
 }
 
 const BRAND_HIGHLIGHTS = ["canvas", "models", "agent"] as const;
 
 /**
- * 登录页骨架（/login）。
- *
- * 认证主体在 Go 后端，前端尚未接入登录/刷新流程：这里只提供完整表单与校验，
- * 提交时明确提示"认证服务未接入"，不伪造登录态，也不写入任何令牌。
+ * 登录/注册页（/login）：接通后端认证（Go 后端与 mock 均提供 /auth/register、/auth/login）。
+ * 登录成功后写入访问令牌与用户信息（services/auth-session），跳转首页。
  */
 export default function LoginPage() {
     const { t } = useTranslation();
     const { message } = App.useApp();
+    const navigate = useNavigate();
+    const [mode, setMode] = useState<"signin" | "signup">("signin");
+    const [submitting, setSubmitting] = useState(false);
 
-    const handleFinish = (values: LoginValues) => {
-        void values;
-        message.info(t("login.notConnected"));
+    const handleFinish = async (values: LoginValues) => {
+        setSubmitting(true);
+        try {
+            const user = mode === "signup" ? await signUp(values.email, values.password, values.name || values.email.split("@")[0]) : await signIn(values.email, values.password);
+            message.success(t(mode === "signup" ? "login.welcomeSignedUp" : "login.welcome", { name: user.name }));
+            navigate(ROUTES.nova);
+        } catch (error) {
+            message.error(error instanceof Error ? error.message : t("login.failed"));
+        } finally {
+            setSubmitting(false);
+        }
     };
 
     return (
@@ -68,10 +80,16 @@ export default function LoginPage() {
 
                 <div className="flex flex-1 items-center justify-center py-10">
                     <div className="w-full max-w-sm">
-                        <h2 className="text-2xl font-semibold">{t("login.title")}</h2>
+                        <h2 className="text-2xl font-semibold">{t(mode === "signup" ? "login.signUpTitle" : "login.title")}</h2>
                         <p className="mt-2 text-sm leading-6 text-muted-foreground">{t("login.subtitle")}</p>
 
                         <Form<LoginValues> className="mt-8" layout="vertical" requiredMark={false} size="large" initialValues={{ remember: true }} onFinish={handleFinish}>
+                            {mode === "signup" ? (
+                                <Form.Item name="name" label={t("login.name")} rules={[{ required: true, message: t("login.nameRequired") }]}>
+                                    <Input data-testid="login-name" prefix={<UserRound className="size-4 text-muted-foreground" aria-hidden />} placeholder={t("login.namePlaceholder")} autoComplete="name" />
+                                </Form.Item>
+                            ) : null}
+
                             <Form.Item
                                 name="email"
                                 label={t("login.email")}
@@ -80,11 +98,11 @@ export default function LoginPage() {
                                     { type: "email", message: t("login.emailInvalid") },
                                 ]}
                             >
-                                <Input prefix={<Mail className="size-4 text-muted-foreground" aria-hidden />} placeholder={t("login.emailPlaceholder")} autoComplete="email" />
+                                <Input data-testid="login-email" prefix={<Mail className="size-4 text-muted-foreground" aria-hidden />} placeholder={t("login.emailPlaceholder")} autoComplete="email" />
                             </Form.Item>
 
                             <Form.Item name="password" label={t("login.password")} rules={[{ required: true, message: t("login.passwordRequired") }]}>
-                                <Input.Password prefix={<LockKeyhole className="size-4 text-muted-foreground" aria-hidden />} placeholder={t("login.passwordPlaceholder")} autoComplete="current-password" />
+                                <Input.Password data-testid="login-password" prefix={<LockKeyhole className="size-4 text-muted-foreground" aria-hidden />} placeholder={t("login.passwordPlaceholder")} autoComplete="current-password" />
                             </Form.Item>
 
                             <div className="mb-6 flex items-center justify-between gap-4">
@@ -96,16 +114,16 @@ export default function LoginPage() {
                                 </UIButton>
                             </div>
 
-                            <UIButton type="submit" block size="lg">
-                                {t("login.submit")}
+                            <UIButton type="submit" block size="lg" data-testid="login-submit" loading={submitting}>
+                                {mode === "signup" ? t("login.signUpSubmit") : t("login.submit")}
                             </UIButton>
                         </Form>
 
                         <p className="mt-6 text-center text-sm text-muted-foreground">
-                            {t("login.noAccount")}{" "}
-                            <Link to={ROUTES.onboarding} className="font-medium text-brand transition hover:underline">
-                                {t("login.signUp")}
-                            </Link>
+                            {t(mode === "signup" ? "login.hasAccount" : "login.noAccount")}{" "}
+                            <button type="button" data-testid="login-mode-toggle" className="font-medium text-brand transition hover:underline" onClick={() => setMode((current) => (current === "signup" ? "signin" : "signup"))}>
+                                {mode === "signup" ? t("login.switchToSignIn") : t("login.signUp")}
+                            </button>
                         </p>
 
                         <p className="mt-10 text-center text-xs leading-5 text-muted-foreground">{t("login.guestHint")}</p>

@@ -4,7 +4,9 @@ import { useTranslation } from "react-i18next";
 import { CornerDownLeft, Search } from "lucide-react";
 
 import { UIButton } from "@/components/ui";
-import { navigationGroupOrder, navigationTools } from "@/constant/navigation-tools";
+import { navigationTools } from "@/constant/navigation-tools";
+import { canvasProjectPath } from "@/router/routes";
+import { useCanvasStore } from "@/stores/canvas/use-canvas-store";
 import { cn } from "@/lib/utils";
 
 interface CommandPaletteProps {
@@ -12,25 +14,51 @@ interface CommandPaletteProps {
     onClose: () => void;
 }
 
+type PaletteItem = {
+    key: string;
+    group: "pages" | "canvasProjects";
+    label: string;
+    hint?: string;
+    icon?: (props: { className?: string }) => React.ReactNode;
+    run: () => void;
+};
+
 export function CommandPalette({ open, onClose }: CommandPaletteProps) {
     const { t } = useTranslation();
     const navigate = useNavigate();
+    const projects = useCanvasStore((state) => state.projects);
     const [query, setQuery] = useState("");
     const [activeIndex, setActiveIndex] = useState(0);
     const inputRef = useRef<HTMLInputElement>(null);
 
+    const allItems = useMemo<PaletteItem[]>(() => {
+        const pages: PaletteItem[] = navigationTools.map((tool) => ({
+            key: `page-${tool.slug}`,
+            group: "pages",
+            label: t(`navigation.${tool.slug}`),
+            hint: tool.path,
+            icon: tool.icon,
+            run: () => navigate(tool.path),
+        }));
+        const canvasItems: PaletteItem[] = projects.map((project) => ({
+            key: `canvas-${project.id}`,
+            group: "canvasProjects",
+            label: project.title,
+            hint: t("commandPalette.canvasProject"),
+            run: () => navigate(canvasProjectPath(project.id)),
+        }));
+        return [...pages, ...canvasItems];
+    }, [navigate, projects, t]);
+
     const items = useMemo(() => {
         const q = query.trim().toLowerCase();
-        if (!q) return navigationTools;
-        return navigationTools.filter((tool) => {
-            const label = t(`navigation.${tool.slug}`).toLowerCase();
-            return label.includes(q) || tool.slug.toLowerCase().includes(q);
-        });
-    }, [query, t]);
+        if (!q) return allItems;
+        return allItems.filter((item) => item.label.toLowerCase().includes(q) || item.key.toLowerCase().includes(q) || (item.hint ?? "").toLowerCase().includes(q));
+    }, [allItems, query]);
 
-    const grouped = useMemo(() => navigationGroupOrder.map((group) => ({ group, tools: items.filter((tool) => tool.group === group) })).filter((entry) => entry.tools.length > 0), [items]);
+    const grouped = useMemo(() => (["pages", "canvasProjects"] as const).map((group) => ({ group, items: items.filter((item) => item.group === group) })).filter((entry) => entry.items.length > 0), [items]);
 
-    const flat = useMemo(() => grouped.flatMap((entry) => entry.tools), [grouped]);
+    const flat = useMemo(() => grouped.flatMap((entry) => entry.items), [grouped]);
 
     useEffect(() => {
         if (!open) return;
@@ -56,10 +84,10 @@ export function CommandPalette({ open, onClose }: CommandPaletteProps) {
                 setActiveIndex((index) => (flat.length === 0 ? 0 : (index - 1 + flat.length) % flat.length));
             }
             if (event.key === "Enter") {
-                const tool = flat[activeIndex];
-                if (tool) {
+                const item = flat[activeIndex];
+                if (item) {
                     event.preventDefault();
-                    navigate(tool.path);
+                    item.run();
                     onClose();
                 }
             }
@@ -73,7 +101,7 @@ export function CommandPalette({ open, onClose }: CommandPaletteProps) {
     return (
         <div className="fixed inset-0 z-50 flex items-start justify-center pt-[15vh]" role="dialog" aria-modal="true" aria-label={t("commandPalette.title")}>
             <UIButton type="button" variant="ghost" className="absolute inset-0 bg-background/60 backdrop-blur-sm h-full w-full p-0 rounded-none hover:bg-transparent" aria-hidden onClick={onClose} />
-            <div className="relative w-full max-w-lg overflow-hidden rounded-xl border border-border bg-card shadow-2xl">
+            <div className="relative w-full max-w-lg overflow-hidden rounded-xl border border-border bg-card shadow-2xl" data-testid="command-palette">
                 <div className="flex items-center gap-2 border-b border-border px-4">
                     <Search className="size-4 shrink-0 text-muted-foreground" />
                     <input
@@ -91,30 +119,33 @@ export function CommandPalette({ open, onClose }: CommandPaletteProps) {
                 </div>
                 <div className="max-h-80 overflow-y-auto py-2">
                     {flat.length === 0 ? (
-                        <p className="px-4 py-8 text-center text-sm text-muted-foreground">{t("commandPalette.noResults")}</p>
+                        <p className="px-4 py-8 text-center text-sm text-muted-foreground" data-testid="command-palette-empty">
+                            {t("commandPalette.noResults")}
+                        </p>
                     ) : (
-                        grouped.map(({ group, tools }) => (
+                        grouped.map(({ group, items: groupItems }) => (
                             <div key={group}>
-                                <p className="px-4 pb-1 pt-2 text-xs font-medium text-muted-foreground">{t(`navGroup.${group}`)}</p>
-                                {tools.map((tool) => {
-                                    const Icon = tool.icon;
-                                    const index = flat.indexOf(tool);
+                                <p className="px-4 pb-1 pt-2 text-xs font-medium text-muted-foreground">{t(`commandPalette.group.${group}`)}</p>
+                                {groupItems.map((item) => {
+                                    const Icon = item.icon;
+                                    const index = flat.indexOf(item);
                                     const active = index === activeIndex;
                                     return (
                                         <UIButton
-                                            key={tool.slug}
+                                            key={item.key}
                                             type="button"
                                             variant="ghost"
+                                            data-testid="command-palette-item"
                                             className={cn("flex w-full items-center gap-3 px-4 py-2 text-left text-sm", active ? "bg-primary/10 text-primary" : "text-foreground hover:bg-muted", "h-auto justify-start rounded-none")}
                                             onMouseEnter={() => setActiveIndex(index)}
                                             onClick={() => {
-                                                navigate(tool.path);
+                                                item.run();
                                                 onClose();
                                             }}
                                         >
-                                            <Icon className="size-4 shrink-0" />
-                                            <span className="flex-1 truncate">{t(`navigation.${tool.slug}`)}</span>
-                                            <span className="text-xs text-muted-foreground">{tool.path}</span>
+                                            {Icon ? <Icon className="size-4 shrink-0" /> : null}
+                                            <span className="flex-1 truncate">{item.label}</span>
+                                            {item.hint ? <span className="text-xs text-muted-foreground">{item.hint}</span> : null}
                                             {active ? <CornerDownLeft className="size-3.5 shrink-0 text-muted-foreground" /> : null}
                                         </UIButton>
                                     );
