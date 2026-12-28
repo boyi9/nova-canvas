@@ -82,17 +82,19 @@
 - 判定：解析每个文件的 import 来源——组件从 `@/components/ui` 引入计为「复用」，从 `antd` 引入或裸标签计为「未复用」。
 - 整体复用率 = 5 个可量化分类的 `shared / (shared + legacy)`。
 
-### 3.1 当前基线（2026-12-26 画布主页面 p2_canvas 集成后实测）
+### 3.1 当前基线（2026-12-28 指挥中心合入后实测）
 
 | 分类 | 复用 | 未复用(antd/原生) | 总数 | 复用率 |
 | --- | --- | --- | --- | --- |
-| buttons | 503 | 0 | 503 | **100%** |
-| forms | 103 | 154 | 257 | 40.1% |
+| buttons | 512 | 0 | 512 | **100%** |
+| forms | 105 | 154 | 259 | 40.5% |
 | modals | 51 | 0 | 51 | **100%** |
 | dropdowns | 4 | 0 | 4 | **100%** |
 | colors | 8 | 0 | 8 | **100%** |
 | property-panel（新增采纳） | 2 | — | — | 采纳计数 2 |
-| **整体** | **669** | **154** | **823** | **81.3%** |
+| **整体** | **680** | **154** | **834** | **81.5%** |
+
+- 2026-12-28 指挥中心（`p1_command_center.html` → `/command-center`）：画布列表 / 最近项目 / 数据统计卡片，支持画布新建、打开、重命名与删除；全部使用通用组件库（UIButton/UIInput/UICallout/UISkeleton + 复用 CanvasDeleteProjectsDialog），无新增 antd 直连。整体 81.3%→81.5%（buttons 512、forms 105），property-panel 采纳保持 2。新增 `e2e/command-center.spec.ts`（1 例）纳入 CI 子集。
 
 > forms 的 154 处 legacy 含连线编辑条（`canvas-connection-toolbar`）的 2 个 antd `Select`——按规则 4「复杂控件保留」计入未复用，属已知口径。
 
@@ -155,6 +157,7 @@
 | 展示页真实交互（含表单校验/弹窗计数/下拉选择/颜色/属性面板/反馈区可见） | `e2e/component-library.spec.ts` | 1/1 |
 | 令牌采纳与弹窗/下拉/色板迁移未破坏已验收行为（画布/选择/状态/高级交互 + 画布内 Dialog 冒烟 + 色板弹层回归） | 稳定 E2E 子集 | 38/38（批次 12c 复验：CI 子集 35 + 导航壳 3 全绿；`nova-homepage` 7 例为存量失败，在 HEAD 上同样失败） |
 | 智能编辑器（文本/图片基础编辑 + AI 入口预留） | 单测 `src/lib/editor/editor-state.test.ts`、`src/pages/editor/index.test.tsx` + `e2e/smart-editor.spec.ts` | 10/10 单测 + 2/2 E2E（已纳入 CI `Canvas E2E`） |
-| 复用率可度量、可回归拦截 | `measure-ui-reuse.mjs` + CI 棘轮 | 生效（81.1%，地板 80；按钮/弹窗/下拉/颜色 100%，智能编辑器新用组件全部走通用组件库） |
+| 指挥中心（画布列表 / 最近项目 / 数据统计卡片 + 项目增删改查） | 单测 `src/lib/command-center/stats.test.ts`、`src/pages/command-center/index.test.tsx` + `e2e/command-center.spec.ts` | 13/13 单测 + 1/1 E2E（已纳入 CI `Canvas E2E`） |
+| 复用率可度量、可回归拦截 | `measure-ui-reuse.mjs` + CI 棘轮 | 生效（81.5%，地板 80；按钮/弹窗/下拉/颜色 100%） |
 | 类型 / 静态检查 / 构建 | `typecheck` / `lint:ci` / `build` | 通过 |
 

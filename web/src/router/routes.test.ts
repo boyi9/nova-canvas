@@ -37,6 +37,10 @@ describe("route table", () => {
         expect(ROUTES.editor).toBe("/editor");
     });
 
+    it("exposes the command center route", () => {
+        expect(ROUTES.commandCenter).toBe("/command-center");
+    });
+
     it("exposes shell-free entry and status routes", () => {
         expect(ROUTES.login).toBe("/login");
         expect(ROUTES.onboarding).toBe("/onboarding");

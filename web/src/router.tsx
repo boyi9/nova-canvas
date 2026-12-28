@@ -10,6 +10,7 @@ import {
     CanvasPage,
     CanvasProjectPage,
     CmdHubPage,
+    CommandCenterPage,
     ComponentsPage,
     ConfigPage,
     ControlPage,
@@ -141,6 +142,16 @@ export const router = createBrowserRouter([
                         <CanvasErrorBoundary>
                             <CanvasProjectPage />
                         </CanvasErrorBoundary>
+                    </LazyPage>
+                ),
+            },
+            {
+                path: ROUTES.commandCenter,
+                element: (
+                    <LazyPage>
+                        <NovaWorkbenchErrorBoundary>
+                            <CommandCenterPage />
+                        </NovaWorkbenchErrorBoundary>
                     </LazyPage>
                 ),
             },
