@@ -831,3 +831,34 @@ main > .nova-crumb,
 .main-inner > .nova-crumb,
 .wrap > .nova-crumb,
 .container > .nova-crumb { margin: 0 0 12px; }
+
+/* ============================================================
+   41. v12.99.0 · P0 窄档（≤1024px）紧凑工具条控件命中区下限
+   现象（Playwright 真实测量 · 源码态 480 / 768 / 1024 三档，探针
+   scripts/probe-target-spacing.py 定位）：窄档下若干顶栏 / 工具条图标
+   按钮被 flex 收缩压到远低于 WCAG 2.5.8 的 24×24 下限——
+   - canvas.html .topbar-tools 内无类名按钮（撤销 / 重做 / 网格 / 标尺 /
+     吸附 / 评论）实测 13×28；
+   - image-editor .ps-top-actions .ps-top-btn 实测 8~14×26；
+   - video-editor .dr-top-actions .dr-top-btn 实测 5~12×32；
+   - game.html .tl-controls .btn（播放圆钮）实测 2×32；
+   - quick-cut .mob-viewer-switch 分段钮 34×23 / 54×23、
+     .cut-ai-bar .ai-chip 高 22~23；
+   - 图像 / 视频编辑器协作条 .nc-collab-invite 12×46~48、
+     .co-toggle-btn 22×24。
+   以上控件均不属「内联文本」或「Essential 密集时间轴 / chip」例外，
+   故按「只补足下限」原则实修：仅补 min-width / min-height 至 24px，
+   不改配色、圆角、字号与内边距；统一加 body 前缀提升特异性（0,1,1 起），
+   确保覆盖各页内联 <style> 与页内专属 CSS 的同名规则。
+   ============================================================ */
+body .topbar-tools > button,
+body .ps-top-actions .ps-top-btn,
+body .dr-top-actions .dr-top-btn,
+body .tl-controls .btn,
+body .mob-viewer-switch > button,
+body .cut-ai-bar .ai-chip,
+body .nc-collab-invite,
+body .co-toggle-btn {
+  min-width: 24px;
+  min-height: 24px;
+}

@@ -1,34 +1,23 @@
 # 高保真原型参考（vendored prototype）
 
-本目录归档了 **Nova Canvas 高保真 UI 原型 v12.94.0**，是组件库"视觉 1:1"验收的权威参照。当前状态：**已采纳**——app 语义令牌已映射到本原型（见 `web/src/styles/prototype-tokens.css`、ADR 017），app 默认主题与原型一致为 dark-first。
+本目录归档了 **Nova Canvas 高保真 UI 原型 v12.99.0**，是组件库"视觉 1:1"验收的权威参照。当前状态：**已采纳**——app 语义令牌已映射到本原型（见 `web/src/styles/prototype-tokens.css`、ADR 017），app 默认主题与原型一致为 dark-first。
 
-- 来源：`E:\共享文档\九地文件夹\九地营销Marketing\AI电商\拍摄项目\Nova_Canvas_v12.94.0_src.zip`（2026-12-26 归档；`Nova_Canvas_v12.0.2.zip` 仍留在共享目录作历史版本）
-- 画布主页原型：`p2_canvas.html` 取自 `Nova_Canvas_v12.24.0_src.zip`（含 p2_canvas 的最新交付包；v12.43.0 起页面从源码包移除）。其画布三栏布局（左图层/中画布+垂直工具条+迷你地图/右属性检查器）与 v11.3.4→v12.24 结构一致，是「画布主页面整合」的权威参照。
-- 历史版本：v11.1.0（2026-12-08 曾归档）→ v12.0.2（2026-12-08 重新归档，采纳基线）→ **v12.94.0（2026-12-26 重新归档，当前基线）**
-- 版本结论：**v12.0.2 → v12.94.0 设计系统令牌零变化**——`:root` / `html[data-theme=light]` / `html[data-theme=pro]` 三个权威块、高对比度 `@media (prefers-contrast)` 块、响应式断点覆盖逐值核对一致；`assets/icons.svg` 逐字节一致。design-system.css 体积变化（约 465KB→290KB）是页面专属 CSS 拆分去重（p28/p29/p44/p56 拆出 inline/overlay 文件），非令牌改动。`components.html` 的 8 个演示章节（颜色令牌/按钮 7 态/表单 6 态/标签·KBD/反馈/动效/间距·圆角·字号/可访问性）**内容逐字节不变**，变化全部在页面外壳：
+- 来源：`E:\共享文档\九地文件夹\九地营销Marketing\AI电商\拍摄项目\Nova_Canvas_v12.99.0_src.zip`（2026-12-29 归档；历史版本 zip 仍留在共享目录）
+- 历史版本：v11.1.0（2026-12-08 曾归档）→ v12.0.2（2026-12-08 重新归档，采纳基线）→ v12.94.0（2026-12-26 重新归档）→ **v12.99.0（2026-12-29 重新归档，当前基线）**
+- 版本结论：**v12.94.0 → v12.99.0 设计系统令牌与运行时样式零变化**——`assets/design-system.css`、`v9.61-styles.min.css`、`icons.svg`、`nova-global-baseline.css` 与 v12.94.0 **逐字节一致**；`components.html` 的 8 个演示章节**逐字节不变**，全页 diff 仅版本字符串刷新（`?v=12.99.0` 资源版本、og:title、页脚 ver-pill）。唯一实体样式变化是 `nova-responsive-hardening.css` **新增 §41**：窄档（≤1024px）紧凑工具条控件命中区下限（`.topbar-tools>button`、`.ps-top-btn`、`.dr-top-btn`、`.tl-controls .btn`、`.mob-viewer-switch>button`、`.cut-ai-bar .ai-chip`、`.nc-collab-invite`、`.co-toggle-btn` 仅补 `min-width/min-height:24px`，不改配色/圆角/字号/内边距）——WCAG 2.5.8 Target Size 由"仅高两档达标"补齐为"全部支持断点达标"（480/768/1024 三档非默认目标清零，产品态 8 档全量 904/904 通过）。期间 CHANGELOG 载体与 v12.94.0 相同（`CHANGELOG_v12.x.md` 止于 v12.43.0，此后按版本落地报告延续）。
 
-| 变化点 | v12.0.2 | v12.94.0 |
-| --- | --- | --- |
-| 标题/H1 | `Nova v11.3.4` / `Nova Canvas 组件库（v2.0）` | `组件展示` |
-| 头部脚本 | 无 | 注入 `nova-api-base/emergency/dock/back-guard/action-feedback/dom-hygiene/nav-manifest/identity/breadcrumb` 等 9 个壳层脚本 |
-| 补充 CSS | `global-purge.css` | `nova-global-baseline.css` + `nova-responsive-hardening.css` |
-| 内联图标 sprite | 全量内嵌 | 精简（页面体仅用 8 个 symbol；全量 sprite 仍在 `assets/icons.svg`） |
-| 页脚 | ver-pill `v11.3.4` + 独立 statusbar | ver-pill `v12.94.0`、状态栏块移除、KPI 文本去空格（`¥ 2.30`→`¥2.30`，对齐 v12.77 口径） |
-| CHANGELOG 载体 | 逐版本 `CHANGELOG_v12.x.md` | `CHANGELOG_v12.x.md` 止于 v12.43.0，此后以按版本落地报告（`NovaCanvas_三阶段整改落地报告_v12.xx.0.md` 等）延续 |
-
-- 归档日期：2026-12-26
+- 归档日期：2026-12-29
 
 ## 文件
 
 | 文件 | 说明 |
 | --- | --- |
-| `components.html` | 原型"组件库"页原件（56.8 KB，逐字节拷贝，v12.94.0）。8 个演示章节内容与 v12.0.2 逐字节一致，外壳变化见上表。 |
-| `p2_canvas.html` | 原型"无限画布"主页原件（107 KB，逐字节拷贝，v12.24.0 包内版本）：顶栏+左图层栏+垂直工具条(tool-bar-v)+画布标尺+右属性检查器(inspector)+迷你地图(minimap)。app 侧集成见 `web/src/components/canvas/canvas-tool-rail.tsx`、`canvas-property-panel.tsx`、`canvas-mini-map.tsx`。 |
-| `design-tokens.css` | 从原型 `assets/design-system.css` 抽取的 `:root` 与 `html[data-theme]` 权威令牌块（17 段）。参考用，**不接入运行时**。v12.94.0 复核：与 v12.0.2 逐值一致。 |
-| `assets/v9.61-styles.min.css` | 原型 `components.html` 直接引用的运行时样式（自包含：含全部令牌与 `.btn/.input/.tag` 等组件类）。v12.94.0 版本：错误态 focus 光晕拆分、`:focus-visible` 双色环、toast 定位调整、行业情境主题（`--ia-accent`）等增量。 |
-| `assets/nova-global-baseline.css` | v12.94.0 页面引用的全局基线样式（替代 v12.0.2 的 `global-purge.css`）。 |
-| `assets/nova-responsive-hardening.css` | v12.94.0 页面引用的响应式加固样式。 |
-| `assets/icons.svg` | 图标 sprite（页面 preload 引用；缺失仅影响壳层图标，演示章节图标已内嵌）。 |
+| `components.html` | 原型"组件库"页原件（56.8 KB，逐字节拷贝，v12.99.0）。8 个演示章节与 v12.94.0 逐字节一致，仅版本字符串刷新。 |
+| `design-tokens.css` | 从原型 `assets/design-system.css` 抽取的 `:root` 与 `html[data-theme]` 权威令牌块（17 段）。参考用，**不接入运行时**。v12.99.0 复核：与 v12.94.0（进而 v12.0.2）逐值一致。 |
+| `assets/v9.61-styles.min.css` | 原型 `components.html` 直接引用的运行时样式（自包含：含全部令牌与 `.btn/.input/.tag` 等组件类）。与 v12.94.0 逐字节一致。 |
+| `assets/nova-global-baseline.css` | 页面引用的全局基线样式（v12.94.0 起替代旧 `global-purge.css`）。与 v12.94.0 逐字节一致。 |
+| `assets/nova-responsive-hardening.css` | 页面引用的响应式加固样式。v12.99.0 新增 §41 窄档命中区下限（唯一实体变化，+1.6KB）。 |
+| `assets/icons.svg` | 图标 sprite（页面 preload 引用；缺失仅影响壳层图标，演示章节图标已内嵌）。与 v12.94.0 逐字节一致。 |
 
 有了 `assets/` 三个 CSS，本目录 `components.html` 可直接以 `file://` 打开渲染出**有样式**的原型页（主题初始化脚本默认 dark），因此可以充当 1:1 基线的渲染源。页面还引用若干 `assets/*.js`（壳层注入、主题切换、菜单注入等）与 `manifest.webmanifest`，未归档——不影响静态渲染基线。
 
@@ -55,4 +44,4 @@
 | AntD ConfigProvider | `web/src/lib/app-theme.ts` 按主题写入原型 accent/语义色，`borderRadius:6`（--r2） |
 | 按钮矩阵 / 输入 success / 标签·KBD·Callout·进度·骨架 | `web/src/components/ui/button.tsx`、`form.tsx`、`feedback.tsx` |
 
-未采纳部分（迁移批次处理）：原型 `pro` 第三主题、`nova-global-baseline.css` 的行业情境主题（`--ia-accent` 七行业色，app 无行业域概念）、globals.css utilities 中历史硬编码色（stone 系）、存量 AntD 页面控件（复用率迁移）。
+未采纳部分（迁移批次处理）：原型 `pro` 第三主题、`nova-global-baseline.css` 的行业情境主题（`--ia-accent` 七行业色，app 无行业域概念）、原型窄档命中区加固（§41 针对 HTML 原型自身的紧凑工具条，app 侧 UIButton 已按同一 24px 命中区口径实现）、globals.css utilities 中历史硬编码色（stone 系）、存量 AntD 页面控件（复用率迁移）。
