@@ -44,6 +44,7 @@ import { CanvasComplianceModal } from "@/components/canvas-compliance-modal";
 import { CollabPanel } from "@/components/collab/CollabPanel";
 import { OnboardingModal, MembershipModal } from "@/components/membership-onboarding";
 import { hasSeenOnboarding } from "@/lib/onboarding";
+import { initCanvasBackendSync } from "@/services/canvas-backend-sync";
 import { CanvasConfigComposer } from "@/components/canvas/canvas-config-composer";
 import { CanvasConfigNodePanel } from "@/components/canvas/canvas-config-node-panel";
 import { CanvasNodeContextMenu } from "@/components/canvas/canvas-context-menu";
@@ -290,6 +291,11 @@ function NovaCanvasPage() {
         if (!hasSeenOnboarding()) {
             setOnboardingOpen(true);
         }
+    }, []);
+
+    // 画布 ⇄ 后端同步：启动时拉取远端 + 订阅本地变更实时保存（幂等）
+    useEffect(() => {
+        void initCanvasBackendSync();
     }, []);
     const [workflowRun, setWorkflowRun] = useState<{ open: boolean; loading: boolean; results: Record<string, WorkflowResult> | null; error: string | null }>({
         open: false,

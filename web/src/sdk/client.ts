@@ -35,16 +35,8 @@ export class NovaSDK {
     private readonly fetchImpl: typeof fetch;
 
     constructor(config: NovaSDKConfig = {}) {
-        this.baseUrl =
-            config.baseUrl ??
-            (import.meta.env?.VITE_API_URL as string | undefined) ??
-            "/api/v1";
-        this.getToken =
-            config.getToken ??
-            (() =>
-                typeof localStorage !== "undefined"
-                    ? localStorage.getItem("nova_token")
-                    : null);
+        this.baseUrl = config.baseUrl ?? (import.meta.env?.VITE_API_URL as string | undefined) ?? "/api/v1";
+        this.getToken = config.getToken ?? (() => (typeof localStorage !== "undefined" ? localStorage.getItem("nova_token") : null));
         this.fetchImpl = config.fetchImpl ?? ((...args: Parameters<typeof fetch>) => fetch(...args));
     }
 
@@ -81,9 +73,7 @@ export class NovaSDK {
 
     // ----- Projects -----
     listProjects(limit = 20, offset = 0) {
-        return this.request<{ projects: unknown[]; total: number }>(
-            `/projects?limit=${limit}&offset=${offset}`,
-        );
+        return this.request<{ projects: unknown[]; total: number }>(`/projects?limit=${limit}&offset=${offset}`);
     }
 
     createProject(name: string, scene: string, description = "") {
@@ -102,6 +92,21 @@ export class NovaSDK {
 
     deleteProject(id: string) {
         return this.request<{ message: string }>(`/projects/${id}`, { method: "DELETE" });
+    }
+
+    // ----- Canvas (创作域核心页：画布文档保存/加载，图元内嵌于文档) -----
+    /** 加载画布文档：{version, elements, ...画布级扩展字段}；空画布 elements 为空数组。 */
+    getCanvas(id: string) {
+        return this.request<Record<string, unknown>>(`/projects/${id}/canvas`);
+    }
+
+    /** 全量保存画布文档（客户端为准，服务端 version 自增）；可选 if_version 做乐观锁。 */
+    saveCanvas(id: string, doc: unknown, options: { ifVersion?: number } = {}) {
+        const query = options.ifVersion === undefined ? "" : `?if_version=${options.ifVersion}`;
+        return this.request<Record<string, unknown>>(`/projects/${id}/canvas${query}`, {
+            method: "PUT",
+            body: JSON.stringify(doc),
+        });
     }
 
     // ----- Templates -----
@@ -134,17 +139,12 @@ export class NovaSDK {
     }
 
     getGenerationStatus(taskId: string) {
-        return this.request<{ task_id: string; type: string; status: string; result_url?: string; error?: string }>(
-            `/generate/status/${taskId}`,
-        );
+        return this.request<{ task_id: string; type: string; status: string; result_url?: string; error?: string }>(`/generate/status/${taskId}`);
     }
 
     // ----- Compliance -----
     checkCompliance(text: string) {
-        return this.request<{ is_valid: boolean; violations: ComplianceViolation[]; score: number }>(
-            "/compliance/check",
-            { method: "POST", body: JSON.stringify({ text }) },
-        );
+        return this.request<{ is_valid: boolean; violations: ComplianceViolation[]; score: number }>("/compliance/check", { method: "POST", body: JSON.stringify({ text }) });
     }
 
     checkComplianceBatch(texts: string[]) {
@@ -205,14 +205,7 @@ export class NovaSDK {
         });
     }
 
-    generateVideoComposition(params: {
-        prompt?: string;
-        duration?: number;
-        shots?: string[];
-        style?: string;
-        voiceover?: string;
-        music?: string;
-    }) {
+    generateVideoComposition(params: { prompt?: string; duration?: number; shots?: string[]; style?: string; voiceover?: string; music?: string }) {
         return this.request<VideoCompositionResult>("/ai/video", {
             method: "POST",
             body: JSON.stringify(params),

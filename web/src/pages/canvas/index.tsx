@@ -14,6 +14,7 @@ import type { CanvasExportFile } from "@/types/canvas-export";
 import { useCanvasStore } from "@/stores/canvas/use-canvas-store";
 import { useCanvasUiStore } from "@/stores/canvas/use-canvas-ui-store";
 import { exportCanvasProjects } from "@/lib/canvas/canvas-export";
+import { initCanvasBackendSync } from "@/services/canvas-backend-sync";
 
 export default function CanvasPage() {
     const { message } = App.useApp();
@@ -22,6 +23,12 @@ export default function CanvasPage() {
     const [searchParams] = useSearchParams();
     const inputRef = useRef<HTMLInputElement>(null);
     const autoOpenRef = useRef(false);
+
+    // 画布 ⇄ 后端同步：启动时拉取远端 + 订阅本地变更实时保存（幂等）
+    useEffect(() => {
+        void initCanvasBackendSync();
+    }, []);
+
     const hydrated = useCanvasStore((state) => state.hydrated);
     const projects = useCanvasStore((state) => state.projects);
     const createProject = useCanvasStore((state) => state.createProject);
