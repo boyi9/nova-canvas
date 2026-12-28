@@ -5,7 +5,7 @@ import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "@/lib/utils";
 
 /**
- * 对齐原型 v12.94.0 components.html「按钮（7 态）」矩阵：
+ * 对齐原型 v12.99.0 components.html「按钮（7 态）」矩阵：
  * .btn × {primary|ghost|soft|danger|warn|ok} × {xs(22)|sm(26)|默认(32)|lg(44)|xl(52)|block}，
  * 状态：default / hover / active / focus-visible / disabled / loading / (destructive)error。
  * 尺寸与圆角用 --nova-* 令牌（docs/prototype/design-tokens.css）。

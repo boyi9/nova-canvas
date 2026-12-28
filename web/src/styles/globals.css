@@ -59,7 +59,7 @@
 }
 
 :root {
-    /* 语义变量 → 原型 v12.94.0 令牌（见 styles/prototype-tokens.css）。
+    /* 语义变量 → 原型 v12.99.0 令牌（见 styles/prototype-tokens.css）。
        映射在 :root 声明一次即可：--nova-* 自身按 .dark 切换，var() 间接层会随之重解析。 */
     --radius: 0.625rem; /* = 原型 --r3 卡片圆角 10px */
     --border: var(--nova-line);

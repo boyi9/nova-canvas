@@ -2,7 +2,7 @@ import type { ThemeConfig } from "antd";
 import { theme as antdTheme } from "antd";
 
 /**
- * AntD 主题桥接：色值对齐原型 v12.94.0 设计令牌（docs/prototype/design-tokens.css）。
+ * AntD 主题桥接：色值对齐原型 v12.99.0 设计令牌（docs/prototype/design-tokens.css）。
  * light ← html[data-theme="light"]，dark ← 原型默认（dark-first）。
  * CSS 侧同名变量见 styles/prototype-tokens.css，两处改动需同步。
  */

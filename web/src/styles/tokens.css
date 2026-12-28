@@ -3,7 +3,7 @@
 
 :root {
     /* ===== Color Primitives ===== */
-    /* Brand Colors —— 映射原型 v12.94.0 令牌（--nova-* 随主题自动切换，见 prototype-tokens.css） */
+    /* Brand Colors —— 映射原型 v12.99.0 令牌（--nova-* 随主题自动切换，见 prototype-tokens.css） */
     --color-brand-primary: var(--nova-accent);
     --color-brand-primary-hover: var(--nova-accent-hi);
     --color-brand-primary-light: var(--nova-accent-dim);

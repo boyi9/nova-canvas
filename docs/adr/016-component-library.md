@@ -54,4 +54,4 @@
 - 新增 `ui-components.test.tsx`：按钮、表单关联与错误、弹窗、下拉菜单、颜色选择器、属性面板；
 - 新增 `e2e/component-library.spec.ts`：展示页六类控件实际交互，并纳入 CI `Canvas E2E` 稳定子集；
 - 后续业务组件优先使用该 UI 库；确需 AntD 的复杂组件（Table、Drawer 等）再局部引入，避免混用两套基础控件。
-- 原型 v11.1.0 归档于 `docs/prototype/`，**仅作文档级参照**：其 `assets/design-system.css`（约 464 KB，dark-first 蓝/紫独立设计系统）不接入 app 运行时（后按 v12.0.2 重新归档并采纳（ADR 017），2026-12-26 起随原型 v12.94.0 重新归档、令牌零变化，见 ADR 017 复核节）。"视觉 1:1"是否全局采纳原型令牌，作为单独决策——已由 ADR 017 采纳并落地。
+- 原型 v11.1.0 归档于 `docs/prototype/`，**仅作文档级参照**：其 `assets/design-system.css`（约 464 KB，dark-first 蓝/紫独立设计系统）不接入 app 运行时（后按 v12.0.2 重新归档并采纳（ADR 017），现随原型 v12.99.0 重新归档、令牌零变化，见 ADR 017 复核节）。"视觉 1:1"是否全局采纳原型令牌，作为单独决策——已由 ADR 017 采纳并落地。

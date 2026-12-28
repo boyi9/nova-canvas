@@ -3,7 +3,7 @@ import type { HTMLAttributes, ReactNode } from "react";
 import { cn } from "@/lib/utils";
 
 /**
- * 对齐原型 v12.94.0 components.html「标签 / 徽章 / KBD」「反馈组件」章节。
+ * 对齐原型 v12.99.0 components.html「标签 / 徽章 / KBD」「反馈组件」章节。
  * 颜色一律走 --nova-* 令牌，明暗主题自动切换。
  */
 

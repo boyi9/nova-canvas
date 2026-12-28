@@ -1,4 +1,4 @@
-# ADR 017：全局采纳原型 v12.0.2 设计令牌（基线现随原型 v12.94.0）
+# ADR 017：全局采纳原型 v12.0.2 设计令牌（基线现随原型 v12.99.0）
 
 - 状态：已采纳（用户指令：“按最新原型 v12.0.2 执行”）
 - 日期：2026-12-08
@@ -36,3 +36,9 @@ v12.0.2 核查结论：v12 相对 v11.1.0 仅 `--ui-t3` 一处令牌变化，`co
 - 触发：共享目录原型已演进到 v12.94.0，`docs/prototype/` 重新归档（见该目录 README）。
 - 核对结论：**v12.0.2 → v12.94.0 令牌零变化**——`assets/design-system.css` 的 `:root` / `html[data-theme=light]` / `html[data-theme=pro]` 权威块、高对比度 `@media (prefers-contrast)` 覆盖与响应式断点覆盖逐值一致，`icons.svg` 逐字节一致；`components.html` 8 个演示章节逐字节不变（变化集中在页面外壳：标题改「组件展示」、注入 9 个壳层脚本、`global-purge.css`→`nova-global-baseline.css`+`nova-responsive-hardening.css`、页脚 ver-pill v12.94.0/状态栏移除/KPI 文本去空格、内联图标 sprite 精简）。
 - 决策影响：**无需改动任何令牌映射**——`prototype-tokens.css`/globals/tokens/AntD 三处桥接与组件矩阵继续有效；仅文档基线引用由 v12.0.2 更新为 v12.94.0，`pnpm test:visual` 基线按 v12.94.0 渲染源重生成。原型新增的行业情境主题（`--ia-accent` 七行业色）与 `pro` 主题一致，暂不纳入 app 主题模型。
+
+## 复核（2026-12-29）：采纳基线随原型更新至 v12.99.0
+
+- 触发：共享目录原型已演进到 v12.99.0，`docs/prototype/` 重新归档（见该目录 README）。
+- 核对结论：**v12.94.0 → v12.99.0 令牌与运行时样式零变化**——`assets/design-system.css`、`v9.61-styles.min.css`、`icons.svg`、`nova-global-baseline.css` 逐字节一致；`components.html` 8 个演示章节逐字节不变，全页 diff 仅版本字符串刷新（资源 `?v=12.99.0`、og:title、页脚 ver-pill）。唯一实体样式变化是 `nova-responsive-hardening.css` 新增 §41：窄档（≤1024px）紧凑工具条控件命中区下限（仅补 `min-width/min-height:24px`），WCAG 2.5.8 由"仅高两档达标"补齐为"全部支持断点达标"。
+- 决策影响：**无需改动任何令牌映射与组件实现**——app 侧 UIButton 命中区已按同一 24px 口径实现；仅文档基线引用由 v12.94.0 更新为 v12.99.0，`pnpm test:visual` 基线按 v12.99.0 渲染源复核重生成。原型 hardening §41 为 HTML 原型自身的紧凑工具条加固，不引入 app 运行时。
