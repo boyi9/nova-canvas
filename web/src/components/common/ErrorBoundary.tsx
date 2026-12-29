@@ -4,6 +4,7 @@ import { Bug, RefreshCw, Home, Copy, AlertOctagon } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
 import { UIButton } from "@/components/ui";
+import { reportError } from "@/lib/errors/global-error-handler";
 
 interface ErrorBoundaryProps {
     children: ReactNode;
@@ -112,6 +113,7 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
     componentDidCatch(error: Error, errorInfo: ErrorInfo): void {
         this.setState({ error, errorInfo });
         this.props.onError?.(error, errorInfo);
+        reportError(error, { source: "boundary", context: "ErrorBoundary" });
         console.error("[ErrorBoundary] 捕获到错误:", error, errorInfo);
     }
 

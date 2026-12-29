@@ -14,6 +14,8 @@ import { exportAppConfig, importAppConfig } from "@/services/config-file";
 import { syncAppDataToWebdav, type AppSyncDomainKey, type AppSyncProgressEvent } from "@/services/app-sync";
 import { testWebdavConnection, WEBDAV_MANIFEST_FILE_NAME } from "@/services/webdav-sync";
 import { audioFormatOptions, audioVoiceOptions, normalizeAudioSpeedValue } from "@/lib/audio-generation";
+import { normalizeAppError } from "@/lib/errors/app-error";
+import { reportError } from "@/lib/errors/global-error-handler";
 import {
     createModelChannel,
     modelOptionsFromChannels,
@@ -166,8 +168,10 @@ export function AppConfigPanel({ showDoneButton = false, initialTab = "channels"
             updateWebdavConfig("lastSyncedAt", result.syncedAt);
             message.success(t("config.webdav.completed", { projects: result.projects, assets: result.assets, records: result.imageLogs + result.videoLogs, files: result.uploadedFiles, bytes: formatBytes(result.uploadedBytes) }));
         } catch (error) {
-            setWebdavSyncStatus(error instanceof Error ? error.message : t("config.webdav.failed"));
-            message.error(error instanceof Error ? error.message : t("config.webdav.failed"));
+            // 失败提示统一走全局错误浮层（含自动回滚结果）；runWithRollback 已上报时按去重窗口合并
+            const appError = normalizeAppError(error);
+            setWebdavSyncStatus(appError.userMessage);
+            reportError(error, { source: "operation", context: "webdav-sync" });
         } finally {
             setSyncingWebdav(false);
         }

@@ -8,10 +8,12 @@ import { RouterProvider } from "react-router-dom";
 import { AppProviders } from "@/components/layout/app-providers";
 import "@/i18n";
 import { initAnalytics } from "@/lib/analytics";
+import { installGlobalErrorHandlers } from "@/lib/errors/global-error-handler";
 import { router } from "@/router";
 import { ErrorBoundary } from "@/components/common/ErrorBoundary";
 
 initAnalytics();
+installGlobalErrorHandlers();
 
 document.body.style.fontFamily = '"SF Pro Display","SF Pro Text","PingFang SC","Microsoft YaHei","Helvetica Neue",sans-serif';
 

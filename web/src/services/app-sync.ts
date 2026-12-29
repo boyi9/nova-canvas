@@ -1,6 +1,7 @@
 import localforage from "localforage";
 
 import i18n from "@/i18n";
+import { runWithRollback } from "@/lib/errors/rollback";
 import { getMediaBlob, resolveMediaUrl, setMediaBlob } from "@/services/file-storage";
 import { getImageBlob, resolveImageUrl, setImageBlob } from "@/services/image-storage";
 import { downloadWebdavFile, uploadWebdavFile, WEBDAV_MANIFEST_FILE_NAME } from "@/services/webdav-sync";
@@ -143,30 +144,47 @@ async function syncDomain<T>(config: WebdavSyncConfig, onProgress: AppSyncProgre
         emitProgress(onProgress, { domain: options.key, label: options.label, stage: "读取本地数据", status: "active" });
         const localData = await options.localData();
         const mergedData = remoteManifest ? options.mergeData(localData, remoteManifest.data) : localData;
+        let applied = false;
 
-        if (remoteManifest) {
-            emitProgress(onProgress, { domain: options.key, label: options.label, stage: "下载缺失媒体", status: "active" });
-            await downloadMissingFiles(config, options.key, mergedData, remoteManifest.files, onProgress);
-            emitProgress(onProgress, { domain: options.key, label: options.label, stage: "写入本地合并结果", status: "active" });
-            await options.applyData?.(mergedData);
-        }
+        // 合并远端并写入本地后，若后续上传失败，用 localData 快照恢复本地状态，
+        // 避免出现“本地已并入远端、远端清单却没上传成功”的半完成状态。
+        const outcome = await runWithRollback<T, SyncDomainResult<T>>(
+            {
+                snapshot: () => localData,
+                restore: async (snapshot) => {
+                    if (applied) await options.applyData?.(snapshot);
+                },
+                context: `app-sync:${options.key}`,
+            },
+            async () => {
+                if (remoteManifest) {
+                    emitProgress(onProgress, { domain: options.key, label: options.label, stage: "下载缺失媒体", status: "active" });
+                    await downloadMissingFiles(config, options.key, mergedData, remoteManifest.files, onProgress);
+                    emitProgress(onProgress, { domain: options.key, label: options.label, stage: "写入本地合并结果", status: "active" });
+                    await options.applyData?.(mergedData);
+                    applied = true;
+                }
 
-        emitProgress(onProgress, { domain: options.key, label: options.label, stage: "上传新增媒体", status: "active" });
-        const uploaded = await uploadChangedFiles(config, options.key, mergedData, remoteManifest?.files || [], onProgress);
-        const manifest: DomainManifest<T> = { app: "nova-canvas", version: 1, domain: options.key, exportedAt: new Date().toISOString(), data: mergedData, files: uploaded.files };
-        const manifestFile = new Blob([JSON.stringify(manifest, null, 2)], { type: "application/json" });
-        emitProgress(onProgress, { domain: options.key, label: options.label, stage: `上传清单 ${formatBytes(manifestFile.size)}`, status: "active" });
-        await uploadWebdavFile(config, domainPath(options.key, WEBDAV_MANIFEST_FILE_NAME), manifestFile, "application/json");
-        emitProgress(onProgress, { domain: options.key, label: options.label, stage: "完成", current: 1, total: 1, status: "success" });
+                emitProgress(onProgress, { domain: options.key, label: options.label, stage: "上传新增媒体", status: "active" });
+                const uploaded = await uploadChangedFiles(config, options.key, mergedData, remoteManifest?.files || [], onProgress);
+                const manifest: DomainManifest<T> = { app: "nova-canvas", version: 1, domain: options.key, exportedAt: new Date().toISOString(), data: mergedData, files: uploaded.files };
+                const manifestFile = new Blob([JSON.stringify(manifest, null, 2)], { type: "application/json" });
+                emitProgress(onProgress, { domain: options.key, label: options.label, stage: `上传清单 ${formatBytes(manifestFile.size)}`, status: "active" });
+                await uploadWebdavFile(config, domainPath(options.key, WEBDAV_MANIFEST_FILE_NAME), manifestFile, "application/json");
+                emitProgress(onProgress, { domain: options.key, label: options.label, stage: "完成", current: 1, total: 1, status: "success" });
 
-        return {
-            data: mergedData,
-            mergedRemote: Boolean(remoteManifest),
-            files: uploaded.files.length,
-            manifestBytes: manifestFile.size,
-            uploadedFiles: uploaded.uploadedFiles,
-            uploadedBytes: uploaded.uploadedBytes,
-        };
+                return {
+                    data: mergedData,
+                    mergedRemote: Boolean(remoteManifest),
+                    files: uploaded.files.length,
+                    manifestBytes: manifestFile.size,
+                    uploadedFiles: uploaded.uploadedFiles,
+                    uploadedBytes: uploaded.uploadedBytes,
+                };
+            },
+        );
+        if (!outcome.ok) throw outcome.error;
+        return outcome.value;
     } catch (error) {
         emitProgress(onProgress, { domain: options.key, label: options.label, stage: error instanceof Error ? error.message : i18n.t("config.webdav.errors.syncFailed"), status: "exception" });
         throw error;

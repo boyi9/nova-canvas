@@ -1,3 +1,4 @@
+import { normalizeAppError } from "@/lib/errors/app-error";
 import {
     NovaSDKConfig,
     NovaSDKError,
@@ -47,11 +48,20 @@ export class NovaSDK {
             ...(token ? { Authorization: `Bearer ${token}` } : {}),
             ...(options.headers as Record<string, string> | undefined),
         };
-        const res = await this.fetchImpl(`${this.baseUrl}${path}`, { ...options, headers });
+        let res: Response;
+        try {
+            res = await this.fetchImpl(`${this.baseUrl}${path}`, { ...options, headers });
+        } catch (error) {
+            // 网络异常 / 超时 / 取消：保留 NovaSDKError 类型，文案替换为本地化友好提示
+            const appError = normalizeAppError(error);
+            throw new NovaSDKError(appError.status ?? 0, appError.userMessage, appError.detail);
+        }
         const body = (await res.json().catch(() => ({}))) as Record<string, unknown> & ApiErrorShape;
         if (!res.ok) {
             const err = body.error ?? {};
-            throw new NovaSDKError(res.status, err.message ?? "Unknown error", err.detail);
+            const raw = new NovaSDKError(res.status, err.message ?? "Unknown error", err.detail);
+            const normalized = normalizeAppError(raw);
+            throw new NovaSDKError(res.status, normalized.userMessage, normalized.detail ?? err.detail);
         }
         return body as T;
     }

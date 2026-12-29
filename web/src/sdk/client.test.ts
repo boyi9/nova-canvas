@@ -39,6 +39,38 @@ describe("NovaSDK", () => {
         await expect(sdk.login("a", "b")).rejects.toBeInstanceOf(NovaSDKError);
     });
 
+    it("keeps the status code and exposes a friendly message on server failures", async () => {
+        const sdk = new NovaSDK({
+            baseUrl: "https://api.test/v1",
+            fetchImpl: mockFetch({ error: { code: 500, message: "panic: runtime error" } }, 500),
+        });
+        const error = await sdk.login("a", "b").catch((reason: unknown) => reason);
+        expect(error).toBeInstanceOf(NovaSDKError);
+        expect(error).toMatchObject({ code: 500, message: expect.any(String) });
+        expect((error as Error).message).not.toContain("panic");
+    });
+
+    it("keeps explicit validation messages for 400 responses", async () => {
+        const sdk = new NovaSDK({
+            baseUrl: "https://api.test/v1",
+            fetchImpl: mockFetch({ error: { code: 400, message: "标题不能为空" } }, 400),
+        });
+        await expect(sdk.login("a", "b")).rejects.toMatchObject({ code: 400, message: "标题不能为空" });
+    });
+
+    it("normalizes network failures into NovaSDKError with code 0", async () => {
+        const sdk = new NovaSDK({
+            baseUrl: "https://api.test/v1",
+            fetchImpl: (async () => {
+                throw new TypeError("Failed to fetch");
+            }) as unknown as typeof fetch,
+        });
+        const error = await sdk.login("a", "b").catch((reason: unknown) => reason);
+        expect(error).toBeInstanceOf(NovaSDKError);
+        expect(error).toMatchObject({ code: 0, message: expect.any(String) });
+        expect((error as Error).message).not.toBe("Failed to fetch");
+    });
+
     it("sends the bearer token from getToken", async () => {
         let capturedAuth: string | undefined;
         const sdk = new NovaSDK({

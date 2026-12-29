@@ -82,21 +82,22 @@
 - 判定：解析每个文件的 import 来源——组件从 `@/components/ui` 引入计为「复用」，从 `antd` 引入或裸标签计为「未复用」。
 - 整体复用率 = 5 个可量化分类的 `shared / (shared + legacy)`。
 
-### 3.1 当前基线（2026-12-28 指挥中心合入后实测）
+### 3.1 当前基线（2026-12-29 错误处理模块合入后实测）
 
 | 分类 | 复用 | 未复用(antd/原生) | 总数 | 复用率 |
 | --- | --- | --- | --- | --- |
-| buttons | 512 | 0 | 512 | **100%** |
-| forms | 105 | 154 | 259 | 40.5% |
+| buttons | 516 | 4 | 520 | **99.2%** |
+| forms | 105 | 155 | 260 | 40.4% |
 | modals | 51 | 0 | 51 | **100%** |
-| dropdowns | 4 | 0 | 4 | **100%** |
+| dropdowns | 6 | 0 | 6 | **100%** |
 | colors | 8 | 0 | 8 | **100%** |
 | property-panel（新增采纳） | 2 | — | — | 采纳计数 2 |
-| **整体** | **680** | **154** | **834** | **81.5%** |
+| **整体** | **686** | **159** | **845** | **81.2%** |
 
+- 2026-12-29 错误处理模块（`docs/error-handling.md`）：新增全局错误浮层 `components/common/error-toaster.tsx`（复用 `UIButton`）、`lib/errors/*`（错误归一 / 错误队列 / 全局捕获 / 回滚执行器）、接口层与 React Query 统一错误归一、WebDAV 同步失败自动回滚。实测整体 81.2%（buttons 516/520、forms 105/260，均来自存量存量 antd 直连），仍高于 80 门禁；新增 9 个单测文件与 `e2e/error-handling.spec.ts`（3 例）纳入 CI 子集。
 - 2026-12-28 指挥中心（`p1_command_center.html` → `/command-center`）：画布列表 / 最近项目 / 数据统计卡片，支持画布新建、打开、重命名与删除；全部使用通用组件库（UIButton/UIInput/UICallout/UISkeleton + 复用 CanvasDeleteProjectsDialog），无新增 antd 直连。整体 81.3%→81.5%（buttons 512、forms 105），property-panel 采纳保持 2。新增 `e2e/command-center.spec.ts`（1 例）纳入 CI 子集。
 
-> forms 的 154 处 legacy 含连线编辑条（`canvas-connection-toolbar`）的 2 个 antd `Select`——按规则 4「复杂控件保留」计入未复用，属已知口径。
+> forms 的 155 处 legacy 含连线编辑条（`canvas-connection-toolbar`）的 2 个 antd `Select`——按规则 4「复杂控件保留」计入未复用，属已知口径。
 
 - 画布主页面集成（p2_canvas.html → 三栏布局，2026-12-27）：新增垂直工具条 `canvas-tool-rail.tsx`（选择/抓手 UIButton×2 + 快速创建矩形/圆/文字/AI 节点 UIButton×4，带 V/H 角标与属性面板开关，快捷键 V/H 接入全局键表）、右侧属性检查器 `canvas-property-panel.tsx`（**PropertyPanel/PropertyRow 首次业务采纳**：设计分区 UIInput×4 提交位置/尺寸、外观分区 UIColorPicker×2 + UISlider×2 复用 `canvas.shape.*` 口径、排版 UISlider 字号；空态画布概览；头部可收起）、迷你地图按原型改造（`canvas-mini-map.tsx`：标题栏「迷你地图」+隐藏按钮+面板 chrome，保留原左下定位与拖拽交互）。**布局为自适应三栏**：宽屏（≥1600px）属性面板默认展开，窄屏默认收起由工具条开关——避免与 Agent 右坞挤压画布（1280 下画布宽度与集成前一致，存量用例零回归）。创建菜单（`NodeCreateMenu`/`ConnectionCreateMenu`）从世界层内迁至世界层外的屏幕坐标浮层（`z-[1200]`，不随画布缩放、不被容器/面板裁剪，双击锚点语义不变）。`UIColorPicker` 弹层 z-50→z-[1200]（修复被 Agent 右坞 z-[70] 遮挡）。整体 81.1%→81.3%，property-panel 采纳 1→2。新增 e2e `canvas-main-page.spec.ts`（2 例）入 CI 子集、单测 `canvas-property-panel.test.tsx`（5 例）。验证：typecheck/lint 0err(494w=基线)/vitest 337/E2E 42/42 通过。
   - 2026-12-28 评审修复：①工具条激活态背景由覆盖 span 改画在按钮自身（原实现不透明 span 按绘制规则遮挡图标，像素实测激活钮亮像素 8→41 恢复）；②迷你地图根元素补回高度并按内容区（150px）计算 scale（原实现根高塌陷至 30px、地图区 0 高且纵向溢出 28px；DOM 实测 root 178/内容 148）；③加载壳迷你地图骨架同步 178px。e2e 加固：迷你地图用例断言内容区尺寸与点击移动视口、工具条用例断言激活图标渲染于按钮内；新增视觉回归 `e2e/visual/canvas-main-page.spec.ts`（工具条+迷你地图基线，防绘制层遮挡类回归——此类缺陷 DOM/aria 断言均会漏过）。验证：E2E 42/42、test:visual 3/3、vitest 342/342、复用率 81.3%。
