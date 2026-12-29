@@ -187,3 +187,70 @@ func TestMediaFilePersistedToDisk(t *testing.T) {
 		t.Fatal("stored bytes differ from uploaded content")
 	}
 }
+
+// H5 回归：上传文件按归属隔离——他人持 key 读取返回 404；owner 正常读取。
+// 此前任何登录用户拿到 UUID key 即可读他人文件（无归属校验）。
+func TestMediaOwnershipIsolated(t *testing.T) {
+	gin.SetMode(gin.TestMode)
+	dir := t.TempDir()
+	h := &Handler{UploadDir: dir}
+	r := gin.New()
+	r.Use(func(c *gin.Context) { c.Set("user_id", c.GetHeader("X-Test-User")); c.Next() })
+	r.POST("/media/upload", h.MediaUpload)
+	r.GET("/media/:key", h.GetMedia)
+
+	// 用户 alice 上传。
+	png := pngBytes(t)
+	body, ctype := multipartBody(t, "file", "a.png", png)
+	req := httptest.NewRequest(http.MethodPost, "/media/upload", body)
+	req.Header.Set("Content-Type", ctype)
+	req.Header.Set("X-Test-User", "alice")
+	rec := httptest.NewRecorder()
+	r.ServeHTTP(rec, req)
+	if rec.Code != http.StatusCreated {
+		t.Fatalf("upload: expected 201, got %d: %s", rec.Code, rec.Body.String())
+	}
+	key := parseJSON(t, rec.Body.String())["storageKey"].(string)
+
+	// alice 本人可读。
+	get := func(user string) int {
+		req := httptest.NewRequest(http.MethodGet, "/media/"+key, nil)
+		req.Header.Set("X-Test-User", user)
+		rec := httptest.NewRecorder()
+		r.ServeHTTP(rec, req)
+		return rec.Code
+	}
+	if code := get("alice"); code != http.StatusOK {
+		t.Fatalf("owner read: expected 200, got %d", code)
+	}
+	// 他人（bob）持同一 key → 404，不泄露文件存在性。
+	if code := get("bob"); code != http.StatusNotFound {
+		t.Fatalf("foreign read: expected 404, got %d", code)
+	}
+}
+
+// H5 回归：单用户媒体配额 200MB，超限拒绝且不落盘。
+func TestMediaUserQuota(t *testing.T) {
+	gin.SetMode(gin.TestMode)
+	dir := t.TempDir()
+	h := &Handler{UploadDir: dir}
+	r := gin.New()
+	r.Use(func(c *gin.Context) { c.Set("user_id", "quota-user"); c.Next() })
+	r.POST("/media/upload", h.MediaUpload)
+
+	// 直接预置一份接近配额的索引记录（避免测试上传 200MB 真实数据）。
+	// 注意索引先于 handler 内的 newMediaIndex 构建：上传时读取到该记录即视为配额已用。
+	idx := newMediaIndex(dir)
+	idx.add("seed-key", "quota-user", mediaUserQuota-10)
+	// MediaUpload 内部会重新读盘索引，此处把预置记录持久化即可被读取到。
+
+	png := pngBytes(t)
+	body, ctype := multipartBody(t, "file", "a.png", png)
+	req := httptest.NewRequest(http.MethodPost, "/media/upload", body)
+	req.Header.Set("Content-Type", ctype)
+	rec := httptest.NewRecorder()
+	r.ServeHTTP(rec, req)
+	if rec.Code != http.StatusBadRequest {
+		t.Fatalf("quota exceeded: expected 400, got %d: %s", rec.Code, rec.Body.String())
+	}
+}
