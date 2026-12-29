@@ -9,7 +9,6 @@ import (
 	"os"
 	"os/exec"
 	"strings"
-	"sync"
 	"time"
 
 	"github.com/dop251/goja"
@@ -42,19 +41,46 @@ const (
 )
 
 type ResourceLimits struct {
-	MaxMemoryMB     int           `json:"max_memory_mb"`
-	MaxCPUPercent   int           `json:"max_cpu_percent"`
-	MaxExecutionTime time.Duration `json:"max_execution_time"`
-	MaxOutputSize   int64         `json:"max_output_size"`
+	// MaxMemoryMB/MaxCPUPercent 当前无法在进程内 Goja 运行时强制执行（无内存上限钩子），
+	// 字段保留用于成本估算（estimateScriptCost）与未来容器沙箱的配置透传。
+	MaxMemoryMB   int     `json:"max_memory_mb"`
+	MaxCPUPercent int     `json:"max_cpu_percent"`
+	// MaxExecutionTimeSecs 以「秒」为单位的执行时限（1–60s，越界钳制）。
+	// 历史上直绑 time.Duration（纳秒）：客户端传 30 表示 30ns、传 9e15 可拉到任意长，
+	// 2026-12 接口评审后改为秒并加上限。
+	MaxExecutionTimeSecs float64 `json:"max_execution_time"`
+	MaxOutputSize        int64   `json:"max_output_size"`
 }
 
 func DefaultResourceLimits() ResourceLimits {
 	return ResourceLimits{
-		MaxMemoryMB:      128,
-		MaxCPUPercent:    50,
-		MaxExecutionTime: 30 * time.Second,
-		MaxOutputSize:    1024 * 1024, // 1MB
+		MaxMemoryMB:          128,
+		MaxCPUPercent:        50,
+		MaxExecutionTimeSecs: 30,
+		MaxOutputSize:        1024 * 1024, // 1MB
 	}
+}
+
+// NormalizeResourceLimits 把客户端提交的时限钳制到 [0.1s, 60s]；非正数回落默认值。
+func NormalizeResourceLimits(limits ResourceLimits) ResourceLimits {
+	if limits.MaxExecutionTimeSecs <= 0 {
+		limits.MaxExecutionTimeSecs = DefaultResourceLimits().MaxExecutionTimeSecs
+	}
+	if limits.MaxExecutionTimeSecs > 60 {
+		limits.MaxExecutionTimeSecs = 60
+	}
+	if limits.MaxExecutionTimeSecs < 0.1 {
+		limits.MaxExecutionTimeSecs = 0.1
+	}
+	if limits.MaxOutputSize <= 0 {
+		limits.MaxOutputSize = DefaultResourceLimits().MaxOutputSize
+	}
+	return limits
+}
+
+// executionTimeout 把秒制时限换算为 time.Duration。
+func executionTimeout(limits ResourceLimits) time.Duration {
+	return time.Duration(limits.MaxExecutionTimeSecs * float64(time.Second))
 }
 
 type ScriptConfig struct {
@@ -97,7 +123,7 @@ type Sandbox interface {
 }
 
 type GojaSandbox struct {
-	mu sync.Mutex
+	_ struct{}
 }
 
 func NewGojaSandbox() *GojaSandbox {
@@ -122,6 +148,8 @@ func (s *GojaSandbox) ExecuteJS(ctx context.Context, source string, limits Resou
 	if err := ValidateScriptSource(source); err != nil {
 		return nil, err
 	}
+	// 时限统一钳制（秒制，1–60s）：客户端不再能用纳秒值绕过或拉长超时。
+	limits = NormalizeResourceLimits(limits)
 
 	taskID := uuid.New().String()
 	startedAt := time.Now()
@@ -132,52 +160,44 @@ func (s *GojaSandbox) ExecuteJS(ctx context.Context, source string, limits Resou
 		StartedAt: startedAt,
 	}
 
+	// 每次执行独立 VM，互不阻塞（历史上全局互斥锁曾让一个 30s 脚本卡死全部脚本执行）。
 	vm := goja.New()
 
-	if limits.MaxExecutionTime > 0 {
-		ctx, cancel := context.WithTimeout(ctx, limits.MaxExecutionTime)
-		defer cancel()
+	ctx, cancel := context.WithTimeout(ctx, executionTimeout(limits))
+	defer cancel()
 
-		done := make(chan struct{})
-		var execErr error
+	done := make(chan struct{})
+	var execErr error
 
-		go func() {
-			defer close(done)
-			execErr = s.runJS(vm, source, limits, onProgress, taskID, result)
-		}()
+	go func() {
+		defer close(done)
+		execErr = s.runJS(vm, source, limits, onProgress, taskID, result)
+	}()
 
-		select {
-		case <-done:
-			result.FinishedAt = time.Now()
-			result.DurationMs = result.FinishedAt.Sub(result.StartedAt).Milliseconds()
-			if execErr != nil {
-				if errors.Is(execErr, ErrTimeout) {
-					result.Status = "timeout"
-				} else {
-					result.Status = "failed"
-				}
-				result.Error = execErr.Error()
-				return result, execErr
+	select {
+	case <-done:
+		result.FinishedAt = time.Now()
+		result.DurationMs = result.FinishedAt.Sub(result.StartedAt).Milliseconds()
+		if execErr != nil {
+			if errors.Is(execErr, ErrTimeout) {
+				result.Status = "timeout"
+			} else {
+				result.Status = "failed"
 			}
-			result.Status = "success"
-		case <-ctx.Done():
-			// Hard deadline: force an interrupt so a busy loop cannot peg a CPU
-			// core forever, then wait for the runner goroutine to unwind.
-			vm.Interrupt(ErrTimeout)
-			<-done
-			result.Status = "timeout"
-			result.Error = ErrTimeout.Error()
-			result.FinishedAt = time.Now()
-			result.DurationMs = result.FinishedAt.Sub(result.StartedAt).Milliseconds()
-			return result, ErrTimeout
-		}
-	} else {
-		if err := s.runJS(vm, source, limits, onProgress, taskID, result); err != nil {
-			result.Status = "failed"
-			result.Error = err.Error()
-			return result, err
+			result.Error = execErr.Error()
+			return result, execErr
 		}
 		result.Status = "success"
+	case <-ctx.Done():
+		// Hard deadline: force an interrupt so a busy loop cannot peg a CPU
+		// core forever, then wait for the runner goroutine to unwind.
+		vm.Interrupt(ErrTimeout)
+		<-done
+		result.Status = "timeout"
+		result.Error = ErrTimeout.Error()
+		result.FinishedAt = time.Now()
+		result.DurationMs = result.FinishedAt.Sub(result.StartedAt).Milliseconds()
+		return result, ErrTimeout
 	}
 
 	result.FinishedAt = time.Now()
@@ -221,13 +241,11 @@ func ValidateScriptConfig(config ScriptConfig) error {
 }
 
 func (s *GojaSandbox) runJS(vm *goja.Runtime, source string, limits ResourceLimits, onProgress ProgressCallback, taskID string, result *ExecutionResult) error {
-	s.mu.Lock()
-	defer s.mu.Unlock()
-
+	// 每次执行独立 VM，无需全局互斥（历史上此锁曾让一个慢脚本阻塞所有脚本执行）。
 	// Arm a cooperative interrupt so a runaway loop (e.g. `while(true){}`) is
 	// terminated at the next interrupt point instead of spinning a core forever.
-	if limits.MaxExecutionTime > 0 {
-		time.AfterFunc(limits.MaxExecutionTime, func() {
+	if limits.MaxExecutionTimeSecs > 0 {
+		time.AfterFunc(executionTimeout(limits), func() {
 			vm.Interrupt(ErrTimeout)
 		})
 	}
@@ -298,6 +316,7 @@ func (s *GojaSandbox) runJS(vm *goja.Runtime, source string, limits ResourceLimi
 }
 
 func (s *GojaSandbox) ExecuteProcess(ctx context.Context, command string, args []string, limits ResourceLimits, onProgress ProgressCallback) (*ExecutionResult, error) {
+	limits = NormalizeResourceLimits(limits)
 	taskID := uuid.New().String()
 	startedAt := time.Now()
 
@@ -326,15 +345,19 @@ func (s *GojaSandbox) ExecuteProcess(ctx context.Context, command string, args [
 
 	done := make(chan error, 1)
 	go func() {
-		stdout, _ = io.ReadAll(stdoutPipe)
-		stderr, _ = io.ReadAll(stderrPipe)
+		// 输出上限：防止子进程无限输出打满内存（MaxOutputSize，默认 1MB）。
+		stdout, _ = io.ReadAll(io.LimitReader(stdoutPipe, limits.MaxOutputSize+1))
+		stderr, _ = io.ReadAll(io.LimitReader(stderrPipe, limits.MaxOutputSize+1))
+		if int64(len(stdout)) > limits.MaxOutputSize {
+			stdout = stdout[:limits.MaxOutputSize]
+		}
+		if int64(len(stderr)) > limits.MaxOutputSize {
+			stderr = stderr[:limits.MaxOutputSize]
+		}
 		done <- cmd.Wait()
 	}()
 
-	var timeoutCh <-chan time.Time
-	if limits.MaxExecutionTime > 0 {
-		timeoutCh = time.After(limits.MaxExecutionTime)
-	}
+	timeoutCh := time.After(executionTimeout(limits))
 
 	select {
 	case err := <-done:
@@ -481,12 +504,11 @@ func estimateScriptCost(script ScriptConfig) int {
 	switch script.Language {
 	case "javascript", "js":
 		baseCost = 2
-	case "python", "py":
-		baseCost = 3
-	case "bash", "sh":
+	default:
+		// 其余语言一律会被拒绝（ValidateScriptConfig），仅保留默认估价。
 		baseCost = 1
 	}
-	if script.Limits.MaxExecutionTime > 60*time.Second {
+	if script.Limits.MaxExecutionTimeSecs > 30 {
 		baseCost *= 2
 	}
 	if script.Limits.MaxMemoryMB > 256 {

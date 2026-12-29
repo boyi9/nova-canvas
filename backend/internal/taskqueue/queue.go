@@ -312,7 +312,7 @@ func makeScriptHandler(repos *repository.Repos) asynq.HandlerFunc {
 			Limits: script.ResourceLimits{
 				MaxMemoryMB:     payload.Script.Limits.MaxMemoryMB,
 				MaxCPUPercent:   payload.Script.Limits.MaxCPUPercent,
-				MaxExecutionTime: payload.Script.Limits.MaxExecutionTime,
+				MaxExecutionTimeSecs: payload.Script.Limits.MaxExecutionTimeSecs,
 				MaxOutputSize:   payload.Script.Limits.MaxOutputSize,
 			},
 			WorkingDir: payload.Script.WorkingDir,

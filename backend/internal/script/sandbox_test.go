@@ -3,7 +3,6 @@ package script
 import (
 	"context"
 	"testing"
-	"time"
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -66,7 +65,7 @@ func TestGojaSandbox_ExecuteJS_Timeout(t *testing.T) {
 	`
 
 	limits := DefaultResourceLimits()
-	limits.MaxExecutionTime = 100 * time.Millisecond
+	limits.MaxExecutionTimeSecs = 0.1
 
 	result, err := sandbox.ExecuteJS(ctx, source, limits, nil)
 
@@ -195,8 +194,17 @@ func TestDefaultResourceLimits(t *testing.T) {
 	limits := DefaultResourceLimits()
 	assert.Equal(t, 128, limits.MaxMemoryMB)
 	assert.Equal(t, 50, limits.MaxCPUPercent)
-	assert.Equal(t, 30*time.Second, limits.MaxExecutionTime)
+	assert.Equal(t, 30.0, limits.MaxExecutionTimeSecs)
 	assert.Equal(t, int64(1024*1024), limits.MaxOutputSize)
+}
+
+// 秒制时限钳制：非正数回落默认、上限 60s、下限 0.1s（历史纳秒直绑已废除）。
+func TestNormalizeResourceLimits(t *testing.T) {
+	assert.Equal(t, 30.0, NormalizeResourceLimits(ResourceLimits{}).MaxExecutionTimeSecs)
+	assert.Equal(t, 60.0, NormalizeResourceLimits(ResourceLimits{MaxExecutionTimeSecs: 9e15}).MaxExecutionTimeSecs)
+	assert.Equal(t, 0.1, NormalizeResourceLimits(ResourceLimits{MaxExecutionTimeSecs: 0.001}).MaxExecutionTimeSecs)
+	assert.Equal(t, 5.0, NormalizeResourceLimits(ResourceLimits{MaxExecutionTimeSecs: 5}).MaxExecutionTimeSecs)
+	assert.Equal(t, int64(1024*1024), NormalizeResourceLimits(ResourceLimits{}).MaxOutputSize)
 }
 
 func TestEstimateScriptCost(t *testing.T) {
@@ -214,17 +222,9 @@ func TestEstimateScriptCost(t *testing.T) {
 			expected: 2,
 		},
 		{
-			name: "python base",
+			name: "unsupported language base",
 			script: ScriptConfig{
 				Language: "python",
-				Limits:   DefaultResourceLimits(),
-			},
-			expected: 3,
-		},
-		{
-			name: "bash base",
-			script: ScriptConfig{
-				Language: "bash",
 				Limits:   DefaultResourceLimits(),
 			},
 			expected: 1,
@@ -234,7 +234,7 @@ func TestEstimateScriptCost(t *testing.T) {
 			script: ScriptConfig{
 				Language: "javascript",
 				Limits: ResourceLimits{
-					MaxExecutionTime: 120 * time.Second,
+					MaxExecutionTimeSecs: 120,
 				},
 			},
 			expected: 4,

@@ -74,7 +74,7 @@ func (h *Handler) SaveScript(c *gin.Context) {
 	if req.Config.Language == "" {
 		req.Config.Language = "javascript"
 	}
-	if req.Config.Limits.MaxExecutionTime == 0 {
+	if req.Config.Limits.MaxExecutionTimeSecs == 0 {
 		req.Config.Limits = script.DefaultResourceLimits()
 	}
 	id := uuid.New().String()
@@ -156,7 +156,7 @@ func (h *Handler) RunScriptInline(c *gin.Context) {
 	if config.Language == "" {
 		config.Language = "javascript"
 	}
-	if config.Limits.MaxExecutionTime == 0 {
+	if config.Limits.MaxExecutionTimeSecs == 0 {
 		config.Limits = script.DefaultResourceLimits()
 	}
 
