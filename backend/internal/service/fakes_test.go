@@ -112,6 +112,22 @@ func (r *fakeProjectRepo) Update(_ context.Context, project *models.Project) err
 	return nil
 }
 
+// UpdateCanvasData 模拟行级乐观锁：行版本等于期望值（或仍为 0 的历史行）才写入并自增。
+func (r *fakeProjectRepo) UpdateCanvasData(_ context.Context, id, userID uuid.UUID, data string, expectedVersion int) (bool, error) {
+	project, ok := r.projects[id]
+	if !ok || project.UserID != userID {
+		return false, errNotFound
+	}
+	if project.Version != expectedVersion && project.Version != 0 {
+		return false, nil
+	}
+	clone := *project
+	clone.CanvasData = data
+	clone.Version = expectedVersion + 1
+	r.projects[id] = &clone
+	return true, nil
+}
+
 func (r *fakeProjectRepo) Delete(_ context.Context, id uuid.UUID) error {
 	delete(r.projects, id)
 	return nil

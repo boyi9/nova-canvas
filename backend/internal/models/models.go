@@ -49,10 +49,13 @@ type Project struct {
 	CanvasData  string         `gorm:"type:text;default:'{}'" json:"canvas_data"`
 	Thumbnail   string         `gorm:"type:varchar(500)" json:"thumbnail"`
 	Status      string         `gorm:"type:varchar(20);default:'draft';not null" json:"status"`
-	CreatedAt   time.Time      `json:"created_at"`
-	UpdatedAt   time.Time      `json:"updated_at"`
-	DeletedAt   gorm.DeletedAt `gorm:"index" json:"-"`
-	User        User           `gorm:"foreignKey:UserID" json:"user,omitempty"`
+	// Version 是画布文档的行级乐观锁（与 CanvasData JSON 内的 version 同步自增）。
+	// 仅供 UpdateCanvasData 的条件更新使用，不对外暴露（json:"-"）。
+	Version   int            `gorm:"default:0;not null" json:"-"`
+	CreatedAt time.Time      `json:"created_at"`
+	UpdatedAt time.Time      `json:"updated_at"`
+	DeletedAt gorm.DeletedAt `gorm:"index" json:"-"`
+	User      User           `gorm:"foreignKey:UserID" json:"user,omitempty"`
 }
 
 func (Project) TableName() string { return "projects" }

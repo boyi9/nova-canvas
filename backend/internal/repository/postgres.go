@@ -102,6 +102,22 @@ func (r *pgProjectRepo) Update(ctx context.Context, project *models.Project) err
 	return r.db.WithContext(ctx).Save(project).Error
 }
 
+// UpdateCanvasData 见 ProjectRepository 接口注释：条件更新 + 版本自增，
+// 画布并发写的唯一安全路径（含历史行 version=0 的一次性引导）。
+func (r *pgProjectRepo) UpdateCanvasData(ctx context.Context, id, userID uuid.UUID, data string, expectedVersion int) (bool, error) {
+	result := r.db.WithContext(ctx).Model(&models.Project{}).
+		Where("id = ? AND user_id = ? AND (version = ? OR version = 0)", id, userID, expectedVersion).
+		Updates(map[string]any{
+			"canvas_data": data,
+			"version":     expectedVersion + 1,
+			"updated_at":  time.Now(),
+		})
+	if result.Error != nil {
+		return false, result.Error
+	}
+	return result.RowsAffected > 0, nil
+}
+
 func (r *pgProjectRepo) Delete(ctx context.Context, id uuid.UUID) error {
 	return r.db.WithContext(ctx).Delete(&models.Project{}, "id = ?", id).Error
 }
@@ -167,6 +183,7 @@ func (r *pgGenerationRepo) ListByUser(ctx context.Context, userID uuid.UUID, lim
 
 func (r *pgGenerationRepo) ListPending(ctx context.Context, limit int) ([]*models.Generation, error) {
 	var gens []*models.Generation
+	// processing 为历史值（现统一写 pending），读侧保留兼容直到存量耗尽。
 	err := r.db.WithContext(ctx).
 		Where("status IN ?", []string{"pending", "processing"}).
 		Order("created_at ASC").

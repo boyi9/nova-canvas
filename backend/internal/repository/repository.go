@@ -22,6 +22,12 @@ type ProjectRepository interface {
 	FindByID(ctx context.Context, id uuid.UUID) (*models.Project, error)
 	ListByUser(ctx context.Context, userID uuid.UUID, limit, offset int) ([]*models.Project, int64, error)
 	Update(ctx context.Context, project *models.Project) error
+	// UpdateCanvasData 条件更新画布文档（行级乐观锁）：
+	// 仅当行版本等于 expectedVersion（或行版本仍为 0——历史数据首次迁移）时写入
+	// canvas_data 并把 version 自增到 expectedVersion+1；返回是否确有更新
+	// （false = 版本冲突，调用方应返回 409）。画布写路径必须走这里，
+	// 严禁整行 Save 覆盖（会绕过乐观锁造成并发丢失更新）。
+	UpdateCanvasData(ctx context.Context, id, userID uuid.UUID, data string, expectedVersion int) (bool, error)
 	Delete(ctx context.Context, id uuid.UUID) error
 }
 

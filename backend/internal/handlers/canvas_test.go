@@ -54,6 +54,20 @@ func (f *fakeProjectRepo) Update(_ context.Context, p *models.Project) error {
 	return nil
 }
 
+// UpdateCanvasData 模拟行级乐观锁：行版本等于期望值（或仍为 0 的历史行）才写入并自增。
+func (f *fakeProjectRepo) UpdateCanvasData(_ context.Context, id, userID uuid.UUID, data string, expectedVersion int) (bool, error) {
+	p, ok := f.projects[id]
+	if !ok || p.UserID != userID {
+		return false, errors.New("not found")
+	}
+	if p.Version != expectedVersion && p.Version != 0 {
+		return false, nil
+	}
+	p.CanvasData = data
+	p.Version = expectedVersion + 1
+	return true, nil
+}
+
 func (f *fakeProjectRepo) Delete(_ context.Context, id uuid.UUID) error {
 	delete(f.projects, id)
 	return nil
@@ -169,6 +183,47 @@ func TestCanvasSaveLoadRoundTrip(t *testing.T) {
 	w4 := doCanvas(r, http.MethodGet, "/api/v1/projects/"+other+"/canvas", nil)
 	if w4.Code != http.StatusNotFound {
 		t.Fatalf("foreign project status = %d", w4.Code)
+	}
+}
+
+// TestCanvasVersionConflictNotPersisted 锁定行级乐观锁：
+// 读取后他人先行写入（行版本前进）→ 本地持有旧版本再保存必须 409 且不落盘。
+// 此前实现是读后比对 + 整行 Save，两个并发保存会互相覆盖（丢失更新）。
+func TestCanvasVersionConflictNotPersisted(t *testing.T) {
+	repo := newFakeProjectRepo()
+	r := setupCanvasRouter(repo)
+	pid := repo.seed(uuid.New(), canvasUserUUID(t), `{"version":3,"elements":[{"id":"e1","type":"text","text":"远端最新"}]}`).ID.String()
+
+	// 模拟客户端在 t0 读到 version=3 后，他人把行版本推进到 4。
+	repo.projects[uuid.MustParse(pid)].Version = 4
+
+	// 旧版本保存（不带 if_version 也要被行级锁拦下）→ 409。
+	w := doCanvas(r, http.MethodPut, "/api/v1/projects/"+pid+"/canvas", map[string]any{
+		"elements": []any{map[string]any{"id": "e1", "type": "text", "text": "过期写入"}},
+	})
+	if w.Code != http.StatusConflict {
+		t.Fatalf("stale writer status = %d, body = %s", w.Code, w.Body.String())
+	}
+
+	// 过期写入不得落盘：远端内容保持「远端最新」；行版本（乐观锁权威）保持 4，
+	// JSON 内版本仍为 3（本测试人为制造行/文档版本分歧，模拟「他人已推进行版本」的竞态窗口）。
+	loaded := decodeCanvas(t, doCanvas(r, http.MethodGet, "/api/v1/projects/"+pid+"/canvas", nil))
+	if loaded["version"] != float64(3) {
+		t.Fatalf("json version must stay 3, got %v", loaded["version"])
+	}
+	if repo.projects[uuid.MustParse(pid)].Version != 4 {
+		t.Fatalf("row version must stay 4, got %d", repo.projects[uuid.MustParse(pid)].Version)
+	}
+	els, _ := loaded["elements"].([]any)
+	first, _ := els[0].(map[string]any)
+	if first["text"] != "远端最新" {
+		t.Fatalf("stale write must not persist, got %v", first)
+	}
+
+	// 图元 CRUD 同样受行级锁保护：行版本被推进后删除元素 → 409。
+	wDel := doCanvas(r, http.MethodDelete, "/api/v1/projects/"+pid+"/canvas/elements/e1", nil)
+	if wDel.Code != http.StatusConflict {
+		t.Fatalf("element delete on stale row status = %d, body = %s", wDel.Code, wDel.Body.String())
 	}
 }
 

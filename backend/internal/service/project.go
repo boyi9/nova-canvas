@@ -7,6 +7,7 @@ import (
 	"strings"
 
 	"github.com/google/uuid"
+	"nova-canvas-backend/internal/canvasdoc"
 	"nova-canvas-backend/internal/errs"
 	"nova-canvas-backend/internal/models"
 	"nova-canvas-backend/internal/repository"
@@ -17,6 +18,22 @@ const (
 	defaultPageLimit = 20
 	maxPageLimit     = 100
 )
+
+// 画布文档经 PUT /projects 直写曾被用于绕过 canvas 端点的 2MB/JSON/if_version
+// 三道防线，且构成并发丢失更新的第三条写路径；现在一律拒绝：
+// 画布数据只能经 PUT /projects/:id/canvas（行级乐观锁）写入。
+var errCanvasDataViaProject = errs.ErrBadRequest("canvas_data must be saved via PUT /projects/:id/canvas")
+
+// projectStatuses 是项目状态白名单（自由字符串曾可写入任意脏值）。
+var projectStatuses = map[string]struct{}{"draft": {}, "published": {}, "archived": {}}
+
+// validateCanvasData 校验初始画布文档：合法 JSON 且不超过 canvasdoc.MaxBytes。
+func validateCanvasData(data string) error {
+	if _, err := canvasdoc.Parse([]byte(data)); err != nil {
+		return errs.ErrBadRequest("canvas_data is not a valid canvas document")
+	}
+	return nil
+}
 
 // ProjectInput 是创建/更新项目的领域输入（与 HTTP DTO 解耦）。
 type ProjectInput struct {
@@ -43,9 +60,15 @@ func (s *ProjectService) Create(ctx context.Context, userID uuid.UUID, in Projec
 	if strings.TrimSpace(in.Name) == "" || strings.TrimSpace(in.Scene) == "" {
 		return nil, errs.ErrBadRequest("name and scene are required")
 	}
+	if len(in.Name) > 255 {
+		return nil, errs.ErrBadRequest("name is too long (max 255)")
+	}
 	canvasData := in.CanvasData
 	if canvasData == "" {
 		canvasData = "{}"
+	}
+	if err := validateCanvasData(canvasData); err != nil {
+		return nil, err
 	}
 	project := &models.Project{
 		ID:          uuid.New(),
@@ -72,6 +95,18 @@ func (s *ProjectService) Get(ctx context.Context, userID, projectID uuid.UUID) (
 }
 
 func (s *ProjectService) Update(ctx context.Context, userID, projectID uuid.UUID, in ProjectInput) (*models.Project, error) {
+	// 画布数据不允许经此端点修改：会绕过 canvas 端点的大小/JSON/乐观锁防线。
+	if in.CanvasData != "" {
+		return nil, errCanvasDataViaProject
+	}
+	if len(in.Name) > 255 {
+		return nil, errs.ErrBadRequest("name is too long (max 255)")
+	}
+	if in.Status != "" {
+		if _, ok := projectStatuses[in.Status]; !ok {
+			return nil, errs.ErrBadRequest("invalid status (draft/published/archived)")
+		}
+	}
 	project, err := s.Get(ctx, userID, projectID)
 	if err != nil {
 		return nil, err
@@ -82,9 +117,6 @@ func (s *ProjectService) Update(ctx context.Context, userID, projectID uuid.UUID
 	}
 	if in.Description != "" {
 		project.Description = in.Description
-	}
-	if in.CanvasData != "" {
-		project.CanvasData = in.CanvasData
 	}
 	if in.Status != "" {
 		project.Status = in.Status

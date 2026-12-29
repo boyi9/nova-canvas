@@ -61,17 +61,26 @@ func (h *Handler) loadCanvas(c *gin.Context) (*models.Project, *canvasdoc.Docume
 	return project, doc, nil
 }
 
-// persistCanvas 版本自增并把文档写回项目。
+// persistCanvas 版本自增并把文档写回项目（行级乐观锁条件更新）。
+// 期望版本取进入时的 doc.Version（= 加载时的行版本）；版本冲突（他人先写）
+// 返回 409，绝不整行 Save 盲写。
 func (h *Handler) persistCanvas(c *gin.Context, project *models.Project, doc *canvasdoc.Document) *errs.AppError {
+	expectedVersion := doc.Version
 	doc.Bump()
 	data, err := doc.Bytes()
 	if err != nil {
 		return canvasErr(err)
 	}
-	project.CanvasData = string(data)
-	if err := h.Projects.Update(c.Request.Context(), project); err != nil {
+	updated, err := h.Projects.UpdateCanvasData(c.Request.Context(), project.ID, project.UserID, string(data), expectedVersion)
+	if err != nil {
 		return errs.ErrInternal("Failed to save canvas")
 	}
+	if !updated {
+		// 行版本不等于读取时的文档版本：他人已先行写入，本次变更不落盘。
+		return errs.ErrConflict("Canvas version conflict")
+	}
+	project.CanvasData = string(data)
+	project.Version = expectedVersion + 1
 	return nil
 }
 
@@ -131,7 +140,8 @@ func (h *Handler) SaveCanvas(c *gin.Context) {
 		}
 	}
 
-	doc.Version = current.Version // persistCanvas 内自增
+	// 忽略客户端携带的 version，以加载时的行版本为准（persistCanvas 内自增 + 条件更新）。
+	doc.Version = current.Version
 	if aerr := h.persistCanvas(c, project, doc); aerr != nil {
 		errs.RespondError(c, aerr)
 		return

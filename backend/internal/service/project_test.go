@@ -96,3 +96,54 @@ func TestProjectServiceListClampsPagination(t *testing.T) {
 		t.Fatalf("offset = %d, want 0", repo.lastList.offset)
 	}
 }
+
+// H2 回归：PUT /projects 的 canvas_data 直写曾绕过 canvas 端点的
+// 2MB/JSON/if_version 防线并构成并发丢失更新的第三条写路径，现在必须拒绝。
+func TestProjectServiceUpdateRejectsCanvasData(t *testing.T) {
+	repo := newFakeProjectRepo()
+	svc := NewProjectService(repo)
+	owner := uuid.New()
+	project, err := svc.Create(context.Background(), owner, ProjectInput{Name: "demo", Scene: "ecommerce"})
+	if err != nil {
+		t.Fatalf("create: %v", err)
+	}
+
+	_, err = svc.Update(context.Background(), owner, project.ID, ProjectInput{CanvasData: `{"elements":[]}`})
+	if err == nil {
+		t.Fatal("update with canvas_data must be rejected")
+	}
+	if appErr, ok := err.(*errs.AppError); !ok || appErr.Code != 400 {
+		t.Fatalf("canvas_data update error = %v, want 400 AppError", err)
+	}
+	// 画布内容未被改动
+	stored, _ := repo.FindByID(context.Background(), project.ID)
+	if stored.CanvasData != "{}" {
+		t.Fatalf("canvas_data must stay untouched, got %q", stored.CanvasData)
+	}
+}
+
+func TestProjectServiceUpdateValidatesStatusAndName(t *testing.T) {
+	repo := newFakeProjectRepo()
+	svc := NewProjectService(repo)
+	owner := uuid.New()
+	project, _ := svc.Create(context.Background(), owner, ProjectInput{Name: "demo", Scene: "ecommerce"})
+
+	if _, err := svc.Update(context.Background(), owner, project.ID, ProjectInput{Status: "hacked"}); err == nil {
+		t.Fatal("invalid status must be rejected")
+	}
+	if _, err := svc.Update(context.Background(), owner, project.ID, ProjectInput{Name: string(make([]byte, 300))}); err == nil {
+		t.Fatal("over-long name must be rejected")
+	}
+	if _, err := svc.Update(context.Background(), owner, project.ID, ProjectInput{Status: "published"}); err != nil {
+		t.Fatalf("whitelisted status should pass: %v", err)
+	}
+}
+
+// Create 的初始 canvas_data 必须是合法画布文档（≤2MB 且为 JSON 对象）。
+func TestProjectServiceCreateValidatesCanvasData(t *testing.T) {
+	repo := newFakeProjectRepo()
+	svc := NewProjectService(repo)
+	if _, err := svc.Create(context.Background(), uuid.New(), ProjectInput{Name: "d", Scene: "ecommerce", CanvasData: "not-json{"}); err == nil {
+		t.Fatal("invalid canvas_data must be rejected on create")
+	}
+}
