@@ -22,6 +22,10 @@ const (
 	TypeScriptExecution   = "script:execute"
 )
 
+// 生成任务状态契约（docs/Backend-API-Contract.md）：pending | success | failed。
+// 处理中仍是 pending（前端轮询继续）；完成写 success（前端终止并取 result_url）。
+// 历史 processing/completed 值仅作读侧兼容，不再写入。
+
 type ImageTaskPayload struct {
 	GenerationID string `json:"generation_id"`
 	TaskID       string `json:"task_id"`
@@ -187,7 +191,7 @@ func makeImageHandler(repos *repository.Repos) asynq.HandlerFunc {
 
 		repos.Generations.UpdateStatus(ctx,
 			safeParseUUID(payload.GenerationID),
-			"processing", "", "", "")
+			"pending", "", "", "")
 
 		result, err := aimodel.GenerateImage(ctx, aimodel.ImageRequest{
 			Prompt: payload.Prompt,
@@ -205,7 +209,7 @@ func makeImageHandler(repos *repository.Repos) asynq.HandlerFunc {
 		metaJSON, _ := json.Marshal(result.Meta)
 		repos.Generations.UpdateStatus(ctx,
 			safeParseUUID(payload.GenerationID),
-			"completed", result.URL, string(metaJSON), "")
+			"success", result.URL, string(metaJSON), "")
 
 		log.Printf("[TASK] Image generation completed: %s -> %s", payload.TaskID, result.URL)
 		return nil
@@ -223,7 +227,7 @@ func makeVideoHandler(repos *repository.Repos) asynq.HandlerFunc {
 
 		repos.Generations.UpdateStatus(ctx,
 			safeParseUUID(payload.GenerationID),
-			"processing", "", "", "")
+			"pending", "", "", "")
 
 		result, err := aimodel.GenerateVideo(ctx, aimodel.VideoRequest{
 			Prompt:   payload.Prompt,
@@ -240,7 +244,7 @@ func makeVideoHandler(repos *repository.Repos) asynq.HandlerFunc {
 		metaJSON, _ := json.Marshal(result.Meta)
 		repos.Generations.UpdateStatus(ctx,
 			safeParseUUID(payload.GenerationID),
-			"completed", result.URL, string(metaJSON), "")
+			"success", result.URL, string(metaJSON), "")
 
 		log.Printf("[TASK] Video generation completed: %s -> %s", payload.TaskID, result.URL)
 		return nil
@@ -258,7 +262,7 @@ func makeStyleTransferHandler(repos *repository.Repos) asynq.HandlerFunc {
 
 		repos.Generations.UpdateStatus(ctx,
 			safeParseUUID(payload.GenerationID),
-			"processing", "", "", "")
+			"pending", "", "", "")
 
 		result, err := aimodel.StyleTransfer(ctx, aimodel.StyleTransferRequest{
 			ImageURL: payload.ImageURL,
@@ -275,7 +279,7 @@ func makeStyleTransferHandler(repos *repository.Repos) asynq.HandlerFunc {
 		metaJSON, _ := json.Marshal(result.Meta)
 		repos.Generations.UpdateStatus(ctx,
 			safeParseUUID(payload.GenerationID),
-			"completed", result.URL, string(metaJSON), "")
+			"success", result.URL, string(metaJSON), "")
 
 		log.Printf("[TASK] Style transfer completed: %s -> %s", payload.TaskID, result.URL)
 		return nil
@@ -297,7 +301,7 @@ func makeScriptHandler(repos *repository.Repos) asynq.HandlerFunc {
 		}
 		repos.Generations.UpdateStatus(ctx,
 			safeParseUUID(refID),
-			"processing", "", "", "")
+			"pending", "", "", "")
 
 		sandbox := script.NewGojaSandbox()
 		result, err := sandbox.Execute(ctx, script.ScriptConfig{
@@ -324,7 +328,7 @@ func makeScriptHandler(repos *repository.Repos) asynq.HandlerFunc {
 		metaJSON, _ := json.Marshal(result.Result)
 		repos.Generations.UpdateStatus(ctx,
 			safeParseUUID(refID),
-			"completed", "", string(metaJSON), "")
+			"success", "", string(metaJSON), "")
 
 		log.Printf("[TASK] Script execution completed: %s", payload.TaskID)
 		return nil

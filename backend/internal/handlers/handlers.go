@@ -2,6 +2,7 @@ package handlers
 
 import (
 	"encoding/json"
+	"log"
 	"net/http"
 	"strconv"
 	"time"
@@ -15,6 +16,7 @@ import (
 	"nova-canvas-backend/internal/repository"
 	"nova-canvas-backend/internal/security"
 	"nova-canvas-backend/internal/service"
+	"nova-canvas-backend/internal/taskqueue"
 )
 
 type Handler struct {
@@ -27,12 +29,28 @@ type Handler struct {
 	ProjectService    *service.ProjectService
 	GenerationService *service.GenerationService
 
+	// Queue 是生成任务的异步入队器（taskqueue.RedisQueue）。为 nil（测试/降级）时
+	// 跳过入队，任务保持 pending；生成端点必须在 Create 成功后入队，
+	// 否则 asynq 处理器没有可消费的任务（历史上从未接线）。
+	Queue GenerationEnqueuer
+
 	// 认证依赖由 EnableAuth 注入（见 auth.go），存量测试可以不构造这些依赖。
 	Tokens        *security.TokenManager
 	RefreshTokens repository.RefreshTokenRepository
 	RefreshTTL    time.Duration
 	CookieSecure  bool
 	CookieDomain  string
+
+	// 媒体上传落盘目录（media.go），为空时使用 data/uploads。
+	UploadDir string
+}
+
+// GenerationEnqueuer 是生成端点需要的入队面（taskqueue.RedisQueue 实现）。
+// 入队失败一律降级：记日志、任务保持 pending，绝不让已扣积分的请求 500。
+type GenerationEnqueuer interface {
+	EnqueueImageTask(payload taskqueue.ImageTaskPayload) error
+	EnqueueVideoTask(payload taskqueue.VideoTaskPayload) error
+	EnqueueStyleTransfer(payload taskqueue.StyleTransferPayload) error
 }
 
 func NewHandler(u repository.UserRepository, p repository.ProjectRepository, g repository.GenerationRepository, t repository.TemplateRepository) *Handler {
@@ -70,12 +88,12 @@ func (h *Handler) Register(c *gin.Context) {
 	}
 
 	user := &models.User{
-		ID:      uuid.New(),
-		Email:   req.Email,
+		ID:       uuid.New(),
+		Email:    req.Email,
 		Password: string(hashed),
-		Name:    req.Name,
-		Plan:    "free",
-		Credits: 100,
+		Name:     req.Name,
+		Plan:     "free",
+		Credits:  100,
 	}
 
 	if err := h.Users.Create(c.Request.Context(), user); err != nil {
@@ -278,19 +296,23 @@ func (h *Handler) GenerateImage(c *gin.Context) {
 	uid, _ := uuid.Parse(userID)
 
 	var req struct {
-		Prompt   string `json:"prompt" binding:"required"`
-		Width    int    `json:"width"`
-		Height   int    `json:"height"`
-		Style    string `json:"style"`
-		Plan     string `json:"plan"`
+		Prompt string `json:"prompt" binding:"required"`
+		Width  int    `json:"width"`
+		Height int    `json:"height"`
+		Style  string `json:"style"`
+		Plan   string `json:"plan"`
 	}
 	if err := c.ShouldBindJSON(&req); err != nil {
 		errs.RespondError(c, errs.ErrBadRequest(err.Error()))
 		return
 	}
 
-	if req.Width == 0 { req.Width = 800 }
-	if req.Height == 0 { req.Height = 800 }
+	if req.Width == 0 {
+		req.Width = 800
+	}
+	if req.Height == 0 {
+		req.Height = 800
+	}
 
 	gen, newCredits, err := h.GenerationService.Create(c.Request.Context(), uid, service.GenerationInput{
 		Type:               "image",
@@ -302,6 +324,20 @@ func (h *Handler) GenerateImage(c *gin.Context) {
 	if err != nil {
 		errs.Respond(c, err)
 		return
+	}
+
+	// 任务入队：失败降级（记日志保持 pending），已扣积分的请求不因此失败。
+	if h.Queue != nil {
+		if err := h.Queue.EnqueueImageTask(taskqueue.ImageTaskPayload{
+			GenerationID: gen.ID.String(),
+			TaskID:       gen.TaskID,
+			Prompt:       req.Prompt,
+			Width:        req.Width,
+			Height:       req.Height,
+			Style:        req.Style,
+		}); err != nil {
+			log.Printf("[GENERATE] enqueue image task %s failed (stays pending): %v", gen.TaskID, err)
+		}
 	}
 
 	c.JSON(http.StatusAccepted, gin.H{
@@ -337,6 +373,18 @@ func (h *Handler) GenerateVideo(c *gin.Context) {
 		return
 	}
 
+	if h.Queue != nil {
+		if err := h.Queue.EnqueueVideoTask(taskqueue.VideoTaskPayload{
+			GenerationID: gen.ID.String(),
+			TaskID:       gen.TaskID,
+			Prompt:       req.Prompt,
+			Duration:     req.Duration,
+			Style:        req.Style,
+		}); err != nil {
+			log.Printf("[GENERATE] enqueue video task %s failed (stays pending): %v", gen.TaskID, err)
+		}
+	}
+
 	c.JSON(http.StatusAccepted, gin.H{
 		"task_id": gen.TaskID,
 		"status":  gen.Status,
@@ -368,6 +416,18 @@ func (h *Handler) StyleTransfer(c *gin.Context) {
 	if err != nil {
 		errs.Respond(c, err)
 		return
+	}
+
+	if h.Queue != nil {
+		if err := h.Queue.EnqueueStyleTransfer(taskqueue.StyleTransferPayload{
+			GenerationID: gen.ID.String(),
+			TaskID:       gen.TaskID,
+			ImageURL:     req.ImageURL,
+			Style:        req.Style,
+			Strength:     req.Strength,
+		}); err != nil {
+			log.Printf("[GENERATE] enqueue style transfer task %s failed (stays pending): %v", gen.TaskID, err)
+		}
 	}
 
 	c.JSON(http.StatusAccepted, gin.H{
@@ -553,9 +613,9 @@ func (h *Handler) ChatCompletion(c *gin.Context) {
 
 	if req.Scene != "" {
 		sceneNames := map[string]string{
-			"ecommerce": "电商素材",
+			"ecommerce":   "电商素材",
 			"advertising": "广告宣传片",
-			"drama": "轻情景剧/短剧",
+			"drama":       "轻情景剧/短剧",
 		}
 		if name, ok := sceneNames[req.Scene]; ok {
 			systemPrompt += "\n\n当前场景：" + name + "，请聚焦该场景的专业建议。"
@@ -571,7 +631,7 @@ func (h *Handler) ChatCompletion(c *gin.Context) {
 
 	reply, err := aimodel.ChatCompletion(c.Request.Context(), messages)
 	if err != nil {
-		errs.RespondError(c, errs.ErrModelUnavailable("LLM service unavailable: " + err.Error()))
+		errs.RespondError(c, errs.ErrModelUnavailable("LLM service unavailable: "+err.Error()))
 		return
 	}
 

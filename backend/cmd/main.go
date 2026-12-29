@@ -68,6 +68,8 @@ func main() {
 
 	h := handlers.NewHandler(repos.Users, repos.Projects, repos.Generations, repos.Templates)
 	h.EnableAuth(tokens, repos.RefreshTokens, cfg.Auth.RefreshTTL, cfg.Auth.CookieSecure, cfg.Auth.CookieDomain)
+	// 生成任务入队（Redis 不可达时端点降级为 pending，日志可见）。
+	h.Queue = queue
 
 	gin.SetMode(gin.ReleaseMode)
 	r := gin.New()
@@ -96,6 +98,10 @@ func main() {
 		{
 			auth.GET("/user/profile", h.GetProfile)
 			auth.PUT("/user/profile", h.UpdateProfile)
+
+			// 媒体文件上传/取回（核心业务接口）
+			auth.POST("/media/upload", h.MediaUpload)
+			auth.GET("/media/:key", h.GetMedia)
 			auth.GET("/projects", h.ListProjects)
 			auth.POST("/projects", h.CreateProject)
 			auth.GET("/projects/:id", h.GetProject)
