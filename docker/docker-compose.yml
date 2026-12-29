@@ -49,9 +49,16 @@ services:
     container_name: nova-canvas-backend
     environment:
       - GIN_MODE=debug
-      - DB_DSN=postgres://nova_canvas:nova_canvas_dev@postgres:5432/nova_canvas?sslmode=disable
+      # Go 后端读取 DB_HOST/DB_PORT/DB_USER/DB_PASSWORD/DB_NAME/DB_SSLMODE（不是 DB_DSN）；
+      # JWT_SECRET 必须 ≥32 字节（security/jwt.go MinSecretLen），过短启动即 Fatal。
+      - DB_HOST=postgres
+      - DB_PORT=5432
+      - DB_USER=nova_canvas
+      - DB_PASSWORD=nova_canvas_dev
+      - DB_NAME=nova_canvas
+      - DB_SSLMODE=disable
       - REDIS_ADDR=redis:6379
-      - JWT_SECRET=dev-secret-change-in-production
+      - JWT_SECRET=dev-secret-change-in-production-0123456789ab
       - OLLAMA_HOST=http://ollama:11434
       - PYTHONPATH=/app/backend
     ports:
