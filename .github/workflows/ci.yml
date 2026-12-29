@@ -139,6 +139,72 @@ jobs:
           retention-days: 7
           if-no-files-found: ignore
 
+  # 端到端全链路（真实 Go 后端 + Postgres）：登录 → 创建画布 → 编辑 → AI 辅助 → 保存 → 分享基础流程。
+  # 与 canvas-e2e 的区别：全部走真实 /api/v1（vite MOCK_PORT=8080 代理，不再是 mock-api），
+  # 需要 Postgres 服务与 Go 后端；AI 无外部 Key 时走离线 mock/模板。用例见 web/e2e/full-flow.spec.ts。
+  full-e2e:
+    name: Full Flow E2E
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: nova
+          POSTGRES_PASSWORD: nova_ci_password
+          POSTGRES_DB: nova_canvas
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U nova -d nova_canvas"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: backend/go.mod
+          cache-dependency-path: backend/go.sum
+      - uses: ./.github/actions/setup-web
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          pnpm-version: ${{ env.PNPM_VERSION }}
+      - name: Start backend
+        working-directory: backend
+        env:
+          DB_HOST: localhost
+          DB_USER: nova
+          DB_PASSWORD: nova_ci_password
+          DB_NAME: nova_canvas
+          DB_SSLMODE: disable
+          JWT_SECRET: ci-full-flow-secret-0123456789abcdef0123456789abcdef
+          GIN_MODE: release
+        run: |
+          nohup go run ./cmd/main.go > /tmp/backend.log 2>&1 &
+          for i in $(seq 1 60); do
+            if curl -sf http://localhost:8080/api/v1/health > /dev/null; then break; fi
+            sleep 1
+          done
+          curl -sf http://localhost:8080/api/v1/health
+      - run: pnpm exec playwright install --with-deps chromium
+        working-directory: web
+      - run: pnpm exec playwright test e2e/full-flow.spec.ts
+        working-directory: web
+        env:
+          MOCK_PORT: "8080"
+      - name: Backend log on failure
+        if: failure()
+        run: tail -n 100 /tmp/backend.log || true
+      - name: Upload Playwright results
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: full-flow-e2e-results-${{ github.event_name }}-${{ github.sha }}
+          path: web/test-results/
+          retention-days: 7
+          if-no-files-found: ignore
+
   # 通用组件库复用率：可复现度量 + ratchet 门禁。
   # --min 是当前“地板”，只增不减；批次 12c 已把整体推过 80%（实测 80.6%），地板设为 80 作为硬门禁。
   ui-reuse:
@@ -213,7 +279,7 @@ jobs:
   ci-success:
     name: CI success
     if: always()
-    needs: [typecheck, lint, test, backend, build, canvas-e2e, ui-reuse, commit-lint]
+    needs: [typecheck, lint, test, backend, build, canvas-e2e, full-e2e, ui-reuse, commit-lint]
     runs-on: ubuntu-latest
     steps:
       - name: Verify all jobs passed
@@ -224,6 +290,7 @@ jobs:
           echo "backend:   ${{ needs.backend.result }}"
           echo "build:     ${{ needs.build.result }}"
           echo "canvas-e2e: ${{ needs.canvas-e2e.result }}"
+          echo "full-e2e:  ${{ needs.full-e2e.result }}"
           echo "ui-reuse: ${{ needs.ui-reuse.result }}"
           echo "commits:   ${{ needs.commit-lint.result }}"
           if [ "${{ needs.typecheck.result }}" != "success" ] || \
@@ -232,6 +299,7 @@ jobs:
              [ "${{ needs.backend.result }}" != "success" ] || \
              [ "${{ needs.build.result }}" != "success" ] || \
              [ "${{ needs.canvas-e2e.result }}" != "success" ] || \
+             [ "${{ needs.full-e2e.result }}" != "success" ] || \
              [ "${{ needs.ui-reuse.result }}" != "success" ] || \
              [ "${{ needs.commit-lint.result }}" != "success" ]; then
             echo "::error::CI failed - see the job logs above."
