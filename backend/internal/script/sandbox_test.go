@@ -167,7 +167,28 @@ func TestGojaSandbox_Execute_UnsupportedLanguage(t *testing.T) {
 
 	assert.Error(t, err)
 	assert.Nil(t, result)
-	assert.Contains(t, err.Error(), "unsupported language")
+	assert.ErrorIs(t, err, ErrPermissionDenied)
+}
+
+// P0 回归：进程型语言（python/bash）曾被直接 exec，等于任意登录用户的服务器 RCE；
+// 现在必须在 ValidateScriptConfig 与 Execute 两层都被拒绝，绝不触达进程执行。
+func TestGojaSandbox_Execute_RejectsProcessLanguages(t *testing.T) {
+	sandbox := NewGojaSandbox()
+	for _, language := range []string{"python", "py", "bash", "sh"} {
+		config := ScriptConfig{Language: language, Source: "print(1)", Limits: DefaultResourceLimits()}
+		result, err := sandbox.Execute(context.Background(), config, nil)
+		assert.Error(t, err, "language %s must be rejected", language)
+		assert.Nil(t, result)
+		assert.ErrorIs(t, err, ErrPermissionDenied, "language %s", language)
+	}
+}
+
+func TestValidateScriptConfig_OnlyJavaScript(t *testing.T) {
+	for _, language := range []string{"python", "py", "bash", "sh", "rust", "shell", ""} {
+		assert.ErrorIs(t, ValidateScriptConfig(ScriptConfig{Language: language, Source: "1"}), ErrPermissionDenied, "language %q", language)
+	}
+	assert.NoError(t, ValidateScriptConfig(ScriptConfig{Language: "js", Source: "1"}))
+	assert.NoError(t, ValidateScriptConfig(ScriptConfig{Language: "javascript", Source: "1"}))
 }
 
 func TestDefaultResourceLimits(t *testing.T) {

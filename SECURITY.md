@@ -153,7 +153,7 @@ Credit will be given on request unless you prefer to remain anonymous.
 - 所有业务接口都挂在 `Auth` 中间件之后，未携带有效 Bearer 访问令牌一律 `401`。公开端点白名单仅限：`register`、`login`、`refresh`、`logout`、`health`。
 - **对象级权限**：项目、生成任务、配方（recipes）、脚本（scripts）均按归属用户隔离；访问他人资源一律返回 `404`（同时不泄露资源是否存在）。相关行为由单测锁定（`ownership_test.go`、`auth_test.go`）。
 - 生成任务状态接口按 `task_id` 查询时校验 `gen.UserID` 与当前用户一致。
-- 服务端脚本执行（`/scripts/:id/run`、`/scripts/run`）仅限登录用户，脚本在 Goja 沙箱内运行并受资源限制约束。
+- 服务端脚本执行（`/scripts/:id/run`、`/scripts/run`）仅限登录用户；**沙箱只支持 JavaScript（Goja 进程内执行）**，python/bash 等进程型语言一律拒绝（`ValidateScriptConfig` 返回 403 类错误）——历史上它们曾被直接 `exec`，等价于向任意登录用户开放服务器 RCE，2026-12 接口评审后封死；`ExecuteProcess` 的子进程环境为白名单（PATH/LANG），绝不继承 `os.Environ()`。
 - 新增接口时必须：1) 挂到 `auth` 路由组；2) 明确资源归属校验；3) 补充越权用例。
 
 ## 4. 注入防护

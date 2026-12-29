@@ -108,13 +108,11 @@ func (s *GojaSandbox) Execute(ctx context.Context, config ScriptConfig, onProgre
 	if err := ValidateScriptConfig(config); err != nil {
 		return nil, err
 	}
+	// 只有 JavaScript 能到这里（ValidateScriptConfig 已拒绝其余语言）；
+	// 进程型语言（python/bash）永不执行——曾等价于向任意登录用户开放 RCE。
 	switch config.Language {
 	case "javascript", "js":
 		return s.ExecuteJS(ctx, config.Source, config.Limits, onProgress)
-	case "python", "py":
-		return s.ExecuteProcess(ctx, "python", []string{"-c", config.Source}, config.Limits, onProgress)
-	case "bash", "sh":
-		return s.ExecuteProcess(ctx, "bash", []string{"-c", config.Source}, config.Limits, onProgress)
 	default:
 		return nil, fmt.Errorf("unsupported language: %s", config.Language)
 	}
@@ -201,19 +199,25 @@ func ValidateScriptSource(source string) error {
 // ValidateScriptConfig enforces the permission policy. High-risk permissions
 // (exec, network, write-fs) are never granted by this sandbox, and JS sources
 // are scanned for forbidden tokens.
+//
+// 安全红线：本沙箱只支持 JavaScript（Goja 进程内执行）。python/bash 等进程型语言
+// 曾被路由到 ExecuteProcess 直接 exec，等于向任意登录用户开放服务器 RCE，
+// 现一律拒绝（SECURITY 声明的「沙箱内运行」仅对 JS 分支成立）。
 func ValidateScriptConfig(config ScriptConfig) error {
+	switch config.Language {
+	case "javascript", "js":
+	case "python", "py", "bash", "sh", "":
+		return fmt.Errorf("%w: language %q is not supported; only JavaScript runs in the sandbox", ErrPermissionDenied, config.Language)
+	default:
+		return fmt.Errorf("%w: language %q is not supported; only JavaScript runs in the sandbox", ErrPermissionDenied, config.Language)
+	}
 	for _, p := range config.Permissions {
 		switch p {
 		case PermExec, PermNetwork, PermWriteFS:
 			return fmt.Errorf("%w: permission %q is not allowed", ErrPermissionDenied, p)
 		}
 	}
-	if config.Language == "javascript" || config.Language == "js" {
-		if err := ValidateScriptSource(config.Source); err != nil {
-			return err
-		}
-	}
-	return nil
+	return ValidateScriptSource(config.Source)
 }
 
 func (s *GojaSandbox) runJS(vm *goja.Runtime, source string, limits ResourceLimits, onProgress ProgressCallback, taskID string, result *ExecutionResult) error {
@@ -304,7 +308,9 @@ func (s *GojaSandbox) ExecuteProcess(ctx context.Context, command string, args [
 	}
 
 	cmd := exec.CommandContext(ctx, command, args...)
-	cmd.Env = append(os.Environ(), "PYTHONUNBUFFERED=1")
+	// 环境白名单：绝不继承 os.Environ()——服务端秘密（JWT_SECRET/DB_PASSWORD/供应商 Key）
+	// 曾被全量注入子进程，任何进程型执行都必须显式声明所需环境。
+	cmd.Env = []string{"PATH=" + os.Getenv("PATH"), "LANG=" + os.Getenv("LANG"), "PYTHONUNBUFFERED=1"}
 
 	var stdout, stderr []byte
 	stdoutPipe, _ := cmd.StdoutPipe()

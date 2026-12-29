@@ -2,6 +2,7 @@ package handlers
 
 import (
 	"encoding/json"
+	"errors"
 	"net/http"
 	"os"
 	"path/filepath"
@@ -114,6 +115,20 @@ func (h *Handler) GetScript(c *gin.Context) {
 	c.JSON(http.StatusOK, record.Def)
 }
 
+// runScriptResult 执行脚本并把沙箱错误映射为合适的 HTTP 语义：
+// 权限拒绝（非 JS 语言/高危权限）→ 403，其余执行失败 → 503。
+func runScriptResult(c *gin.Context, result *script.ExecutionResult, err error) {
+	if err != nil && result == nil {
+		if errors.Is(err, script.ErrPermissionDenied) {
+			errs.RespondError(c, errs.New(http.StatusForbidden, "Forbidden", err.Error()))
+			return
+		}
+		errs.RespondError(c, errs.ErrModelUnavailable("script execution failed: "+err.Error()))
+		return
+	}
+	c.JSON(http.StatusOK, result)
+}
+
 // RunScript executes a saved custom script inside the sandbox and returns the
 // execution result. JS scripts run in-process via Goja (no external binary).
 func (h *Handler) RunScript(c *gin.Context) {
@@ -128,11 +143,7 @@ func (h *Handler) RunScript(c *gin.Context) {
 	}
 
 	result, err := script.NewGojaSandbox().Execute(c.Request.Context(), record.Def.Config, nil)
-	if err != nil && result == nil {
-		errs.RespondError(c, errs.ErrModelUnavailable("script execution failed: "+err.Error()))
-		return
-	}
-	c.JSON(http.StatusOK, result)
+	runScriptResult(c, result, err)
 }
 
 // RunScriptInline executes an ad-hoc script config without persisting it.
@@ -150,9 +161,5 @@ func (h *Handler) RunScriptInline(c *gin.Context) {
 	}
 
 	result, err := script.NewGojaSandbox().Execute(c.Request.Context(), config, nil)
-	if err != nil && result == nil {
-		errs.RespondError(c, errs.ErrModelUnavailable("script execution failed: "+err.Error()))
-		return
-	}
-	c.JSON(http.StatusOK, result)
+	runScriptResult(c, result, err)
 }
