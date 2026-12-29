@@ -61,6 +61,11 @@ func (h *Handler) GenerateFission(c *gin.Context) {
 		req.Count = 100
 	}
 
+	// count 上限 100 已防放大；此处只需限制输入长度（纯模板计算，不调付费 API）。
+	if len(req.Reference) > 8000 {
+		errs.RespondError(c, errs.ErrBadRequest("reference exceeds 8000 characters"))
+		return
+	}
 	variants := decomposeFission(req.Reference, req.Count)
 	c.JSON(http.StatusOK, gin.H{
 		"id":        uuid.New().String(),

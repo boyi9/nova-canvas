@@ -589,6 +589,10 @@ func (h *Handler) CheckCompliance(c *gin.Context) {
 		errs.RespondError(c, errs.ErrBadRequest(err.Error()))
 		return
 	}
+	if len(req.Text) > 8000 {
+		errs.RespondError(c, errs.ErrBadRequest("text exceeds 8000 characters"))
+		return
+	}
 
 	violations, score := checkComplianceText(req.Text)
 	c.JSON(http.StatusOK, gin.H{
@@ -607,6 +611,17 @@ func (h *Handler) CheckComplianceBatch(c *gin.Context) {
 	if err := c.ShouldBindJSON(&req); err != nil {
 		errs.RespondError(c, errs.ErrBadRequest(err.Error()))
 		return
+	}
+	// 条数与单条长度上限：2MB body 可容纳数万短串，逐条关键词扫描会放大 CPU。
+	if len(req.Texts) > 100 {
+		errs.RespondError(c, errs.ErrBadRequest("texts are limited to 100 entries"))
+		return
+	}
+	for _, text := range req.Texts {
+		if len(text) > 8000 {
+			errs.RespondError(c, errs.ErrBadRequest("text exceeds 8000 characters"))
+			return
+		}
 	}
 
 	results := make([]gin.H, 0, len(req.Texts))

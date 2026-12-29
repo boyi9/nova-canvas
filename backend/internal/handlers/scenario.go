@@ -77,13 +77,20 @@ func (h *Handler) GenerateAdScript(c *gin.Context) {
 	if req.Duration <= 0 {
 		req.Duration = 15
 	}
+	if req.Duration > 3600 {
+		req.Duration = 3600
+	}
+	if len(req.Brief) > 8000 {
+		errs.RespondError(c, errs.ErrBadRequest("brief exceeds 8000 characters"))
+		return
+	}
 	scenes := generateAdScript(req.Brief, req.Style, req.Duration)
 	c.JSON(http.StatusOK, gin.H{
-		"id":      uuid.New().String(),
-		"status":  "success",
-		"brief":   req.Brief,
-		"style":   req.Style,
-		"scenes":  scenes,
+		"id":     uuid.New().String(),
+		"status": "success",
+		"brief":  req.Brief,
+		"style":  req.Style,
+		"scenes": scenes,
 	})
 }
 
@@ -125,11 +132,21 @@ func generateDrama(synopsis string, episodes int) (characters []string, result [
 // GenerateDrama parses a synopsis into characters and a multi-episode breakdown.
 func (h *Handler) GenerateDrama(c *gin.Context) {
 	var req struct {
-		Synopsis  string `json:"synopsis" binding:"required"`
-		Episodes  int    `json:"episodes"`
+		Synopsis string `json:"synopsis" binding:"required"`
+		Episodes int    `json:"episodes"`
 	}
 	if err := c.ShouldBindJSON(&req); err != nil {
 		errs.RespondError(c, errs.ErrBadRequest(err.Error()))
+		return
+	}
+	// episodes 无上限时 generateDrama 的循环可被 1e9 打爆（内存/CPU DoS）；
+	// 与其它数组型入参同口径：上限 20 集，超限 400。
+	if req.Episodes > 20 {
+		errs.RespondError(c, errs.ErrBadRequest("episodes are limited to 20 entries"))
+		return
+	}
+	if len(req.Synopsis) > 8000 {
+		errs.RespondError(c, errs.ErrBadRequest("synopsis exceeds 8000 characters"))
 		return
 	}
 	characters, episodes := generateDrama(req.Synopsis, req.Episodes)
