@@ -131,13 +131,20 @@ func TestParseRejectsTamperedSignature(t *testing.T) {
 	if err != nil {
 		t.Fatalf("Issue: %v", err)
 	}
-	// 篡改最后一个字符会破坏签名
-	last := raw[len(raw)-1]
+	// 篡改签名段首字符：base64url 末字符只有低 2 位参与解码（Go 忽略其余位），
+	// 换成同低位字符时解码结果不变、篡改会被接受（~23% 概率，历史上导致 CI 偶发失败）；
+	// 首字符的 6 位全部有效，替换后解码签名必然改变。
+	parts := strings.Split(raw, ".")
+	if len(parts) != 3 {
+		t.Fatalf("unexpected token shape: %q", raw)
+	}
+	first := parts[2][0]
 	replacement := byte('A')
-	if last == 'A' {
+	if first == 'A' {
 		replacement = 'B'
 	}
-	tampered := raw[:len(raw)-1] + string(replacement)
+	parts[2] = string(replacement) + parts[2][1:]
+	tampered := strings.Join(parts, ".")
 	if _, err := m.Parse(tampered); err == nil {
 		t.Fatal("expected tampered token to be rejected")
 	}
