@@ -81,6 +81,7 @@
 
 1. **文件上传接口缺失**：前端 `uploadMedia()` 调用 `/media/upload` 但后端无路由 → 本次新增并对齐前端返回契约。
 2. **GetMedia 响应重复**：初版先 `c.Data`（前 512B）再 `ServeContent`（全量），导致下载内容重复前缀、字节比对失败 → 改为嗅探后回卷由 `ServeContent` 单次输出。
+3. **用户信息路径不一致**：前端 SDK（`web/src/sdk/client.ts`、`services/auth-session.ts`）调用 `GET /auth/user/profile`，但后端仅有 `/user/profile`，导致前端有 token 也 404（表现为"未登录"）。已在后端增加兼容路由 `/auth/user/profile`（GET/PUT，指向同一 handler），两条路径均验证 200 且返回同一用户。
 
 ## 6. 验收标准对照
 

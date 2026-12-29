@@ -53,8 +53,14 @@ func Connect(cfg Config) (*gorm.DB, error) {
 		cfg.Host, cfg.User, cfg.Password, cfg.DBName, cfg.Port, cfg.SSLMode,
 	)
 
+	// 生产（GIN_MODE=release）只记慢查询与错误，开发态保留 Info：
+	// Info 会把全部 SQL 与参数（含 email/prompt 等用户内容）打到 stdout。
+	logLevel := logger.Info
+	if os.Getenv("GIN_MODE") == "release" {
+		logLevel = logger.Warn
+	}
 	db, err := gorm.Open(postgres.Open(dsn), &gorm.Config{
-		Logger: logger.Default.LogMode(logger.Info),
+		Logger: logger.Default.LogMode(logLevel),
 	})
 	if err != nil {
 		return nil, fmt.Errorf("failed to connect to database: %w", err)
