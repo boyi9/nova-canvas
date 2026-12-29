@@ -22,8 +22,8 @@ func (h *Handler) ListProviders(c *gin.Context) {
 // provider (requested id, default chat provider, or the offline mock).
 func (h *Handler) ChatWithProvider(c *gin.Context) {
 	var req struct {
-		Provider string                   `json:"provider"`
-		Scene    string                   `json:"scene"`
+		Provider string                    `json:"provider"`
+		Scene    string                    `json:"scene"`
 		Messages []aimodel.DeepSeekMessage `json:"messages" binding:"required"`
 	}
 	if err := c.ShouldBindJSON(&req); err != nil {
@@ -31,9 +31,32 @@ func (h *Handler) ChatWithProvider(c *gin.Context) {
 		return
 	}
 
+	// 消息条数/长度上限：无界 messages 曾是内存与提示注入面。
+	if len(req.Messages) > 50 {
+		errs.RespondError(c, errs.ErrBadRequest("messages are limited to 50 entries"))
+		return
+	}
+	for _, m := range req.Messages {
+		switch m.Role {
+		case "user", "assistant", "system":
+		default:
+			errs.RespondError(c, errs.ErrBadRequest("message role must be user, assistant or system"))
+			return
+		}
+		if len(m.Content) > 8000 {
+			errs.RespondError(c, errs.ErrBadRequest("message content exceeds 8000 characters"))
+			return
+		}
+	}
+
 	reply, providerID, err := aimodel.Registry().Chat(c.Request.Context(), req.Provider, req.Messages)
 	if err != nil {
 		errs.RespondError(c, errs.ErrModelUnavailable("model error: "+err.Error()))
+		return
+	}
+
+	// 直连 AI 端点计费：每次对话扣 1 积分（防刷付费 Key；Users 未注入时跳过）。
+	if !h.chargeAIUsage(c, 1) {
 		return
 	}
 
@@ -63,12 +86,16 @@ func (h *Handler) BatchGenerateImages(c *gin.Context) {
 	if req.Count > 20 {
 		req.Count = 20
 	}
+	if len(req.Prompt) > 8000 {
+		errs.RespondError(c, errs.ErrBadRequest("prompt exceeds 8000 characters"))
+		return
+	}
 
 	styleSuffix := map[string]string{
-		"white":    "白底电商主图，高清，居中构图",
-		"scene":    "生活化场景图，自然光，真实使用场景",
-		"minimal":  "极简风格，留白，高级感",
-		"promo":    "促销氛围，突出卖点，醒目配色",
+		"white":   "白底电商主图，高清，居中构图",
+		"scene":   "生活化场景图，自然光，真实使用场景",
+		"minimal": "极简风格，留白，高级感",
+		"promo":   "促销氛围，突出卖点，醒目配色",
 	}
 
 	images := make([]map[string]string, 0, req.Count)
@@ -105,9 +132,13 @@ func (h *Handler) BatchGenerateImages(c *gin.Context) {
 		})
 	}
 
+	// 直连 AI 端点计费：每张变体一次真实图片 API 调用 → 扣 count 积分。
+	if !h.chargeAIUsage(c, req.Count) {
+		return
+	}
+
 	c.JSON(http.StatusOK, gin.H{"images": images})
 }
-
 func mockImageDataURI(prompt, model string) string {
 	safe := strings.ReplaceAll(prompt, "\"", "'")
 	safe = strings.ReplaceAll(safe, "<", "(")

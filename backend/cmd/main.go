@@ -13,6 +13,7 @@ import (
 	"github.com/joho/godotenv"
 	"nova-canvas-backend/internal/config"
 	"nova-canvas-backend/internal/database"
+	"nova-canvas-backend/internal/errs"
 	"nova-canvas-backend/internal/handlers"
 	"nova-canvas-backend/internal/logger"
 	"nova-canvas-backend/internal/middleware"
@@ -82,15 +83,23 @@ func main() {
 	r.Use(logger.Middleware())
 	r.Use(middleware.SecurityHeaders())
 	r.Use(middleware.CORS(cfg.CORS.AllowedOrigins))
+	// 全局 JSON 请求体上限 2MB（与画布文档一致）；/media/ multipart 自带 20MB 校验豁免。
+	r.Use(middleware.LimitBody(2 << 20))
+	// 未知路由统一 {error:{...}} 包络（gin 默认纯文本 404 破坏错误契约）。
+	r.NoRoute(func(c *gin.Context) {
+		errs.RespondError(c, errs.ErrNotFound("Route not found"))
+	})
 
 	authLimiter := middleware.RateLimit(cfg.RateLimit.RPS, cfg.RateLimit.Burst)
+	// AI/脚本/媒体是高成本端点：独立限流（1 req/s，突发 5），防单账号刷爆付费 Key/磁盘。
+	aiLimiter := middleware.RateLimit(1, 5)
 
 	v1 := r.Group("/api/v1")
 	{
 		v1.POST("/auth/register", authLimiter, h.Register)
 		v1.POST("/auth/login", authLimiter, h.Login)
 		v1.POST("/auth/refresh", authLimiter, h.Refresh)
-		v1.POST("/auth/logout", h.Logout)
+		v1.POST("/auth/logout", authLimiter, h.Logout)
 		v1.GET("/health", h.HealthCheck)
 
 		auth := v1.Group("")
@@ -98,9 +107,12 @@ func main() {
 		{
 			auth.GET("/user/profile", h.GetProfile)
 			auth.PUT("/user/profile", h.UpdateProfile)
+			// 兼容前端 SDK 路径约定（web/src/sdk/client.ts、services/auth-session.ts 使用 /auth/user/profile）
+			auth.GET("/auth/user/profile", h.GetProfile)
+			auth.PUT("/auth/user/profile", h.UpdateProfile)
 
-			// 媒体文件上传/取回（核心业务接口）
-			auth.POST("/media/upload", h.MediaUpload)
+			// 媒体文件上传/取回（核心业务接口）：上传限流防灌盘。
+			auth.POST("/media/upload", aiLimiter, h.MediaUpload)
 			auth.GET("/media/:key", h.GetMedia)
 			auth.GET("/projects", h.ListProjects)
 			auth.POST("/projects", h.CreateProject)
@@ -115,16 +127,16 @@ func main() {
 			auth.GET("/templates/:id", h.GetTemplate)
 			auth.POST("/compliance/check", h.CheckCompliance)
 			auth.POST("/compliance/check-batch", h.CheckComplianceBatch)
-			auth.POST("/agent/chat", h.ChatCompletion)
+			auth.POST("/agent/chat", aiLimiter, h.ChatCompletion)
 			auth.GET("/ai/providers", h.ListProviders)
-			auth.POST("/ai/chat", h.ChatWithProvider)
-			auth.POST("/ai/batch-image", h.BatchGenerateImages)
+			auth.POST("/ai/chat", aiLimiter, h.ChatWithProvider)
+			auth.POST("/ai/batch-image", aiLimiter, h.BatchGenerateImages)
 			auth.GET("/scripts", h.ListScripts)
 			auth.POST("/scripts", h.SaveScript)
 			auth.GET("/scripts/:id", h.GetScript)
-			auth.POST("/scripts/:id/run", h.RunScript)
-			auth.POST("/scripts/run", h.RunScriptInline)
-			auth.POST("/ai/video", h.GenerateVideoComposition)
+			auth.POST("/scripts/:id/run", aiLimiter, h.RunScript)
+			auth.POST("/scripts/run", aiLimiter, h.RunScriptInline)
+			auth.POST("/ai/video", aiLimiter, h.GenerateVideoComposition)
 			auth.POST("/ai/fission", h.GenerateFission)
 			auth.POST("/ai/ad-script", h.GenerateAdScript)
 			auth.POST("/ai/drama", h.GenerateDrama)
@@ -177,5 +189,3 @@ func main() {
 	}
 	log.Println("[SERVER] Stopped")
 }
-
-

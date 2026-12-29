@@ -44,6 +44,17 @@ func (h *Handler) GenerateVideoComposition(c *gin.Context) {
 		}
 		req.Shots = []string{req.Prompt}
 	}
+	// 镜头数上限：每个镜头一次外部视频 API 调用，无界 shots 曾可刷爆付费 Key。
+	if len(req.Shots) > 12 {
+		errs.RespondError(c, errs.ErrBadRequest("shots are limited to 12 entries"))
+		return
+	}
+	for _, shot := range req.Shots {
+		if len(shot) > 8000 {
+			errs.RespondError(c, errs.ErrBadRequest("shot prompt exceeds 8000 characters"))
+			return
+		}
+	}
 
 	perShot := req.Duration / len(req.Shots)
 	if perShot <= 0 {
@@ -69,6 +80,11 @@ func (h *Handler) GenerateVideoComposition(c *gin.Context) {
 			ImageURL: imageURL,
 			Duration: perShot,
 		})
+	}
+
+	// 直连 AI 端点计费：每个镜头一次真实视频 API 调用 → 扣 len(shots) 积分。
+	if !h.chargeAIUsage(c, len(req.Shots)) {
+		return
 	}
 
 	c.JSON(http.StatusOK, gin.H{

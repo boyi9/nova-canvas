@@ -5,6 +5,7 @@ import (
 	"log"
 	"net/http"
 	"strconv"
+	"strings"
 	"time"
 
 	"github.com/gin-gonic/gin"
@@ -64,11 +65,29 @@ func NewHandler(u repository.UserRepository, p repository.ProjectRepository, g r
 	}
 }
 
+// chargeAIUsage 为直连 AI 端点扣减积分（与 /generate/* 的计费口径一致），
+// 防止单账号刷爆付费 API Key。Users 仓储未注入（测试/最小部署）时跳过计费。
+func (h *Handler) chargeAIUsage(c *gin.Context, cost int) bool {
+	if h.Users == nil || cost <= 0 {
+		return true
+	}
+	uid, _ := uuid.Parse(c.GetString("user_id"))
+	if uid == uuid.Nil {
+		errs.RespondError(c, errs.ErrUnauthorized("authentication required"))
+		return false
+	}
+	if _, err := h.Users.UpdateCredits(c.Request.Context(), uid, -cost); err != nil {
+		errs.RespondError(c, errs.ErrInsufficientCredits("AI usage requires "+strconv.Itoa(cost)+" credits"))
+		return false
+	}
+	return true
+}
+
 func (h *Handler) Register(c *gin.Context) {
 	var req struct {
 		Email    string `json:"email" binding:"required,email"`
 		Password string `json:"password" binding:"required,min=8,max=72"`
-		Name     string `json:"name" binding:"required,min=1"`
+		Name     string `json:"name" binding:"required,min=1,max=100"`
 	}
 	if err := c.ShouldBindJSON(&req); err != nil {
 		errs.RespondError(c, errs.ErrBadRequest(err.Error()))
@@ -168,11 +187,16 @@ func (h *Handler) UpdateProfile(c *gin.Context) {
 	}
 
 	var req struct {
-		Name   string `json:"name"`
-		Avatar string `json:"avatar"`
+		Name   string `json:"name" binding:"max=100"`
+		Avatar string `json:"avatar" binding:"max=500"`
 	}
 	if err := c.ShouldBindJSON(&req); err != nil {
 		errs.RespondError(c, errs.ErrBadRequest(err.Error()))
+		return
+	}
+	// avatar 只允许 http(s) URL，防注入任意协议/脚本串（超长/非法 → 400 而非 500）。
+	if req.Avatar != "" && !strings.HasPrefix(req.Avatar, "http://") && !strings.HasPrefix(req.Avatar, "https://") {
+		errs.RespondError(c, errs.ErrBadRequest("avatar must be an http(s) URL"))
 		return
 	}
 
@@ -192,6 +216,20 @@ func (h *Handler) UpdateProfile(c *gin.Context) {
 
 func (h *Handler) HealthCheck(c *gin.Context) {
 	c.JSON(http.StatusOK, gin.H{"status": "healthy", "service": "nova-canvas-backend", "version": "1.0.0"})
+}
+
+// clampPage 与 service 层的分页钳制保持同一口径：limit∈(0,100]、offset≥0。
+func clampPage(limit, offset int) (int, int) {
+	if limit <= 0 {
+		limit = 20
+	}
+	if limit > 100 {
+		limit = 100
+	}
+	if offset < 0 {
+		offset = 0
+	}
+	return limit, offset
 }
 
 func (h *Handler) ListProjects(c *gin.Context) {
@@ -240,7 +278,11 @@ func (h *Handler) CreateProject(c *gin.Context) {
 func (h *Handler) GetProject(c *gin.Context) {
 	userID := c.GetString("user_id")
 	uid, _ := uuid.Parse(userID)
-	pid, _ := uuid.Parse(c.Param("id"))
+	pid, aerr := parseParamUUID(c, "id")
+	if aerr != nil {
+		errs.RespondError(c, aerr)
+		return
+	}
 
 	project, err := h.ProjectService.Get(c.Request.Context(), uid, pid)
 	if err != nil {
@@ -253,7 +295,11 @@ func (h *Handler) GetProject(c *gin.Context) {
 func (h *Handler) UpdateProject(c *gin.Context) {
 	userID := c.GetString("user_id")
 	uid, _ := uuid.Parse(userID)
-	pid, _ := uuid.Parse(c.Param("id"))
+	pid, aerr := parseParamUUID(c, "id")
+	if aerr != nil {
+		errs.RespondError(c, aerr)
+		return
+	}
 
 	var req struct {
 		Name        string `json:"name"`
@@ -282,7 +328,11 @@ func (h *Handler) UpdateProject(c *gin.Context) {
 func (h *Handler) DeleteProject(c *gin.Context) {
 	userID := c.GetString("user_id")
 	uid, _ := uuid.Parse(userID)
-	pid, _ := uuid.Parse(c.Param("id"))
+	pid, aerr := parseParamUUID(c, "id")
+	if aerr != nil {
+		errs.RespondError(c, aerr)
+		return
+	}
 
 	if err := h.ProjectService.Delete(c.Request.Context(), uid, pid); err != nil {
 		errs.Respond(c, err)
@@ -461,6 +511,8 @@ func (h *Handler) ListTemplates(c *gin.Context) {
 	category := c.Query("category")
 	limit, _ := strconv.Atoi(c.DefaultQuery("limit", "20"))
 	offset, _ := strconv.Atoi(c.DefaultQuery("offset", "0"))
+	// 与 projects 列表同一钳制口径：limit∈(0,100]、offset≥0（负 limit 在 GORM 中等于取消 LIMIT 全表）。
+	limit, offset = clampPage(limit, offset)
 
 	var templates []*models.Template
 	var total int64
@@ -602,6 +654,24 @@ func (h *Handler) ChatCompletion(c *gin.Context) {
 		return
 	}
 
+	// 消息上限与角色白名单：条数无界曾是内存/提示注入面（可塞任意多条 system 覆盖系统提示）。
+	if len(req.Messages) > 50 {
+		errs.RespondError(c, errs.ErrBadRequest("messages are limited to 50 entries"))
+		return
+	}
+	for _, m := range req.Messages {
+		switch m.Role {
+		case "user", "assistant":
+		default:
+			errs.RespondError(c, errs.ErrBadRequest("message role must be user or assistant"))
+			return
+		}
+		if len(m.Content) > 8000 {
+			errs.RespondError(c, errs.ErrBadRequest("message content exceeds 8000 characters"))
+			return
+		}
+	}
+
 	systemPrompt := `你是Nova启画AI助手，专注于电商素材、广告宣传片和短剧的AI创作。
 
 你的能力：
@@ -632,6 +702,11 @@ func (h *Handler) ChatCompletion(c *gin.Context) {
 	reply, err := aimodel.ChatCompletion(c.Request.Context(), messages)
 	if err != nil {
 		errs.RespondError(c, errs.ErrModelUnavailable("LLM service unavailable: "+err.Error()))
+		return
+	}
+
+	// 直连 AI 端点计费：每次对话扣 1 积分（与 /generate/* 口径一致，防刷付费 Key）。
+	if !h.chargeAIUsage(c, 1) {
 		return
 	}
 
