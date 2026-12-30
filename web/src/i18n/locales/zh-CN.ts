@@ -299,7 +299,6 @@ export default {
         removeImage: "移除参考图",
         removeVideo: "移除参考视频",
         removeAudio: "移除参考音频",
-        dropImageReferences: "松开即可上传参考图片",
         noImages: "暂无参考图，可拖入文件，最多 9 张",
         noVideos: "暂无参考视频，可拖入文件，最多 3 个",
         noAudio: "暂无参考音频，可拖入文件，最多 3 个，mp3/wav，单个 15MB 内",

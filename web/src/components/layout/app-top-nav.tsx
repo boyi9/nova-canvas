@@ -97,7 +97,10 @@ export function AppTopNav() {
                         <Tooltip title={t(panelOpen ? "topNav.closeAgent" : "topNav.openAgent")}>
                             <UIButton variant="ghost" size="icon" leadingIcon={<Bot className="size-4" />} onClick={togglePanel} aria-label={t(panelOpen ? "topNav.closeAgent" : "topNav.openAgent")} />
                         </Tooltip>
-                        <UserStatusActions />
+                        {/* 次级工具（文档/配置/语言/主题/版本/GitHub）在窄屏隐藏，避免右侧操作组溢出遮挡左侧菜单按钮 */}
+                        <div className="hidden items-center md:inline-flex">
+                            <UserStatusActions />
+                        </div>
                         <UserMenu />
                     </div>
                 </header>
