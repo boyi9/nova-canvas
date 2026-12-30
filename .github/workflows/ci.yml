@@ -115,7 +115,8 @@ jobs:
           retention-days: 7
           if-no-files-found: error
 
-  # 只跑当前稳定的画布 E2E 子集；全量 Playwright 仍有历史首页失败，单独修复后再并入。
+  # 画布/工作台 E2E 子集。早期原型 spec（navigation-shell / nova-homepage / sandbox-plugin / script）
+  # 已按当前 UI 重写并纳入本 job。
   canvas-e2e:
     name: Canvas E2E
     runs-on: ubuntu-latest
@@ -128,7 +129,7 @@ jobs:
           pnpm-version: ${{ env.PNPM_VERSION }}
       - run: pnpm exec playwright install --with-deps chromium
         working-directory: web
-      - run: pnpm exec playwright test e2e/canvas-container.spec.ts e2e/canvas-shapes.spec.ts e2e/canvas-selection.spec.ts e2e/canvas-state.spec.ts e2e/canvas-advanced.spec.ts e2e/component-library.spec.ts e2e/canvas-connections.spec.ts e2e/canvas-connection-alignment.spec.ts e2e/smart-editor.spec.ts e2e/canvas-main-page.spec.ts e2e/workbench-global.spec.ts e2e/command-center.spec.ts e2e/error-handling.spec.ts
+      - run: pnpm exec playwright test e2e/canvas-container.spec.ts e2e/canvas-shapes.spec.ts e2e/canvas-selection.spec.ts e2e/canvas-state.spec.ts e2e/canvas-advanced.spec.ts e2e/component-library.spec.ts e2e/canvas-connections.spec.ts e2e/canvas-connection-alignment.spec.ts e2e/smart-editor.spec.ts e2e/canvas-main-page.spec.ts e2e/workbench-global.spec.ts e2e/command-center.spec.ts e2e/error-handling.spec.ts e2e/navigation-shell.spec.ts e2e/nova-homepage.spec.ts e2e/sandbox-plugin.spec.ts e2e/script.spec.ts
         working-directory: web
       - name: Upload Playwright results
         if: failure()

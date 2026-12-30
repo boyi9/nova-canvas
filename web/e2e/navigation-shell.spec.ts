@@ -35,7 +35,9 @@ test("mobile navigation uses the drawer", async ({ page }) => {
 
     await expect(page.locator(sidebar)).toBeHidden();
 
-    await page.locator(`${topNav} button`).first().click();
+    // 菜单按钮必须可点：右侧操作组在窄屏不得溢出遮挡左侧触发按钮
+    const menuButton = page.locator(`${topNav} button[aria-label]`).first();
+    await menuButton.click();
     const drawer = page.getByRole("dialog");
     await expect(drawer).toBeVisible();
 
