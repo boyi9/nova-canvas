@@ -11,6 +11,8 @@ describe("navigation tools", () => {
             expect(tool.path.startsWith("/")).toBe(true);
         }
         expect(navigationTools.find((tool) => tool.slug === "source-preview")?.path).toBe(ROUTES.sourcePreview);
+        expect(navigationTools.find((tool) => tool.slug === "director")?.path).toBe(ROUTES.director);
+        expect(navigationTools[0].slug).toBe("canvas");
     });
 
     it("groups every tool under an ordered group", () => {

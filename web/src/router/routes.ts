@@ -16,6 +16,7 @@ export const ROUTES = {
     canvas: "/canvas",
     canvasProject: "/canvas/:id",
     commandCenter: "/command-center",
+    director: "/director",
     editor: "/editor",
     components: "/components",
     cmdhub: "/cmdhub",

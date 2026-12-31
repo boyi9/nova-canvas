@@ -41,6 +41,10 @@ describe("route table", () => {
         expect(ROUTES.commandCenter).toBe("/command-center");
     });
 
+    it("exposes the AI director route", () => {
+        expect(ROUTES.director).toBe("/director");
+    });
+
     it("exposes shell-free entry and status routes", () => {
         expect(ROUTES.login).toBe("/login");
         expect(ROUTES.onboarding).toBe("/onboarding");

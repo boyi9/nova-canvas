@@ -14,6 +14,7 @@ import {
     ComponentsPage,
     ConfigPage,
     ControlPage,
+    DirectorPage,
     HomePage,
     ImagePage,
     LoginPage,
@@ -151,6 +152,16 @@ export const router = createBrowserRouter([
                     <LazyPage>
                         <NovaWorkbenchErrorBoundary>
                             <CommandCenterPage />
+                        </NovaWorkbenchErrorBoundary>
+                    </LazyPage>
+                ),
+            },
+            {
+                path: ROUTES.director,
+                element: (
+                    <LazyPage>
+                        <NovaWorkbenchErrorBoundary>
+                            <DirectorPage />
                         </NovaWorkbenchErrorBoundary>
                     </LazyPage>
                 ),

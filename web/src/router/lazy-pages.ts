@@ -15,6 +15,7 @@ export const PromptsPage = lazy(() => import("@/pages/prompts"));
 export const CanvasPage = lazy(() => import("@/pages/canvas"));
 export const CanvasProjectPage = lazy(() => import("@/pages/canvas/project"));
 export const CommandCenterPage = lazy(() => import("@/pages/command-center"));
+export const DirectorPage = lazy(() => import("@/pages/director"));
 export const SmartEditorPage = lazy(() => import("@/pages/editor"));
 export const ComponentsPage = lazy(() => import("@/pages/components"));
 export const ConfigPage = lazy(() => import("@/pages/config"));

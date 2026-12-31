@@ -82,18 +82,19 @@
 - 判定：解析每个文件的 import 来源——组件从 `@/components/ui` 引入计为「复用」，从 `antd` 引入或裸标签计为「未复用」。
 - 整体复用率 = 5 个可量化分类的 `shared / (shared + legacy)`。
 
-### 3.1 当前基线（2026-12-29 错误处理模块合入后实测）
+### 3.1 当前基线（2026-12-31 AI 导演台合入后实测）
 
 | 分类 | 复用 | 未复用(antd/原生) | 总数 | 复用率 |
 | --- | --- | --- | --- | --- |
-| buttons | 516 | 4 | 520 | **99.2%** |
+| buttons | 525 | 4 | 529 | **99.2%** |
 | forms | 105 | 155 | 260 | 40.4% |
-| modals | 51 | 0 | 51 | **100%** |
+| modals | 52 | 0 | 52 | **100%** |
 | dropdowns | 6 | 0 | 6 | **100%** |
 | colors | 8 | 0 | 8 | **100%** |
 | property-panel（新增采纳） | 2 | — | — | 采纳计数 2 |
-| **整体** | **686** | **159** | **845** | **81.2%** |
+| **整体** | **696** | **159** | **855** | **81.4%** |
 
+- 2026-12-31 AI 导演台（v12.99.0 `director.html`，旧名 `p3_director.html` → `/director`，`docs/director.md`）：爆款分析侧栏 + 分镜脚本 / 口播文案双视图 + 五步工作流基础；新增 `pages/director/index.tsx` 全部复用通用组件库（UIButton×9、Dialog×1、UITag/UICallout），无新增 AntD 直连。整体 81.2%→81.4%（buttons 516→525、modals 51→52），property-panel 采纳保持 2。新增 `workflow.test.ts`（6 例）、`pages/director/index.test.tsx`（4 例）与 `e2e/director.spec.ts`（2 例）纳入 CI 子集。
 - 2026-12-29 错误处理模块（`docs/error-handling.md`）：新增全局错误浮层 `components/common/error-toaster.tsx`（复用 `UIButton`）、`lib/errors/*`（错误归一 / 错误队列 / 全局捕获 / 回滚执行器）、接口层与 React Query 统一错误归一、WebDAV 同步失败自动回滚。实测整体 81.2%（buttons 516/520、forms 105/260，均来自存量存量 antd 直连），仍高于 80 门禁；新增 9 个单测文件与 `e2e/error-handling.spec.ts`（3 例）纳入 CI 子集。
 - 2026-12-28 指挥中心（`p1_command_center.html` → `/command-center`）：画布列表 / 最近项目 / 数据统计卡片，支持画布新建、打开、重命名与删除；全部使用通用组件库（UIButton/UIInput/UICallout/UISkeleton + 复用 CanvasDeleteProjectsDialog），无新增 antd 直连。整体 81.3%→81.5%（buttons 512、forms 105），property-panel 采纳保持 2。新增 `e2e/command-center.spec.ts`（1 例）纳入 CI 子集。
 

@@ -1,4 +1,4 @@
-import { Film, FileText, Gauge, ImagePlus, Images, LayoutDashboard, Layers, Maximize2, Settings2, Terminal, Video, WandSparkles } from "lucide-react";
+import { Clapperboard, Film, FileText, Gauge, ImagePlus, Images, LayoutDashboard, Layers, Maximize2, Settings2, Terminal, Video, WandSparkles } from "lucide-react";
 
 import { ROUTES } from "@/router/routes";
 
@@ -19,6 +19,12 @@ export const navigationTools = [
         slug: "command-center",
         path: ROUTES.commandCenter,
         icon: LayoutDashboard,
+        group: "create",
+    },
+    {
+        slug: "director",
+        path: ROUTES.director,
+        icon: Clapperboard,
         group: "create",
     },
     {
