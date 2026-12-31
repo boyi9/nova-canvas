@@ -49,4 +49,13 @@ describe("app sidebar", () => {
         const sourcePreview = screen.getByRole("link", { name: i18n.t("navigation.source-preview") });
         expect(sourcePreview).toHaveAttribute("href", ROUTES.sourcePreview);
     });
+
+    it("exposes and activates the AI director entry", () => {
+        renderSidebar(ROUTES.director);
+
+        const director = screen.getByRole("link", { name: i18n.t("navigation.director") });
+        expect(director).toHaveAttribute("href", ROUTES.director);
+        expect(director).toHaveAttribute("aria-current", "page");
+        expect(director).toHaveTextContent("AI 导演台");
+    });
 });
